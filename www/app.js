@@ -1,9 +1,13 @@
-// Evangelista Français — curso de francês A1 · Made by Evangelista P. Silva
+// Evangelista Français — curso de francês A1 e A2 · Made by Evangelista P. Silva
 (() => {
 "use strict";
 const L = window.LICOES.sort((a, b) => a.id - b.id);
 const $ = (s, r = document) => r.querySelector(s);
 const tela = $("#tela");
+const NIVEIS = [{ cod: "A1", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", nome: "Élémentaire", de: 21, ate: 40 }];
+const doNivel = n => L.filter(l => l.id >= n.de && l.id <= n.ate);
+const nivelDe = l => NIVEIS.find(n => l.id >= n.de && l.id <= n.ate) || NIVEIS[0];
+const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
 
 // ---------- armazenamento ----------
 const CHAVE = "francais-hps-v1";
@@ -18,7 +22,10 @@ if (!S.dias.includes(hoje)) { S.dias.push(hoje); S.dias = S.dias.slice(-400); sa
 const T = {
   pt: {
     nav_licoes: "Lições", nav_cartoes: "Cartões", nav_tutora: "Tutora", nav_progresso: "Progresso",
-    ola: "Bonjour ! 👋", sub: "Curso de francês nível A1 — 20 lições com áudio.", concluidas: "lições concluídas",
+    ola: "Bonjour ! 👋", sub: "Curso de francês níveis A1 e A2 — 40 lições com áudio.", concluidas: "lições concluídas",
+    nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais",
+    avisoA2: "💡 Recomendado: termine o A1 antes de começar o A2. Mas fique à vontade para dar uma olhada!",
+    parabensA1: "🎉 Você concluiu o A1! Agora é a vez do A2.", parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o DELF A2.",
     dialogo: "Diálogo", vocab: "Vocabulário", gramatica: "Gramática", exercicios: "Exercícios",
     ouvirTudo: "▶ Ouvir tudo", parar: "■ Parar", mostrarTrad: "Mostrar tradução", esconderTrad: "Esconder tradução",
     complete: "Complete a frase:", significa: "O que significa", ouca: "Ouça e escolha a palavra:", ouvir: "🔊 Ouvir",
@@ -42,7 +49,10 @@ const T = {
   },
   es: {
     nav_licoes: "Lecciones", nav_cartoes: "Tarjetas", nav_tutora: "Tutora", nav_progresso: "Progreso",
-    ola: "Bonjour ! 👋", sub: "Curso de francés nivel A1 — 20 lecciones con audio.", concluidas: "lecciones completadas",
+    ola: "Bonjour ! 👋", sub: "Curso de francés niveles A1 y A2 — 40 lecciones con audio.", concluidas: "lecciones completadas",
+    nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales",
+    avisoA2: "💡 Recomendado: termina el A1 antes de empezar el A2. ¡Pero puedes echar un vistazo!",
+    parabensA1: "🎉 ¡Has terminado el A1! Ahora le toca al A2.", parabensA2: "🏆 ¡Has terminado el A2! Estás listo(a) para el DELF A2.",
     dialogo: "Diálogo", vocab: "Vocabulario", gramatica: "Gramática", exercicios: "Ejercicios",
     ouvirTudo: "▶ Escuchar todo", parar: "■ Parar", mostrarTrad: "Mostrar traducción", esconderTrad: "Ocultar traducción",
     complete: "Completa la frase:", significa: "¿Qué significa", ouca: "Escucha y elige la palabra:", ouvir: "🔊 Escuchar",
@@ -120,18 +130,29 @@ const estrelas = n => n >= 90 ? "★★★" : n >= 70 ? "★★☆" : n >= 50 ? 
 // ---------- tela inicial ----------
 function inicio() {
   cabecalho();
-  const feitas = L.filter(l => S.prog[l.id] && S.prog[l.id].feita).length;
-  tela.innerHTML = `
-    <section class="hero"><h2>${t("ola")}</h2><p>${esc(t("sub"))}</p>
-      <div class="barra"><i style="width:${feitas / L.length * 100}%"></i></div>
-      <p style="margin-top:6px;font-size:.85rem">${feitas}/${L.length} ${esc(t("concluidas"))}</p></section>
-    <div class="lista">${L.map(l => {
-      const p = S.prog[l.id];
-      return `<button class="licao ${p && p.feita ? "feita" : ""}" data-id="${l.id}">
+  const total = L.filter(feita).length;
+  const a1ok = doNivel(NIVEIS[0]).every(feita);
+  const item = l => {
+    const p = S.prog[l.id];
+    return `<button class="licao ${p && p.feita ? "feita" : ""}" data-id="${l.id}">
         <span class="num">${p && p.feita ? "✓" : l.id}</span>
         <span class="info"><span class="fr">${esc(l.fr)}</span><br><span class="tr">${esc(tr(l))}</span></span>
         <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span></button>`;
-    }).join("")}</div>${rodape()}`;
+  };
+  const secao = n => {
+    const ls = doNivel(n), f = ls.filter(feita).length, completo = ls.length && f === ls.length;
+    const aviso = n.cod === "A2" && !a1ok ? `<div class="cartao aviso">${esc(t("avisoA2"))}</div>` : "";
+    const fim = completo ? `<div class="cartao aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
+    return `<section class="nivel" id="nivel-${n.cod}"><div class="nivel-topo"><span class="selo">${n.cod}</span>
+        <div><h3>${n.nome}</h3><p>${esc(t("nivel_" + n.cod))}</p></div><b>${f}/${ls.length}</b></div>
+        <div class="barra fina"><i style="width:${ls.length ? f / ls.length * 100 : 0}%"></i></div>
+        ${aviso}${fim}<div class="lista">${ls.map(item).join("")}</div></section>`;
+  };
+  tela.innerHTML = `
+    <section class="hero"><h2>${t("ola")}</h2><p>${esc(t("sub"))}</p>
+      <div class="barra"><i style="width:${total / L.length * 100}%"></i></div>
+      <p style="margin-top:6px;font-size:.85rem">${total}/${L.length} ${esc(t("concluidas"))}</p></section>
+    ${NIVEIS.map(secao).join("")}${rodape()}`;
   tela.querySelectorAll(".licao").forEach(b => b.onclick = () => location.hash = "licao/" + b.dataset.id + "/dialogo");
 }
 
@@ -140,7 +161,7 @@ let mostrarTrad = false;
 function licao(id, aba) {
   const l = L.find(x => x.id === +id); if (!l) return inicio();
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
-  cabecalho(`${l.id}. ${esc(l.fr)}`, true);
+  cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
   const abas = ["dialogo", "vocab", "gramatica", "exercicios"];
   tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${t(a)}</button>`).join("")}</div><div id="conteudo"></div>`;
   tela.querySelectorAll(".sub button").forEach(b => b.onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/" + b.dataset.a); });
@@ -239,7 +260,8 @@ function cartoes() {
   cabecalho(t("cartoesTit"));
   const estudadas = L.filter(l => S.visto[l.id]);
   if (!estudadas.length) { tela.innerHTML = `<div class="cartao">${t("semCartoes")}</div>${rodape()}`; return; }
-  const fonte = filtroCartoes === "todas" ? estudadas : estudadas.filter(l => l.id === +filtroCartoes);
+  const fonte = filtroCartoes === "todas" ? estudadas : String(filtroCartoes).startsWith("nivel-") ? estudadas.filter(l => "nivel-" + nivelDe(l).cod === filtroCartoes) : estudadas.filter(l => l.id === +filtroCartoes);
+  if (!fonte.length) { filtroCartoes = "todas"; return cartoes(); }
   const deck = fonte.flatMap(l => l.voc);
   const nivel = v => S.leit[v[0]] || 1;
   const cont = [1, 2, 3, 4, 5].map(n => deck.filter(v => nivel(v) === n).length);
@@ -248,7 +270,7 @@ function cartoes() {
   const candidatos = Math.random() < 0.6 ? deck.filter(v => nivel(v) === menor) : peso;
   const v = candidatos[Math.floor(Math.random() * candidatos.length)];
   tela.innerHTML = `<p class="dica" style="margin:0 0 10px">${t("cartoesSub")}</p>
-    <select class="campo" id="filtro"><option value="todas">${t("todas")}</option>${estudadas.map(l => `<option value="${l.id}" ${filtroCartoes == l.id ? "selected" : ""}>${l.id}. ${esc(l.fr)}</option>`).join("")}</select>
+    <select class="campo" id="filtro"><option value="todas">${t("todas")}</option>${NIVEIS.map(n => { const ls = estudadas.filter(l => nivelDe(l) === n); return ls.length ? `<option value="nivel-${n.cod}" ${filtroCartoes === "nivel-" + n.cod ? "selected" : ""}>— ${n.cod} (${ls.length}) —</option><optgroup label="${n.cod} — ${n.nome}">${ls.map(l => `<option value="${l.id}" ${filtroCartoes == l.id ? "selected" : ""}>${l.id}. ${esc(l.fr)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>
     <div class="flash" id="flash"><div class="vira"><div class="face">${esc(v[0])}<small>🔊</small></div>
     <div class="face verso">${esc(S.lang === "es" ? v[2] : v[1])}<small>${esc(v[0])}</small></div></div></div>
     <div class="caixas">${cont.map((n, i) => `<span>${t("caixa")} ${i + 1}: ${n}</span>`).join("")}</div>
@@ -278,8 +300,8 @@ function tutoraOffline(pergunta) {
 async function perguntarIA(pergunta) {
   if (!S.url) return tutoraOffline(pergunta);
   const sistema = S.lang === "es"
-    ? "Eres una profesora de francés amable para hispanohablantes de nivel A1. Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
-    : "Você é uma professora de francês simpática para falantes de português de nível A1. Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.";
+    ? "Eres una profesora de francés amable para hispanohablantes de nivel principiante (A1–A2). Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
+    : "Você é uma professora de francês simpática para falantes de português de nível iniciante (A1–A2). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.";
   const msgs = [{ role: "system", content: sistema }, ...S.chat.slice(-10).map(m => ({ role: m.eu ? "user" : "assistant", content: m.t }))];
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);
@@ -324,11 +346,11 @@ function progresso() {
   const vistas = L.filter(l => S.visto[l.id]).reduce((n, l) => n + l.voc.length, 0);
   const dom = Object.values(S.leit).filter(n => n >= 4).length;
   tela.innerHTML = `<div class="stats">
-      <div class="stat"><b>${L.filter(l => S.prog[l.id] && S.prog[l.id].feita).length}/${L.length}</b><span>${t("concluidas")}</span></div>
+      ${NIVEIS.map(n => `<div class="stat"><b>${doNivel(n).filter(feita).length}/${doNivel(n).length}</b><span>${n.cod} · ${t("concluidas")}</span></div>`).join("")}
       <div class="stat"><b>${media}%</b><span>${t("media")}</span></div>
       <div class="stat"><b>${vistas}</b><span>${t("palavras")}</span></div>
       <div class="stat"><b>${dom}</b><span>${t("dominadas")}</span></div>
-      <div class="stat" style="grid-column:span 2"><b>${S.dias.length}</b><span>${t("diasEst")}</span></div></div>
+      <div class="stat"><b>${S.dias.length}</b><span>${t("diasEst")}</span></div></div>
     <div class="cartao"><label class="rot" style="margin-top:0">${t("voz")}: <b id="rv">${S.rate.toFixed(1)}</b></label>
       <input type="range" id="rate" min="0.5" max="1.3" step="0.1" value="${S.rate}">
       <div class="botoes" style="margin:12px 0 0"><button class="bt sec" id="testar">${t("testarVoz")}</button></div></div>

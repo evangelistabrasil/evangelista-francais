@@ -1,6 +1,6 @@
 # Evangelista Français 🇫🇷
 
-Curso de francês nível A1 — 20 lições, explicações em **português e espanhol**.
+Curso de francês níveis **A1 e A2** — 40 lições, explicações em **português e espanhol**.
 Site (funciona offline) + app Android. Made by Evangelista P. Silva.
 
 ## Começar (no terminal)
@@ -23,7 +23,9 @@ cria o git local, instala as extensões do VS Code e abre o projeto no VS Code.
 | `www/style.css` | cores e visual |
 | `www/app.js` | funcionamento (abas, exercícios, cartões, tutora, progresso) |
 | `www/licoes1.js` | lições 1 a 10 |
-| `www/licoes2.js` | lições 11 a 20 |
+| `www/licoes2.js` | lições 11 a 20 (fim do A1) |
+| `www/licoes3.js` | A2 — lições 21 a 30 |
+| `www/licoes4.js` | A2 — lições 31 a 40 |
 | `www/privacidade.html` | política de privacidade (exigida pela Play Store) |
 | `android/` | projeto Android (Capacitor 9), pacote `io.github.evangelistabrasil.francaishps` |
 | `.github/workflows/compilar.yml` | compila APK + AAB na nuvem e publica o site |
@@ -62,5 +64,7 @@ No app: Tutora → ⚙️ Servidor da IA → endereço do seu Ollama (`/api/chat
 O Ollama precisa de `OLLAMA_ORIGINS=*` no serviço.
 
 ## Adicionar lições
-Copie um bloco `{ id: …, fr: …, dlg: […], voc: […], gram: {…}, ex: […] }` em `licoes2.js`
-(ou crie `licoes3.js` e inclua no `index.html` e no `sw.js`).
+Copie um bloco `{ id: …, fr: …, dlg: […], voc: […], gram: {…}, ex: […] }` em `licoes4.js`
+(ou crie `licoes5.js` e inclua no `index.html` e no `sw.js`).
+Os níveis ficam na constante `NIVEIS` no início do `app.js` (A1 = 1–20, A2 = 21–40).
+Para um nível B1, acrescente `{ cod: "B1", nome: "Intermédiaire", de: 41, ate: 60 }`.

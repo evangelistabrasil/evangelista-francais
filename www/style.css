@@ -98,3 +98,17 @@ label.rot{display:block;font-size:.85rem;color:var(--suave);margin:10px 0 4px}
 .stat span{color:var(--suave);font-size:.8rem}
 input[type=range]{width:100%;accent-color:var(--azul)}
 .rodape{text-align:center;color:var(--suave);font-size:.8rem;padding:20px 0 6px}
+
+/* níveis A1 / A2 */
+.nivel{margin:22px 0 8px}
+.nivel-topo{display:flex;align-items:center;gap:12px}
+.nivel-topo h3{font-size:1.1rem}
+.nivel-topo p{color:var(--suave);font-size:.85rem}
+.nivel-topo>div{flex:1;min-width:0}
+.nivel-topo b{color:var(--suave);font-size:.9rem}
+.selo{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#fff;background:linear-gradient(135deg,#2f5bff,#ff3d5e)}
+#nivel-A2 .selo{background:linear-gradient(135deg,#ff3d5e,#8a1f3f)}
+.barra.fina{height:5px;margin:10px 0 12px}
+.aviso{font-size:.9rem;border-color:#f5c54266;background:#f5c54214;margin-bottom:12px}
+.aviso.ok{border-color:#2ecc8a66;background:#2ecc8a14}
+.selo-mini{font-size:.7rem;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--azul);color:#fff;vertical-align:middle}
