@@ -366,34 +366,93 @@ function som(tipo) {
 const vibrar = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 
 // ---------- mascote: Plouf, o peixinho do curso (personagem original) ----------
-const MASCOTE = (estado = "") => `<svg class="mascote ${estado}" viewBox="0 0 100 100" aria-hidden="true">
+let MASC_N = 0;
+const MASCOTE = (estado = "") => { const u = "pf" + (++MASC_N); return `<svg class="mascote ${estado}" viewBox="0 0 120 110" aria-hidden="true">
+ <defs>
+  <linearGradient id="${u}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+  <linearGradient id="${u}n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s2"/><stop offset="1" class="s3"/></linearGradient>
+  <radialGradient id="${u}o" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3B5AA8"/><stop offset="1" stop-color="#0E173A"/></radialGradient>
+ </defs>
  <g class="perfil">
-  <path class="nad" d="M26 56 L6 40 Q11 56 6 72 Z"/>
-  <path class="nad" d="M40 35 Q52 21 66 35 Z"/>
-  <ellipse class="pe pe1" cx="46" cy="81" rx="6" ry="3.5"/><ellipse class="pe pe2" cx="61" cy="81" rx="6" ry="3.5"/>
-  <ellipse class="pele" cx="52" cy="56" rx="30" ry="24"/>
-  <ellipse class="barriga" cx="57" cy="66" rx="19" ry="10"/>
-  <path class="nad" d="M46 50 Q34 55 40 64 Q50 58 46 50 Z"/>
-  <path class="lenco" d="M43 70 Q56 79 70 70 L69 76 Q56 85 44 76 Z"/><path class="lenco" d="M45 73 L31 69 L35 78 Z"/>
-  <circle class="olho" cx="68" cy="50" r="7.5"/><circle class="pupila" cx="70.5" cy="51" r="3.4"/><circle class="brilho" cx="71.5" cy="49.5" r="1.2"/>
-  <path class="boca" d="M75 62 Q79 65 83 60"/>
-  <g transform="rotate(12 58 32)"><ellipse class="boina" cx="58" cy="32" rx="17" ry="5.5"/><rect class="boina" x="56.5" y="23" width="3" height="5" rx="1.5"/></g>
+  <g class="fita"><path class="lenco" d="M70 76 C60 84 50 86 40 96 L50 98 C58 90 66 86 76 80 Z"/></g>
+  <g class="cauda"><path fill="url(#${u}n)" d="M34 54 C22 38 12 30 4 30 C11 44 11 64 4 78 C12 78 22 70 34 54 Z"/>
+   <path class="risco" d="M28 54 L10 40 M28 54 L8 54 M28 54 L10 68"/></g>
+  <g class="dorsal"><path fill="url(#${u}n)" d="M46 34 C52 14 72 12 84 30 Z"/><path class="risco" d="M56 30 L58 20 M66 30 L68 18 M76 30 L76 22"/></g>
+  <ellipse class="pe pe1" cx="60" cy="88" rx="7" ry="4"/><ellipse class="pe pe2" cx="78" cy="88" rx="7" ry="4"/>
+  <path fill="url(#${u}c)" d="M32 55 C32 32 54 26 74 27 C98 28 112 42 112 56 C112 73 95 85 72 85 C49 85 32 75 32 55 Z"/>
+  <path class="barriga" d="M46 66 C58 84 94 84 108 62 C96 76 62 78 46 66 Z"/>
+  <path class="escama" d="M48 46 q5 -6 10 0 M58 40 q5 -6 10 0 M54 54 q5 -6 10 0 M64 48 q5 -6 10 0 M44 58 q5 -6 10 0"/>
+  <ellipse class="luz" cx="70" cy="35" rx="13" ry="4" transform="rotate(-10 70 35)"/>
+  <path class="lenco" d="M76 30 C83 48 83 66 76 82 L85 82 C92 66 92 48 85 30 Z"/><circle class="bolinha" cx="80" cy="44" r="1.6"/><circle class="bolinha" cx="82" cy="58" r="1.6"/><circle class="bolinha" cx="80" cy="72" r="1.6"/>
+  <g class="peitoral"><path fill="url(#${u}n)" d="M64 58 C54 63 53 75 62 76 C70 72 72 64 64 58 Z"/></g>
+  <g class="olhos"><circle class="olho" cx="96" cy="47" r="10"/><circle fill="url(#${u}o)" cx="98.5" cy="48" r="6.3"/><circle class="brilho" cx="100.5" cy="45.5" r="2.2"/><circle class="brilho" cx="96.5" cy="51" r="1"/></g>
+  <ellipse class="bochecha" cx="101" cy="63" rx="4" ry="2.6"/>
+  <path class="boca" d="M104 67 q4 3 7 -2"/>
+  <g transform="rotate(14 82 25)"><ellipse class="boina" cx="82" cy="25" rx="19" ry="6.5"/><ellipse class="boina-luz" cx="77" cy="22.5" rx="8" ry="1.6"/><rect class="boina" x="80.5" y="15" width="3" height="6" rx="1.5"/></g>
  </g>
  <g class="frente"><g class="corpo">
-  <path class="nad" d="M23 56 Q5 49 7 67 Q16 70 25 63 Z"/><path class="nad" d="M77 56 Q95 49 93 67 Q84 70 75 63 Z"/>
-  <ellipse class="pe" cx="41" cy="85" rx="6.5" ry="3.5"/><ellipse class="pe" cx="59" cy="85" rx="6.5" ry="3.5"/>
-  <ellipse class="pele" cx="50" cy="55" rx="29" ry="28"/>
-  <ellipse class="barriga" cx="50" cy="67" rx="17" ry="12"/>
-  <path class="lenco" d="M27 73 Q50 85 73 73 L71 80 Q50 91 29 80 Z"/><path class="lenco" d="M58 81 L66 93 L57 90 Z"/>
-  <g class="olhos"><circle class="olho" cx="40" cy="49" r="8"/><circle class="olho" cx="60" cy="49" r="8"/>
-   <circle class="pupila" cx="41" cy="50" r="3.7"/><circle class="pupila" cx="61" cy="50" r="3.7"/>
-   <circle class="brilho" cx="42.3" cy="48.4" r="1.3"/><circle class="brilho" cx="62.3" cy="48.4" r="1.3"/></g>
-  <path class="sobr" d="M31 41 Q38 39 46 35"/><path class="sobr" d="M69 41 Q62 39 54 35"/>
-  <path class="boca feliz" d="M42 62 Q50 71 58 62"/><path class="boca triste" d="M42 68 Q50 61 58 68"/>
-  <path class="lagrima" d="M33 57 Q29 63 33 66 Q37 63 33 57 Z"/>
-  <circle class="bochecha" cx="30" cy="60" r="3.5"/><circle class="bochecha" cx="70" cy="60" r="3.5"/>
-  <g transform="rotate(-8 50 29)"><ellipse class="boina" cx="50" cy="29" rx="21" ry="6.5"/><rect class="boina" x="48.5" y="19" width="3" height="5.5" rx="1.5"/></g>
- </g></g></svg>`;
+  <g class="nuvem"><path d="M38 14 a8 8 0 0 1 14 -6 a10 10 0 0 1 18 2 a7 7 0 0 1 4 13 h-34 a7 7 0 0 1 -2 -9 z"/><path class="chuva" d="M44 26 l-2 6 M56 26 l-2 6 M68 26 l-2 6"/></g>
+  <g class="brilhos"><path d="M14 30 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><path d="M104 22 l1.6 4.8 4.8 1.6 -4.8 1.6 -1.6 4.8 -1.6 -4.8 -4.8 -1.6 4.8 -1.6z"/><path d="M108 70 l1.4 4 4 1.4 -4 1.4 -1.4 4 -1.4 -4 -4 -1.4 4 -1.4z"/></g>
+  <g class="peitoral esq"><path fill="url(#${u}n)" d="M28 58 C12 50 4 58 6 70 C16 74 24 70 30 64 Z"/></g>
+  <g class="peitoral dir"><path fill="url(#${u}n)" d="M92 58 C108 50 116 58 114 70 C104 74 96 70 90 64 Z"/></g>
+  <path fill="url(#${u}n)" class="dorsal-f" d="M50 28 C56 10 68 10 72 26 Z"/>
+  <ellipse class="pe" cx="49" cy="94" rx="8" ry="4.2"/><ellipse class="pe" cx="71" cy="94" rx="8" ry="4.2"/>
+  <ellipse fill="url(#${u}c)" cx="60" cy="58" rx="35" ry="33"/>
+  <ellipse class="barriga" cx="60" cy="73" rx="21" ry="14"/>
+  <path class="escama" d="M34 46 q4 -5 8 0 M78 46 q4 -5 8 0 M38 56 q4 -5 8 0 M74 56 q4 -5 8 0"/>
+  <ellipse class="luz" cx="46" cy="34" rx="10" ry="4" transform="rotate(-25 46 34)"/>
+  <g class="olhos"><circle class="olho" cx="47" cy="52" r="11.5"/><circle class="olho" cx="73" cy="52" r="11.5"/>
+   <circle class="iris" fill="url(#${u}o)" cx="48.5" cy="53.5" r="7"/><circle class="iris" fill="url(#${u}o)" cx="71.5" cy="53.5" r="7"/>
+   <circle class="brilho" cx="51" cy="50.5" r="2.6"/><circle class="brilho" cx="74" cy="50.5" r="2.6"/><circle class="brilho" cx="46.5" cy="57" r="1.1"/><circle class="brilho" cx="69.5" cy="57" r="1.1"/></g>
+  <path class="sobr" d="M36 40 Q42 37 51 32"/><path class="sobr" d="M84 40 Q78 37 69 32"/>
+  <g class="boca-feliz"><path class="boca-cheia" d="M49 68 Q60 82 71 68 Z"/><path class="lingua" d="M54 74 Q60 79 66 74 Q60 71 54 74 Z"/></g>
+  <path class="boca boca-triste" d="M50 76 Q60 67 70 76"/>
+  <path class="lagrima" d="M37 64 Q32 71 37 75 Q42 71 37 64 Z"/>
+  <ellipse class="bochecha" cx="35" cy="67" rx="5" ry="3"/><ellipse class="bochecha" cx="85" cy="67" rx="5" ry="3"/>
+  <path class="lenco" d="M28 80 Q60 96 92 80 L90 88 Q60 104 30 88 Z"/><circle class="bolinha" cx="44" cy="90" r="1.6"/><circle class="bolinha" cx="60" cy="93" r="1.6"/><circle class="bolinha" cx="76" cy="90" r="1.6"/>
+  <g class="fita"><path class="lenco" d="M70 89 L80 104 L68 101 Z"/></g>
+  <g transform="rotate(-8 60 27)"><ellipse class="boina" cx="60" cy="27" rx="26" ry="8"/><ellipse class="boina-luz" cx="52" cy="24" rx="11" ry="2"/><rect class="boina" x="58.5" y="15" width="3" height="7" rx="1.5"/></g>
+ </g></g></svg>`; };
+
+// Plouf nadando pela tela, por trás das lições
+const reduzMov = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const Peixe = (() => {
+  let timer = null, parado = false, x = 30, y = 160;
+  const n = () => document.getElementById("nadador");
+  const montar = () => {
+    if (n()) return;
+    const aq = document.createElement("div"); aq.id = "aquario"; aq.setAttribute("aria-hidden", "true");
+    aq.innerHTML = `<div class="nadador" id="nadador"><div class="vira">${MASCOTE("nada")}</div><span class="bolhas"><i></i><i></i><i></i><i></i></span></div>`;
+    document.body.appendChild(aq);
+    n().style.transform = `translate(${x}px,${y}px)`;
+  };
+  const ir = (nx, ny, seg) => { const e = n(); e.style.transition = `transform ${seg}s cubic-bezier(.45,.05,.55,.95)`; e.style.transform = `translate(${nx}px,${ny}px)`; x = nx; y = ny; };
+  const nadar = () => {
+    clearTimeout(timer); timer = null;
+    if (parado || !n() || !document.body.classList.contains("com-peixe")) return;
+    const e = n(), s = e.offsetWidth || 90, W = innerWidth, H = innerHeight;
+    const nx = 10 + Math.random() * Math.max(10, W - s - 20), ny = 70 + Math.random() * Math.max(10, H - s - 170);
+    const seg = Math.max(2.6, Math.hypot(nx - x, ny - y) / 85);
+    e.style.setProperty("--dir", nx >= x ? 1 : -1);
+    if (reduzMov) { ir(W - s - 16, H - s - 150, 0); return; }
+    ir(nx, ny, seg);
+    timer = setTimeout(nadar, seg * 1000 + 400 + Math.random() * 1600);
+  };
+  return {
+    ligar() { montar(); document.body.classList.add("com-peixe"); if (!timer && !parado) nadar(); },
+    desligar() { document.body.classList.remove("com-peixe", "peixe-frente"); clearTimeout(timer); timer = null; parado = false; if (n()) n().className = "nadador"; },
+    reagir(ok) {
+      montar(); parado = true; clearTimeout(timer); timer = null;
+      const e = n(), s = e.offsetWidth || 90, pe = document.getElementById("qPe");
+      const topo = innerHeight - (pe ? pe.offsetHeight : 150) - s - 6;
+      const nx = Math.min(innerWidth - s * 1.2 - 14, (innerWidth + 820) / 2 - s * 1.2);
+      e.className = "nadador parado " + (ok ? "feliz" : "triste");
+      document.body.classList.add("peixe-frente");
+      ir(nx, Math.max(60, topo), reduzMov ? 0 : .55);
+    },
+    retomar() { parado = false; document.body.classList.remove("peixe-frente"); if (n()) n().className = "nadador"; nadar(); }
+  };
+})();
 
 // ---------- exercícios (estilo Duolingo) ----------
 const normTxt = s => String(s).toLowerCase().replace(/[’`]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
@@ -445,7 +504,6 @@ function exercicios(l, c) {
     <div class="q-topo"><button class="q-fechar" id="qFechar" aria-label="${esc(t("voltarMapa"))}">${ico("x")}</button>
       <div class="q-barra"><i id="qBarra"></i></div><span class="q-combo" id="qCombo" hidden>${ico("chama", "fogo")}<b>0</b></span></div>
     <div class="q-corpo" id="qCorpo"></div>
-    <div class="q-chao" aria-hidden="true"><div class="peixe-anda" id="peixe">${MASCOTE()}</div></div>
     <div class="q-pe" id="qPe"><button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button></div></div>`;
   document.body.classList.add("em-quiz");
   $("#qFechar").onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/dialogo"); };
@@ -454,7 +512,7 @@ function exercicios(l, c) {
   const atualizarBarra = () => { $("#qBarra").style.width = (feitas / total * 100) + "%"; };
 
   const proxima = () => {
-    resposta = null; atualizarBarra(); $("#peixe").className = "peixe-anda";
+    resposta = null; atualizarBarra(); Peixe.retomar();
     if (!fila.length) return fim();
     const p = fila[0];
     pe.className = "q-pe"; pe.innerHTML = `<button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button>`;
@@ -530,12 +588,12 @@ function exercicios(l, c) {
     if (ok) { som(marco ? "combo" : "certo"); } else { som("errado"); vibrar([40, 60, 40]); corpo.classList.remove("treme"); void corpo.offsetWidth; corpo.classList.add("treme"); }
     if (["lacuna", "sentido", "traduzir", "montar", "escrever"].includes(p.tipo) && p.falar) setTimeout(() => falar(p.falar), 150);
     const elogio = t("elogios")[Math.floor(Math.random() * t("elogios").length)];
-    const px = $("#peixe"); px.className = "peixe-anda parado"; void px.offsetWidth; px.classList.add(ok ? "feliz" : "triste");
     pe.className = "q-pe " + (ok ? "certo" : "errado");
     pe.innerHTML = `<div class="q-feed"><span class="q-selo">${ico(ok ? "ok" : "x")}</span><div><b>${ok ? elogio : t("respCerta")}</b>
       ${ok ? (marco ? `<p class="q-marco">${ico("chama", "fogo")}${combo} ${t("seguidas")}</p>` : (nota ? `<p>${nota}</p>` : "")) : `<p>${esc(p.tipo === "pares" ? p.pares.map(x => x.join(" = ")).join(" · ") : p.certa)}</p>`}</div></div>
       <button class="bt3d" id="qCont">${t("continuar")}</button>`;
     feitas = Math.min(feitas, total); atualizarBarra();
+    Peixe.reagir(ok);
     const cont = $("#qCont"); cont.focus(); cont.onclick = () => { pararVoz(); proxima(); };
   };
   document.onkeydown = e => {
@@ -545,7 +603,7 @@ function exercicios(l, c) {
   };
 
   const fim = () => {
-    document.body.classList.remove("em-quiz");
+    Peixe.retomar();
     const nota = Math.round(acertos / total * 100), seg = Math.round((Date.now() - inicioT) / 1000);
     const antes = pontos(), estavaLib = NIVEIS.map(nivelLiberado);
     const p = S.prog[l.id] || { melhor: 0, feita: false };
@@ -755,6 +813,7 @@ function rotear() {
   document.body.classList.remove("em-quiz"); document.onkeydown = null;
   tela.classList.remove("entra"); void tela.offsetWidth; tela.classList.add("entra");
   const [r, a, b] = (location.hash.slice(1) || "inicio").split("/");
+  if (r === "licao") Peixe.ligar(); else Peixe.desligar();
   if (r === "licao") licao(a, b || "dialogo");
   else if (r === "cartoes") cartoes();
   else if (r === "tutora") tutora();
