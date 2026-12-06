@@ -81,3 +81,17 @@ Copie um bloco `{ id: …, fr: …, dlg: […], voc: […], gram: {…}, ex: [�
 (ou crie `licoes13.js` e inclua no `index.html` e no `sw.js`).
 Os níveis ficam na constante `NIVEIS` no início do `app.js` (A1 = 1–20, A2 = 21–40, B1 = 41–60, B2 = 61–80, C1 = 81–100, C2 = 101–120).
 Para criar um módulo extra (ex.: preparação DELF/DALF), acrescente um item em `NIVEIS` com os textos `nivel_XX` e `parabensXX`.
+
+## Conteúdo ampliado (todas as lições)
+
+Cada lição tem 12 falas no diálogo, 18 palavras, 10 frases de completar e um quadro extra de gramática com dica cultural.
+O conteúdo extra fica em arquivos separados, um por nível, fáceis de revisar:
+
+- `www/licoes-a1-mais.js` (lições 1–20)
+- `www/licoes-a2-mais.js` (21–40)
+- `www/licoes-b1-mais.js` (41–60)
+- `www/licoes-b2-mais.js` (61–80)
+- `www/licoes-c1-mais.js` (81–100)
+- `www/licoes-c2-mais.js` (101–120)
+
+Os exercícios são sorteados a cada vez (cerca de 20 questões por lição).
