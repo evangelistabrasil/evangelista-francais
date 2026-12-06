@@ -59,6 +59,11 @@ A partir da 2ª versão: também envia ao Teste fechado da Play Store.
 
 No VS Code, as mesmas ações estão em **Terminal → Executar Tarefa**.
 
+## Plano, pontos e níveis
+- **Plano** (aba 📅): o aluno escolhe 2, 3, 5 ou 7 lições por semana e o app calcula a data de término, a meta do dia e se está em dia ou atrasado.
+- **Pontos**: melhor nota de cada lição (até 100) + 50 por lição concluída + 30 por 3 estrelas + 25 se feita no prazo do plano + 200 por nível completo + 2 por cartão (máx. 50/dia) + 10 por dia de estudo. Ranking: Débutant → Bronze → Argent → Or → Diamant → Maître.
+- **Bloqueio**: o A2 só abre quando as 20 lições do A1 estão concluídas (nota de 50% ou mais).
+
 ## Tutora IA com a RAQUEL IA
 No app: Tutora → ⚙️ Servidor da IA → endereço do seu Ollama (`/api/chat`).
 O Ollama precisa de `OLLAMA_ORIGINS=*` no serviço.

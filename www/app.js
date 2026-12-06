@@ -8,15 +8,55 @@ const NIVEIS = [{ cod: "A1", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", n
 const doNivel = n => L.filter(l => l.id >= n.de && l.id <= n.ate);
 const nivelDe = l => NIVEIS.find(n => l.id >= n.de && l.id <= n.ate) || NIVEIS[0];
 const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
+const nivelLiberado = n => { const i = NIVEIS.indexOf(n); return i <= 0 || doNivel(NIVEIS[i - 1]).every(feita); };
+const liberada = l => nivelLiberado(nivelDe(l));
+
+// ---------- datas ----------
+const dataStr = d => d.toISOString().slice(0, 10);
+const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return dataStr(d); };
+const fmtData = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(S.lang === "es" ? "es-ES" : "pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+// ---------- pontos ----------
+const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [1500, "🥈", "Argent"], [3000, "🥇", "Or"], [5000, "💎", "Diamant"], [7000, "👑", "Maître"]];
+function pontos() {
+  let t = 0;
+  L.forEach(l => { const p = S.prog[l.id]; if (!p) return; t += p.melhor || 0; if (p.feita) t += 50; if ((p.melhor || 0) >= 90) t += 30; if (p.noPrazo) t += 25; });
+  NIVEIS.forEach(n => { if (doNivel(n).every(feita)) t += 200; });
+  return t + (S.pts.cartoes || 0) * 2 + S.dias.length * 10;
+}
+const rank = pts => { let r = RANKS[0], prox = null; RANKS.forEach((x, i) => { if (pts >= x[0]) { r = x; prox = RANKS[i + 1] || null; } }); return { r, prox }; };
+function sequencia() {
+  const set = new Set(S.dias); let n = 0, d = set.has(hoje) ? hoje : somaDias(hoje, -1);
+  while (set.has(d)) { n++; d = somaDias(d, -1); }
+  return n;
+}
+const fmtPts = n => n.toLocaleString(S.lang === "es" ? "es-ES" : "pt-BR");
+
+// ---------- plano de estudo ----------
+const RITMOS = [[2, "leve"], [3, "normal"], [5, "intenso"], [7, "maximo"]];
+function dataPlanejada(id) {
+  if (!S.plano) return null;
+  const k = S.plano.ordem.indexOf(id);
+  return k < 0 ? null : somaDias(S.plano.inicio, Math.floor(k * 7 / S.plano.ritmo));
+}
+function statusPlano() {
+  const o = S.plano.ordem;
+  const vencidas = o.filter(id => dataPlanejada(id) < hoje).length, ateHoje = o.filter(id => dataPlanejada(id) <= hoje).length;
+  const feitas = o.filter(id => feita(L.find(l => l.id === id))).length;
+  const proxId = o.find(id => !feita(L.find(l => l.id === id)));
+  const dif = feitas < vencidas ? feitas - vencidas : feitas > ateHoje ? feitas - ateHoje : 0;
+  return { feitas, dif, proxId, fim: somaDias(S.plano.inicio, Math.floor((o.length - 1) * 7 / S.plano.ritmo)) };
+}
 
 // ---------- armazenamento ----------
 const CHAVE = "francais-hps-v1";
-const padrao = { lang: (navigator.language || "pt").startsWith("es") ? "es" : "pt", prog: {}, visto: {}, leit: {}, rate: 0.9, url: "", modelo: "llama3.2", chat: [], dias: [] };
+const padrao = { lang: (navigator.language || "pt").startsWith("es") ? "es" : "pt", prog: {}, visto: {}, leit: {}, rate: 0.9, url: "", modelo: "llama3.2", chat: [], dias: [], plano: null, pts: { cartoes: 0, dia: "", hoje: 0 } };
 let S;
 try { S = Object.assign({}, padrao, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) { S = Object.assign({}, padrao); }
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} };
 const hoje = new Date().toISOString().slice(0, 10);
 if (!S.dias.includes(hoje)) { S.dias.push(hoje); S.dias = S.dias.slice(-400); salvar(); }
+if (!S.pts || typeof S.pts !== "object") S.pts = { cartoes: 0, dia: "", hoje: 0 };
 
 // ---------- textos da interface ----------
 const T = {
@@ -24,7 +64,16 @@ const T = {
     nav_licoes: "Lições", nav_cartoes: "Cartões", nav_tutora: "Tutora", nav_progresso: "Progresso",
     ola: "Bonjour ! 👋", sub: "Curso de francês níveis A1 e A2 — 40 lições com áudio.", concluidas: "lições concluídas",
     nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais",
-    avisoA2: "💡 Recomendado: termine o A1 antes de começar o A2. Mas fique à vontade para dar uma olhada!",
+    avisoA2: "🔒 Conclua as 20 lições do A1 para desbloquear o A2.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do A1 para desbloquear o A2.", faltam: "faltam",
+    nav_plano: "Plano", pontos: "pontos", seq: "dias seguidos", nivelJog: "Nível",
+    planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 + A2).",
+    ritmo: "Ritmo", porSemana: "lições por semana", leve: "Leve", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
+    porDia: "min por dia (média)", inicio: "Começa em", termino: "Termina em", semanas: "semanas", criarPlano: "Criar meu plano",
+    mudarPlano: "Mudar ritmo / recomeçar", hojeMeta: "Meta de hoje", proximaMeta: "Próxima lição", estudarAgora: "Estudar agora →",
+    emDia: "✅ Você está em dia com o plano!", adiantado: "🚀 Você está adiantado(a)", atrasado: "⏰ Você está atrasado(a)", licoesTxt: "lição(ões)",
+    semana: "Semana", fimPlano: "🏆 Plano concluído! Você terminou o curso.", semPlano: "Você ainda não tem um plano.",
+    comoPontos: "Como ganhar pontos", regras: "• Exercícios: até 100 pts por lição (sua melhor nota)\n• Lição concluída: +50 · 3 estrelas: +30\n• Lição feita no prazo do plano: +25\n• Nível completo: +200\n• Cada cartão que você sabia: +2 (até 50 por dia)\n• Cada dia de estudo: +10",
+    ganhou: "pontos ganhos!", tempoLicao: "Cada lição leva cerca de 45 minutos (diálogo, vocabulário, gramática, exercícios e cartões).",
     parabensA1: "🎉 Você concluiu o A1! Agora é a vez do A2.", parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o DELF A2.",
     dialogo: "Diálogo", vocab: "Vocabulário", gramatica: "Gramática", exercicios: "Exercícios",
     ouvirTudo: "▶ Ouvir tudo", parar: "■ Parar", mostrarTrad: "Mostrar tradução", esconderTrad: "Esconder tradução",
@@ -51,7 +100,16 @@ const T = {
     nav_licoes: "Lecciones", nav_cartoes: "Tarjetas", nav_tutora: "Tutora", nav_progresso: "Progreso",
     ola: "Bonjour ! 👋", sub: "Curso de francés niveles A1 y A2 — 40 lecciones con audio.", concluidas: "lecciones completadas",
     nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales",
-    avisoA2: "💡 Recomendado: termina el A1 antes de empezar el A2. ¡Pero puedes echar un vistazo!",
+    avisoA2: "🔒 Completa las 20 lecciones del A1 para desbloquear el A2.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del A1 para desbloquear el A2.", faltam: "faltan",
+    nav_plano: "Plan", pontos: "puntos", seq: "días seguidos", nivelJog: "Nivel",
+    planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 + A2).",
+    ritmo: "Ritmo", porSemana: "lecciones por semana", leve: "Suave", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
+    porDia: "min al día (media)", inicio: "Empieza el", termino: "Termina el", semanas: "semanas", criarPlano: "Crear mi plan",
+    mudarPlano: "Cambiar ritmo / reiniciar", hojeMeta: "Meta de hoy", proximaMeta: "Próxima lección", estudarAgora: "Estudiar ahora →",
+    emDia: "✅ ¡Vas al día con el plan!", adiantado: "🚀 Vas adelantado(a)", atrasado: "⏰ Vas con retraso", licoesTxt: "lección(es)",
+    semana: "Semana", fimPlano: "🏆 ¡Plan completado! Has terminado el curso.", semPlano: "Todavía no tienes un plan.",
+    comoPontos: "Cómo ganar puntos", regras: "• Ejercicios: hasta 100 pts por lección (tu mejor nota)\n• Lección completada: +50 · 3 estrellas: +30\n• Lección hecha a tiempo según el plan: +25\n• Nivel completo: +200\n• Cada tarjeta que sabías: +2 (hasta 50 al día)\n• Cada día de estudio: +10",
+    ganhou: "¡puntos ganados!", tempoLicao: "Cada lección lleva unos 45 minutos (diálogo, vocabulario, gramática, ejercicios y tarjetas).",
     parabensA1: "🎉 ¡Has terminado el A1! Ahora le toca al A2.", parabensA2: "🏆 ¡Has terminado el A2! Estás listo(a) para el DELF A2.",
     dialogo: "Diálogo", vocab: "Vocabulario", gramatica: "Gramática", exercicios: "Ejercicios",
     ouvirTudo: "▶ Escuchar todo", parar: "■ Parar", mostrarTrad: "Mostrar traducción", esconderTrad: "Ocultar traducción",
@@ -131,19 +189,19 @@ const estrelas = n => n >= 90 ? "★★★" : n >= 70 ? "★★☆" : n >= 50 ? 
 function inicio() {
   cabecalho();
   const total = L.filter(feita).length;
-  const a1ok = doNivel(NIVEIS[0]).every(feita);
   const item = l => {
-    const p = S.prog[l.id];
-    return `<button class="licao ${p && p.feita ? "feita" : ""}" data-id="${l.id}">
-        <span class="num">${p && p.feita ? "✓" : l.id}</span>
+    const p = S.prog[l.id], bloq = !liberada(l);
+    return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""}" data-id="${l.id}">
+        <span class="num">${bloq ? "🔒" : p && p.feita ? "✓" : l.id}</span>
         <span class="info"><span class="fr">${esc(l.fr)}</span><br><span class="tr">${esc(tr(l))}</span></span>
         <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span></button>`;
   };
   const secao = n => {
     const ls = doNivel(n), f = ls.filter(feita).length, completo = ls.length && f === ls.length;
-    const aviso = n.cod === "A2" && !a1ok ? `<div class="cartao aviso">${esc(t("avisoA2"))}</div>` : "";
+    const anterior = NIVEIS[NIVEIS.indexOf(n) - 1];
+    const aviso = !nivelLiberado(n) ? `<div class="cartao aviso">${esc(t("avisoA2"))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
     const fim = completo ? `<div class="cartao aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
-    return `<section class="nivel" id="nivel-${n.cod}"><div class="nivel-topo"><span class="selo">${n.cod}</span>
+    return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : "🔒"}</span>
         <div><h3>${n.nome}</h3><p>${esc(t("nivel_" + n.cod))}</p></div><b>${f}/${ls.length}</b></div>
         <div class="barra fina"><i style="width:${ls.length ? f / ls.length * 100 : 0}%"></i></div>
         ${aviso}${fim}<div class="lista">${ls.map(item).join("")}</div></section>`;
@@ -151,15 +209,34 @@ function inicio() {
   tela.innerHTML = `
     <section class="hero"><h2>${t("ola")}</h2><p>${esc(t("sub"))}</p>
       <div class="barra"><i style="width:${total / L.length * 100}%"></i></div>
-      <p style="margin-top:6px;font-size:.85rem">${total}/${L.length} ${esc(t("concluidas"))}</p></section>
+      <p style="margin-top:6px;font-size:.85rem">${total}/${L.length} ${esc(t("concluidas"))}</p>
+      <div class="placar"><span>${rank(pontos()).r[1]} <b>${fmtPts(pontos())}</b> ${t("pontos")}</span><span>🔥 <b>${sequencia()}</b> ${t("seq")}</span></div></section>
+    ${metaHoje()}
     ${NIVEIS.map(secao).join("")}${rodape()}`;
-  tela.querySelectorAll(".licao").forEach(b => b.onclick = () => location.hash = "licao/" + b.dataset.id + "/dialogo");
+  tela.querySelectorAll(".licao").forEach(b => b.onclick = () => {
+    const l = L.find(x => x.id === +b.dataset.id);
+    if (!liberada(l)) return avisar(t("bloqueada"));
+    location.hash = "licao/" + b.dataset.id + "/dialogo";
+  });
+  const bm = $("#btMeta"); if (bm) bm.onclick = () => location.hash = "licao/" + bm.dataset.id + "/dialogo";
+}
+
+function metaHoje() {
+  if (!S.plano) return `<button class="cartao meta" onclick="location.hash='plano'">📅 <b>${t("planoTit")}</b><br><span class="tr">${esc(t("semPlano"))} ${esc(t("criarPlano"))} →</span></button>`;
+  const st = statusPlano();
+  if (!st.proxId) return `<div class="cartao meta ok">${t("fimPlano")}</div>`;
+  const l = L.find(x => x.id === st.proxId), dp = dataPlanejada(l.id), ehHoje = dp <= hoje;
+  const est = st.dif > 0 ? `${t("adiantado")} (+${st.dif})` : st.dif < 0 ? `${t("atrasado")}: ${-st.dif} ${t("licoesTxt")}` : t("emDia");
+  return `<div class="cartao meta ${st.dif < 0 ? "atras" : ""}"><div class="contador">${t(ehHoje ? "hojeMeta" : "proximaMeta")}${ehHoje ? "" : " · " + fmtData(dp)}</div>
+    <div style="margin:6px 0 10px"><b>${l.id}. ${esc(l.fr)}</b> <span class="tr">— ${esc(tr(l))}</span></div>
+    <div class="botoes" style="margin:0;align-items:center"><button class="bt" id="btMeta" data-id="${l.id}">${t("estudarAgora")}</button><span class="tr" style="font-size:.85rem">${est}</span></div></div>`;
 }
 
 // ---------- lição ----------
 let mostrarTrad = false;
 function licao(id, aba) {
   const l = L.find(x => x.id === +id); if (!l) return inicio();
+  if (!liberada(l)) { avisar(t("bloqueada")); location.replace("#inicio"); return; }
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
   const abas = ["dialogo", "vocab", "gramatica", "exercicios"];
@@ -239,13 +316,20 @@ function exercicios(l, c) {
   };
   const fim = () => {
     const nota = Math.round(acertos / q.length * 100);
+    const antes = pontos(), estavaLib = NIVEIS.map(nivelLiberado);
     const p = S.prog[l.id] || { melhor: 0, feita: false };
-    p.melhor = Math.max(p.melhor, nota); p.ultima = nota; if (nota >= 50) p.feita = true;
+    p.melhor = Math.max(p.melhor, nota); p.ultima = nota;
+    if (nota >= 50 && !p.feita) { p.feita = true; p.data = hoje; const dp = dataPlanejada(l.id); if (dp && hoje <= dp) p.noPrazo = true; }
     S.prog[l.id] = p; salvar();
-    const prox = L.find(x => x.id === l.id + 1);
+    const ganho = pontos() - antes;
+    const desbloq = NIVEIS.find((n, i) => !estavaLib[i] && nivelLiberado(n));
+    let prox = L.find(x => x.id === l.id + 1);
+    if (prox && !liberada(prox)) prox = null;
     c.innerHTML = `<div class="cartao resultado"><div class="grande">${nota >= 50 ? "🎉" : "💪"}</div>
       <div class="nota">${nota}%</div><div class="estrelas" style="font-size:1.6rem">${estrelas(nota)}</div>
       <p>${acertos}/${q.length} ${t("acertos")}</p><p style="margin-top:8px">${t(nota >= 50 ? "parabens" : "quase")}</p>
+      ${ganho > 0 ? `<p class="ganho">+${fmtPts(ganho)} ⭐ ${t("ganhou")}</p>` : ""}
+      ${desbloq ? `<p class="ganho">🔓 ${desbloq.cod} — ${desbloq.nome}!</p>` : ""}
       <div class="botoes" style="justify-content:center;margin-top:16px"><button class="bt sec" id="refazer">${t("refazer")}</button>
       ${prox ? `<button class="bt" id="prox">${t("proximaLicao")}</button>` : ""}</div></div>`;
     $("#refazer").onclick = () => exercicios(l, c);
@@ -279,7 +363,12 @@ function cartoes() {
   const f = $("#flash");
   f.onclick = () => { f.classList.toggle("virado"); if (!f.classList.contains("virado")) falar(v[0]); };
   falar(v[0]);
-  $("#sim").onclick = () => { S.leit[v[0]] = Math.min(5, nivel(v) + 1); salvar(); cartoes(); };
+  $("#sim").onclick = () => {
+    S.leit[v[0]] = Math.min(5, nivel(v) + 1);
+    if (S.pts.dia !== hoje) { S.pts.dia = hoje; S.pts.hoje = 0; }
+    if (S.pts.hoje < 50) { S.pts.hoje++; S.pts.cartoes = (S.pts.cartoes || 0) + 1; }
+    salvar(); cartoes();
+  };
   $("#nao").onclick = () => { S.leit[v[0]] = 1; salvar(); cartoes(); };
 }
 
@@ -345,7 +434,12 @@ function progresso() {
   const media = notas.length ? Math.round(notas.reduce((a, b) => a + b, 0) / notas.length) : 0;
   const vistas = L.filter(l => S.visto[l.id]).reduce((n, l) => n + l.voc.length, 0);
   const dom = Object.values(S.leit).filter(n => n >= 4).length;
-  tela.innerHTML = `<div class="stats">
+  const pts = pontos(), rk = rank(pts);
+  tela.innerHTML = `<div class="cartao rank"><div class="grande">${rk.r[1]}</div><div><div class="contador">${t("nivelJog")}</div><b style="font-size:1.2rem">${rk.r[2]}</b>
+      <div><b>${fmtPts(pts)}</b> ${t("pontos")} · 🔥 ${sequencia()} ${t("seq")}</div>
+      ${rk.prox ? `<div class="barra fina"><i style="width:${(pts - rk.r[0]) / (rk.prox[0] - rk.r[0]) * 100}%"></i></div><div class="tr" style="font-size:.8rem">${rk.prox[1]} ${rk.prox[2]}: ${fmtPts(rk.prox[0] - pts)} ${t("pontos")}</div>` : ""}</div></div>
+    <details class="cartao"><summary>⭐ ${t("comoPontos")}</summary><p class="dica" style="white-space:pre-line">${esc(t("regras"))}</p></details>
+    <div class="stats">
       ${NIVEIS.map(n => `<div class="stat"><b>${doNivel(n).filter(feita).length}/${doNivel(n).length}</b><span>${n.cod} · ${t("concluidas")}</span></div>`).join("")}
       <div class="stat"><b>${media}%</b><span>${t("media")}</span></div>
       <div class="stat"><b>${vistas}</b><span>${t("palavras")}</span></div>
@@ -357,7 +451,57 @@ function progresso() {
     <div class="botoes"><button class="bt nao" id="zerar">${t("zerar")}</button></div>${rodape()}`;
   $("#rate").oninput = e => { S.rate = +e.target.value; $("#rv").textContent = S.rate.toFixed(1); salvar(); };
   $("#testar").onclick = () => falar("Bonjour ! Je m'appelle Raquel. J'adore le français.");
-  $("#zerar").onclick = e => { if (e.target.dataset.ok !== "1") { e.target.dataset.ok = "1"; e.target.textContent = t("certeza"); return; } { const { lang, url, modelo, rate } = S; S = Object.assign({}, padrao, { lang, url, modelo, rate, dias: [hoje] }); salvar(); progresso(); } };
+  $("#zerar").onclick = e => { if (e.target.dataset.ok !== "1") { e.target.dataset.ok = "1"; e.target.textContent = t("certeza"); return; } { const { lang, url, modelo, rate } = S; S = Object.assign({}, padrao, { lang, url, modelo, rate, dias: [hoje], pts: { cartoes: 0, dia: "", hoje: 0 } }); salvar(); progresso(); } };
+}
+
+// ---------- plano de estudo ----------
+let editandoPlano = false;
+function plano() {
+  cabecalho(t("planoTit"));
+  if (!S.plano || editandoPlano) return configPlano();
+  const st = statusPlano(), o = S.plano.ordem;
+  const semanas = [];
+  o.forEach(id => { const w = Math.floor((new Date(dataPlanejada(id)) - new Date(S.plano.inicio)) / 864e5 / 7); (semanas[w] = semanas[w] || []).push(id); });
+  const semAtual = Math.floor((new Date(hoje) - new Date(S.plano.inicio)) / 864e5 / 7);
+  const est = !st.proxId ? t("fimPlano") : st.dif > 0 ? `${t("adiantado")} (+${st.dif})` : st.dif < 0 ? `${t("atrasado")}: ${-st.dif} ${t("licoesTxt")}` : t("emDia");
+  tela.innerHTML = `${metaHoje()}
+    <div class="stats">
+      <div class="stat"><b>${st.feitas}/${o.length}</b><span>${t("concluidas")}</span></div>
+      <div class="stat"><b>${S.plano.ritmo}</b><span>${t("porSemana")}</span></div>
+      <div class="stat"><b style="font-size:1.05rem">${fmtData(S.plano.inicio)}</b><span>${t("inicio")}</span></div>
+      <div class="stat"><b style="font-size:1.05rem">${fmtData(st.fim)}</b><span>${t("termino")}</span></div></div>
+    <div class="cartao ${st.dif < 0 ? "atras" : ""}" style="text-align:center">${est}</div>
+    <div class="semanas">${semanas.map((ids, w) => ids ? `<div class="semana ${w === semAtual ? "atual" : ""} ${w < semAtual ? "passada" : ""}">
+      <div class="contador">${t("semana")} ${w + 1} · ${fmtData(somaDias(S.plano.inicio, w * 7))}</div>
+      <div class="chips">${ids.map(id => { const l = L.find(x => x.id === id), f = feita(l), at = !f && dataPlanejada(id) < hoje;
+        return `<button class="chip ${f ? "ok" : ""} ${at ? "atras" : ""} ${liberada(l) ? "" : "bloq"}" data-id="${id}" title="${esc(l.fr)}">${f ? "✓" : liberada(l) ? "" : "🔒"}${id}</button>`; }).join("")}</div></div>` : "").join("")}</div>
+    <div class="botoes"><button class="bt sec" id="mudar">${t("mudarPlano")}</button></div>${rodape()}`;
+  tela.querySelectorAll(".chip").forEach(b => b.onclick = () => { const l = L.find(x => x.id === +b.dataset.id); if (!liberada(l)) return avisar(t("bloqueada")); location.hash = "licao/" + l.id + "/dialogo"; });
+  const bm = $("#btMeta"); if (bm) bm.onclick = () => location.hash = "licao/" + bm.dataset.id + "/dialogo";
+  $("#mudar").onclick = () => { editandoPlano = true; plano(); };
+  const at = tela.querySelector(".semana.atual"); if (at) at.scrollIntoView({ block: "center" });
+}
+function configPlano() {
+  const faltam = L.filter(l => !feita(l)).map(l => l.id);
+  let escolhido = (S.plano && S.plano.ritmo) || 3;
+  const desenhar = () => {
+    const fim = somaDias(hoje, Math.floor(Math.max(0, faltam.length - 1) * 7 / escolhido));
+    const sem = Math.ceil(faltam.length / escolhido), min = Math.round(escolhido * 45 / 7);
+    tela.innerHTML = `<p class="dica" style="margin:0 0 12px">${t("planoSub")}</p>
+      <div class="ritmos">${RITMOS.map(([n, k]) => `<button class="ritmo ${n === escolhido ? "ativo" : ""}" data-n="${n}"><b>${t(k)}</b><span>${n} ${t("porSemana")}</span><small>≈ ${Math.round(n * 45 / 7)} ${t("porDia")}</small></button>`).join("")}</div>
+      <div class="stats">
+        <div class="stat"><b>${faltam.length}</b><span>${t("licoesTxt")}</span></div>
+        <div class="stat"><b>${sem}</b><span>${t("semanas")}</span></div>
+        <div class="stat"><b>≈ ${min}</b><span>${t("porDia")}</span></div>
+        <div class="stat"><b style="font-size:1.05rem">${fmtData(fim)}</b><span>${t("termino")}</span></div></div>
+      <p class="dica">${t("tempoLicao")}</p>
+      <div class="botoes" style="margin-top:14px"><button class="bt" id="criar">${t("criarPlano")}</button>
+      ${S.plano ? `<button class="bt sec" id="cancelar">✕</button>` : ""}</div>${rodape()}`;
+    tela.querySelectorAll(".ritmo").forEach(b => b.onclick = () => { escolhido = +b.dataset.n; desenhar(); });
+    $("#criar").onclick = () => { S.plano = { ritmo: escolhido, inicio: hoje, ordem: faltam }; salvar(); editandoPlano = false; plano(); };
+    const c = $("#cancelar"); if (c) c.onclick = () => { editandoPlano = false; plano(); };
+  };
+  desenhar();
 }
 
 // ---------- roteador ----------
@@ -368,6 +512,7 @@ function rotear() {
   else if (r === "cartoes") cartoes();
   else if (r === "tutora") tutora();
   else if (r === "progresso") progresso();
+  else if (r === "plano") plano();
   else inicio();
 }
 window.addEventListener("hashchange", rotear);

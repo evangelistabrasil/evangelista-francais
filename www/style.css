@@ -112,3 +112,31 @@ input[type=range]{width:100%;accent-color:var(--azul)}
 .aviso{font-size:.9rem;border-color:#f5c54266;background:#f5c54214;margin-bottom:12px}
 .aviso.ok{border-color:#2ecc8a66;background:#2ecc8a14}
 .selo-mini{font-size:.7rem;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--azul);color:#fff;vertical-align:middle}
+
+/* pontos, plano e bloqueio */
+.placar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.placar span{background:#ffffff1a;border-radius:999px;padding:6px 12px;font-size:.88rem}
+.meta{display:block;width:100%;text-align:left;border-color:#4f7dff88;background:linear-gradient(135deg,#1b2650,#141d3a);margin-bottom:4px}
+.meta.ok{border-color:#34d39988;text-align:center}
+.meta.atras,.cartao.atras{border-color:#fbbf2488}
+.licao.bloq{opacity:.55}
+.licao.bloq .num{background:#ffffff10;font-size:1.1rem}
+.nivel.trancado .selo{background:#2a3770;filter:none}
+.rank{display:flex;gap:14px;align-items:center}
+.rank .grande{font-size:2.6rem;line-height:1}
+.rank>div:last-child{flex:1;min-width:0}
+.ganho{margin-top:8px;font-weight:800;color:var(--amarelo)}
+.ritmos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.ritmo{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px;border-radius:var(--raio);background:var(--cartao);border:2px solid var(--linha);color:var(--texto)}
+.ritmo span{color:var(--suave);font-size:.85rem}
+.ritmo small{color:var(--suave);font-size:.75rem}
+.ritmo.ativo{border-color:var(--azul);background:#4f7dff22}
+.semanas{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.semana{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:12px}
+.semana.atual{border-color:var(--azul);box-shadow:0 0 0 2px #4f7dff44}
+.semana.passada{opacity:.85}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{min-width:46px;padding:8px 10px;border-radius:10px;background:var(--cartao2);color:var(--texto);font-weight:700;font-size:.9rem}
+.chip.ok{background:#123a2e;color:var(--verde)}
+.chip.atras{background:#3a2a10;color:var(--amarelo)}
+.chip.bloq{opacity:.55}
