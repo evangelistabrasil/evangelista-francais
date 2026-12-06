@@ -365,13 +365,35 @@ function som(tipo) {
 }
 const vibrar = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 
-// ---------- mascote: Étienne, o roundel do metrô ----------
-const MASCOTE = (estado = "") => `<svg class="mascote ${estado}" viewBox="0 0 100 100" aria-hidden="true"><g class="corpo">
-  <circle cx="50" cy="55" r="38" class="aro"/><circle cx="50" cy="55" r="30" class="rosto"/>
-  <rect class="bone" x="27" y="12" width="46" height="12" rx="6"/><rect class="aba" x="22" y="21" width="56" height="5" rx="2.5"/>
-  <g class="olhos"><ellipse cx="39" cy="51" rx="4.2" ry="5.6"/><ellipse cx="61" cy="51" rx="4.2" ry="5.6"/></g>
-  <path class="boca feliz" d="M39 63 Q50 73 61 63"/><path class="boca triste" d="M40 69 Q50 61 60 69"/>
-  <circle class="bochecha" cx="32" cy="62" r="4"/><circle class="bochecha" cx="68" cy="62" r="4"/></g></svg>`;
+// ---------- mascote: Plouf, o peixinho do curso (personagem original) ----------
+const MASCOTE = (estado = "") => `<svg class="mascote ${estado}" viewBox="0 0 100 100" aria-hidden="true">
+ <g class="perfil">
+  <path class="nad" d="M26 56 L6 40 Q11 56 6 72 Z"/>
+  <path class="nad" d="M40 35 Q52 21 66 35 Z"/>
+  <ellipse class="pe pe1" cx="46" cy="81" rx="6" ry="3.5"/><ellipse class="pe pe2" cx="61" cy="81" rx="6" ry="3.5"/>
+  <ellipse class="pele" cx="52" cy="56" rx="30" ry="24"/>
+  <ellipse class="barriga" cx="57" cy="66" rx="19" ry="10"/>
+  <path class="nad" d="M46 50 Q34 55 40 64 Q50 58 46 50 Z"/>
+  <path class="lenco" d="M43 70 Q56 79 70 70 L69 76 Q56 85 44 76 Z"/><path class="lenco" d="M45 73 L31 69 L35 78 Z"/>
+  <circle class="olho" cx="68" cy="50" r="7.5"/><circle class="pupila" cx="70.5" cy="51" r="3.4"/><circle class="brilho" cx="71.5" cy="49.5" r="1.2"/>
+  <path class="boca" d="M75 62 Q79 65 83 60"/>
+  <g transform="rotate(12 58 32)"><ellipse class="boina" cx="58" cy="32" rx="17" ry="5.5"/><rect class="boina" x="56.5" y="23" width="3" height="5" rx="1.5"/></g>
+ </g>
+ <g class="frente"><g class="corpo">
+  <path class="nad" d="M23 56 Q5 49 7 67 Q16 70 25 63 Z"/><path class="nad" d="M77 56 Q95 49 93 67 Q84 70 75 63 Z"/>
+  <ellipse class="pe" cx="41" cy="85" rx="6.5" ry="3.5"/><ellipse class="pe" cx="59" cy="85" rx="6.5" ry="3.5"/>
+  <ellipse class="pele" cx="50" cy="55" rx="29" ry="28"/>
+  <ellipse class="barriga" cx="50" cy="67" rx="17" ry="12"/>
+  <path class="lenco" d="M27 73 Q50 85 73 73 L71 80 Q50 91 29 80 Z"/><path class="lenco" d="M58 81 L66 93 L57 90 Z"/>
+  <g class="olhos"><circle class="olho" cx="40" cy="49" r="8"/><circle class="olho" cx="60" cy="49" r="8"/>
+   <circle class="pupila" cx="41" cy="50" r="3.7"/><circle class="pupila" cx="61" cy="50" r="3.7"/>
+   <circle class="brilho" cx="42.3" cy="48.4" r="1.3"/><circle class="brilho" cx="62.3" cy="48.4" r="1.3"/></g>
+  <path class="sobr" d="M31 41 Q38 39 46 35"/><path class="sobr" d="M69 41 Q62 39 54 35"/>
+  <path class="boca feliz" d="M42 62 Q50 71 58 62"/><path class="boca triste" d="M42 68 Q50 61 58 68"/>
+  <path class="lagrima" d="M33 57 Q29 63 33 66 Q37 63 33 57 Z"/>
+  <circle class="bochecha" cx="30" cy="60" r="3.5"/><circle class="bochecha" cx="70" cy="60" r="3.5"/>
+  <g transform="rotate(-8 50 29)"><ellipse class="boina" cx="50" cy="29" rx="21" ry="6.5"/><rect class="boina" x="48.5" y="19" width="3" height="5.5" rx="1.5"/></g>
+ </g></g></svg>`;
 
 // ---------- exercícios (estilo Duolingo) ----------
 const normTxt = s => String(s).toLowerCase().replace(/[’`]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
@@ -423,6 +445,7 @@ function exercicios(l, c) {
     <div class="q-topo"><button class="q-fechar" id="qFechar" aria-label="${esc(t("voltarMapa"))}">${ico("x")}</button>
       <div class="q-barra"><i id="qBarra"></i></div><span class="q-combo" id="qCombo" hidden>${ico("chama", "fogo")}<b>0</b></span></div>
     <div class="q-corpo" id="qCorpo"></div>
+    <div class="q-chao" aria-hidden="true"><div class="peixe-anda" id="peixe">${MASCOTE()}</div></div>
     <div class="q-pe" id="qPe"><button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button></div></div>`;
   document.body.classList.add("em-quiz");
   $("#qFechar").onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/dialogo"); };
@@ -431,7 +454,7 @@ function exercicios(l, c) {
   const atualizarBarra = () => { $("#qBarra").style.width = (feitas / total * 100) + "%"; };
 
   const proxima = () => {
-    resposta = null; atualizarBarra();
+    resposta = null; atualizarBarra(); $("#peixe").className = "peixe-anda";
     if (!fila.length) return fim();
     const p = fila[0];
     pe.className = "q-pe"; pe.innerHTML = `<button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button>`;
@@ -507,8 +530,9 @@ function exercicios(l, c) {
     if (ok) { som(marco ? "combo" : "certo"); } else { som("errado"); vibrar([40, 60, 40]); corpo.classList.remove("treme"); void corpo.offsetWidth; corpo.classList.add("treme"); }
     if (["lacuna", "sentido", "traduzir", "montar", "escrever"].includes(p.tipo) && p.falar) setTimeout(() => falar(p.falar), 150);
     const elogio = t("elogios")[Math.floor(Math.random() * t("elogios").length)];
+    const px = $("#peixe"); px.className = "peixe-anda parado"; void px.offsetWidth; px.classList.add(ok ? "feliz" : "triste");
     pe.className = "q-pe " + (ok ? "certo" : "errado");
-    pe.innerHTML = `<div class="q-feed">${MASCOTE(ok ? "feliz" : "triste")}<div><b>${ok ? elogio : t("respCerta")}</b>
+    pe.innerHTML = `<div class="q-feed"><span class="q-selo">${ico(ok ? "ok" : "x")}</span><div><b>${ok ? elogio : t("respCerta")}</b>
       ${ok ? (marco ? `<p class="q-marco">${ico("chama", "fogo")}${combo} ${t("seguidas")}</p>` : (nota ? `<p>${nota}</p>` : "")) : `<p>${esc(p.tipo === "pares" ? p.pares.map(x => x.join(" = ")).join(" · ") : p.certa)}</p>`}</div></div>
       <button class="bt3d" id="qCont">${t("continuar")}</button>`;
     feitas = Math.min(feitas, total); atualizarBarra();

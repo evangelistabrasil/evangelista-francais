@@ -518,27 +518,59 @@ body.em-quiz .topo,body.em-quiz .abas{visibility:hidden}
 .bt3d .ic{width:1.2em;height:1.2em}
 .q-pe.errado .bt3d{color:#fff}
 
-/* mascote Étienne */
-.mascote .aro{fill:var(--c)}
-.mascote .rosto{fill:var(--craie)}
-.mascote .bone{fill:#163576}
-.mascote .aba{fill:#0F1B3D}
-.mascote .olhos ellipse{fill:var(--nuit)}
-.mascote .boca{fill:none;stroke:var(--nuit);stroke-width:4;stroke-linecap:round}
+/* mascote Plouf (peixinho original do curso) */
+.mascote .pele{fill:#FF7F5C}
+.mascote .barriga{fill:#FFE6D2}
+.mascote .nad{fill:#E8553B}
+.mascote .pe{fill:#E8553B}
+.mascote .lenco{fill:#E63946}
+.mascote .boina{fill:#1B2A5C}
+.mascote .olho{fill:#fff}
+.mascote .pupila{fill:#13204A}
+.mascote .brilho{fill:#fff}
+.mascote .boca{fill:none;stroke:#13204A;stroke-width:3.5;stroke-linecap:round}
+.mascote .sobr{fill:none;stroke:#13204A;stroke-width:3;stroke-linecap:round;display:none}
+.mascote .lagrima{fill:#6CC6FF;display:none}
+.mascote .bochecha{fill:#FF4F7A;opacity:.35}
+.mascote .perfil{display:none}
 .mascote .boca.triste{display:none}
-.mascote.triste .boca.feliz{display:none}
-.mascote.triste .boca.triste{display:block}
-.mascote .bochecha{fill:#FF5A8C;opacity:.35}
-.mascote.triste .bochecha{opacity:0}
-.mascote .olhos{transform-origin:50% 51%;animation:piscar 4s infinite}
+:is(.mascote.triste,.triste .mascote) .boca.feliz{display:none}
+:is(.mascote.triste,.triste .mascote) .boca.triste,:is(.mascote.triste,.triste .mascote) .sobr{display:block}
+:is(.mascote.triste,.triste .mascote) .lagrima{display:block;transform-box:fill-box;animation:lagrima 1.2s ease-in .3s infinite}
+:is(.mascote.triste,.triste .mascote) .bochecha{opacity:0}
+:is(.mascote.triste,.triste .mascote) .pupila{transform:translateY(2px)}
+@keyframes lagrima{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+.mascote .olhos{transform-box:fill-box;transform-origin:center;animation:piscar 4s infinite}
 @keyframes piscar{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
-.mascote .corpo{transform-origin:50% 90%}
-.mascote.feliz .corpo{animation:feliz .6s cubic-bezier(.3,1.6,.5,1)}
-.mascote.triste .corpo{animation:triste .6s ease}
+.mascote .corpo{transform-box:fill-box;transform-origin:50% 100%}
+:is(.mascote.feliz,.feliz .mascote) .corpo{animation:feliz .6s cubic-bezier(.3,1.6,.5,1) 2}
+:is(.mascote.triste,.triste .mascote) .corpo{animation:triste .9s ease}
 .mascote.pula .corpo{animation:pula 1s cubic-bezier(.3,1.5,.5,1) infinite}
-@keyframes feliz{40%{transform:translateY(-10px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}}
-@keyframes triste{30%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}
+@keyframes feliz{40%{transform:translateY(-12px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}}
+@keyframes triste{30%{transform:rotate(-7deg) translateY(3px)}60%{transform:rotate(5deg) translateY(3px)}100%{transform:translateY(3px)}}
 @keyframes pula{0%,100%{transform:translateY(0) scale(1,1)}10%{transform:scale(1.08,.9)}40%{transform:translateY(-18px) scale(.96,1.05)}70%{transform:translateY(0) scale(1.05,.95)}}
+
+/* Plouf andando pela tela durante a lição */
+.q-chao{position:relative;flex:none;height:74px;width:100%;max-width:820px;margin:0 auto;border-bottom:3px dashed var(--trilho)}
+.peixe-anda{position:absolute;bottom:-4px;left:0;width:72px;height:72px;animation:vai 18s linear infinite}
+@keyframes vai{0%{left:0}50%{left:calc(100% - 72px)}100%{left:0}}
+.peixe-anda .mascote{width:100%;height:100%}
+.peixe-anda:not(.parado) .mascote{animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.peixe-anda:not(.parado) .perfil{display:inline;transform-box:fill-box;transform-origin:center;animation:vira 18s steps(1,end) infinite}
+.peixe-anda:not(.parado) .frente{display:none}
+@keyframes vira{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
+.peixe-anda:not(.parado) .pe{transform-box:fill-box;transform-origin:center;animation:passo .45s ease-in-out infinite alternate}
+.peixe-anda:not(.parado) .pe2{animation-delay:-.45s}
+@keyframes passo{from{transform:translate(-3px,0)}to{transform:translate(3px,-3px)}}
+.peixe-anda.parado{animation-play-state:paused}
+.peixe-anda.parado .mascote{animation:vira-frente .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes vira-frente{from{transform:scaleX(.2)}}
+.q-selo{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--nuit)}
+.q-selo .ic{width:30px;height:30px}
+.q-pe.certo .q-selo{color:var(--ok)}
+.q-pe.errado .q-selo{color:var(--erro)}
+@media (max-height:640px){.q-chao{height:58px}.peixe-anda{width:56px;height:56px}@keyframes vai{50%{left:calc(100% - 56px)}}}
 
 /* tela final */
 .quiz.fim{align-items:center;justify-content:center;gap:22px;padding:24px 18px;overflow-y:auto;text-align:center}
