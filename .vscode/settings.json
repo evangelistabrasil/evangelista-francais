@@ -1,0 +1,9 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "editor.tabSize": 2,
+  "liveServer.settings.root": "/www",
+  "liveServer.settings.port": 8080,
+  "files.exclude": { "node_modules": true, "android/.gradle": true, "android/app/build": true },
+  "search.exclude": { "node_modules": true, "android": true }
+}

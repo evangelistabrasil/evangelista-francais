@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Abrir o site no navegador (porta 8080)", "type": "shell", "command": "npm run site", "isBackground": true, "problemMatcher": [] },
+    { "label": "Copiar www para o Android (cap sync)", "type": "shell", "command": "npm run sync", "problemMatcher": [] },
+    { "label": "Publicar nova versão", "type": "shell", "command": "bash atualizar.sh ${input:versao} \"${input:notas}\"", "problemMatcher": [] }
+  ],
+  "inputs": [
+    { "id": "versao", "type": "promptString", "description": "Versão (ex.: 1.0.1)" },
+    { "id": "notas", "type": "promptString", "description": "O que mudou", "default": "Melhorias" }
+  ]
+}

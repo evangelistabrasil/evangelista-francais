@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1630">
+<meta name="description" content="Curso de francês A1 com áudio, exercícios, flashcards e IA tutora. Made by Evangelista P. Silva.">
+<title>Evangelista Français</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <button id="btVoltar" class="ico" aria-label="Voltar" hidden>←</button>
+  <h1 id="titulo">Evangelista <span>Français</span></h1>
+  <button id="btIdioma" class="idioma" aria-label="Idioma">PT</button>
+</header>
+
+<main id="tela"></main>
+
+<nav class="abas" id="abas">
+  <button data-rota="inicio" class="ativa"><span>📚</span><b data-t="nav_licoes"></b></button>
+  <button data-rota="cartoes"><span>🃏</span><b data-t="nav_cartoes"></b></button>
+  <button data-rota="tutora"><span>🤖</span><b data-t="nav_tutora"></b></button>
+  <button data-rota="progresso"><span>⭐</span><b data-t="nav_progresso"></b></button>
+</nav>
+
+<script src="licoes1.js"></script>
+<script src="licoes2.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Evangelista Français — Curso de francês",
+  "short_name": "Evangelista Français",
+  "description": "Curso de francês A1 com áudio, exercícios, flashcards e IA tutora. Made by Evangelista P. Silva.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1124",
+  "theme_color": "#0f1630",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

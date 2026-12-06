@@ -1,0 +1,63 @@
+name: Compilar e publicar
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Versão
+        run: |
+          NOME="${GITHUB_REF_NAME#v}"; [ "$GITHUB_REF_TYPE" = tag ] || NOME="0.0.${GITHUB_RUN_NUMBER}"
+          echo "VERSAO_NOME=$NOME" >> $GITHUB_ENV
+          echo "VERSAO_CODIGO=$((100 + GITHUB_RUN_NUMBER))" >> $GITHUB_ENV
+      - name: Chave de assinatura
+        env: { CHAVE_B64: "${{ secrets.CHAVE_B64 }}" }
+        run: |
+          if [ -n "$CHAVE_B64" ]; then
+            echo "$CHAVE_B64" | base64 -d > "$RUNNER_TEMP/francais.jks"
+            echo "CHAVE_ARQUIVO=$RUNNER_TEMP/francais.jks" >> $GITHUB_ENV
+          fi
+      - name: Compilar APK e AAB
+        env: { CHAVE_SENHA: "${{ secrets.CHAVE_SENHA }}" }
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease bundleRelease --no-daemon
+          mkdir -p ../saida
+          cp app/build/outputs/apk/release/*.apk ../saida/Evangelista-Francais.apk
+          cp app/build/outputs/bundle/release/*.aab ../saida/Evangelista-Francais-playstore.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: evangelista-francais, path: saida/ }
+      - name: Release no GitHub
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: saida/*
+          body: "Evangelista Français ${{ env.VERSAO_NOME }} — Made by Evangelista P. Silva"
+
+  site:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.pub.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: www }
+      - id: pub
+        uses: actions/deploy-pages@v4
