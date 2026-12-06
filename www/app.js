@@ -1,15 +1,17 @@
-// Evangelista Français — curso de francês A1 e A2 · Made by Evangelista P. Silva
+// Evangelista Français — curso de francês A1, A2 e B1 · Made by Evangelista P. Silva
 (() => {
 "use strict";
 const L = window.LICOES.sort((a, b) => a.id - b.id);
 const $ = (s, r = document) => r.querySelector(s);
 const tela = $("#tela");
-const NIVEIS = [{ cod: "A1", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", nome: "Élémentaire", de: 21, ate: 40 }];
+const NIVEIS = [{ cod: "A1", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", nome: "Élémentaire", de: 21, ate: 40 }, { cod: "B1", nome: "Intermédiaire", de: 41, ate: 60 }];
 const doNivel = n => L.filter(l => l.id >= n.de && l.id <= n.ate);
 const nivelDe = l => NIVEIS.find(n => l.id >= n.de && l.id <= n.ate) || NIVEIS[0];
 const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
 const nivelLiberado = n => { const i = NIVEIS.indexOf(n); return i <= 0 || doNivel(NIVEIS[i - 1]).every(feita); };
 const liberada = l => nivelLiberado(nivelDe(l));
+const txtNivel = (k, n) => { const i = NIVEIS.indexOf(n), ant = NIVEIS[Math.max(0, i - 1)]; return t(k).replace("{ant}", ant.cod).replace("{niv}", n.cod); };
+const avisoBloq = l => avisar(txtNivel("bloqueada", nivelDe(l)));
 
 // ---------- datas ----------
 const dataStr = d => d.toISOString().slice(0, 10);
@@ -17,7 +19,7 @@ const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCD
 const fmtData = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(S.lang === "es" ? "es-ES" : "pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 // ---------- pontos ----------
-const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [1500, "🥈", "Argent"], [3000, "🥇", "Or"], [5000, "💎", "Diamant"], [7000, "👑", "Maître"]];
+const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [2000, "🥈", "Argent"], [4500, "🥇", "Or"], [7500, "💎", "Diamant"], [11000, "👑", "Maître"]];
 function pontos() {
   let t = 0;
   L.forEach(l => { const p = S.prog[l.id]; if (!p) return; t += p.melhor || 0; if (p.feita) t += 50; if ((p.melhor || 0) >= 90) t += 30; if (p.noPrazo) t += 25; });
@@ -62,19 +64,19 @@ if (!S.pts || typeof S.pts !== "object") S.pts = { cartoes: 0, dia: "", hoje: 0 
 const T = {
   pt: {
     nav_licoes: "Lições", nav_cartoes: "Cartões", nav_tutora: "Tutora", nav_progresso: "Progresso",
-    ola: "Bonjour ! 👋", sub: "Curso de francês níveis A1 e A2 — 40 lições com áudio.", concluidas: "lições concluídas",
-    nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais",
-    avisoA2: "🔒 Conclua as 20 lições do A1 para desbloquear o A2.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do A1 para desbloquear o A2.", faltam: "faltam",
+    ola: "Bonjour ! 👋", sub: "Curso de francês níveis A1, A2 e B1 — 60 lições com áudio.", concluidas: "lições concluídas",
+    nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais", nivel_B1: "Intermediário — opinar, argumentar e o subjuntivo",
+    avisoNivel: "🔒 Conclua as lições do {ant} para desbloquear o {niv}.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do {ant} para desbloquear o {niv}.", faltam: "faltam",
     nav_plano: "Plano", pontos: "pontos", seq: "dias seguidos", nivelJog: "Nível",
-    planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 + A2).",
+    planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 + A2 + B1).",
     ritmo: "Ritmo", porSemana: "lições por semana", leve: "Leve", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min por dia (média)", inicio: "Começa em", termino: "Termina em", semanas: "semanas", criarPlano: "Criar meu plano",
     mudarPlano: "Mudar ritmo / recomeçar", hojeMeta: "Meta de hoje", proximaMeta: "Próxima lição", estudarAgora: "Estudar agora →",
     emDia: "✅ Você está em dia com o plano!", adiantado: "🚀 Você está adiantado(a)", atrasado: "⏰ Você está atrasado(a)", licoesTxt: "lição(ões)",
     semana: "Semana", fimPlano: "🏆 Plano concluído! Você terminou o curso.", semPlano: "Você ainda não tem um plano.",
     comoPontos: "Como ganhar pontos", regras: "• Exercícios: até 100 pts por lição (sua melhor nota)\n• Lição concluída: +50 · 3 estrelas: +30\n• Lição feita no prazo do plano: +25\n• Nível completo: +200\n• Cada cartão que você sabia: +2 (até 50 por dia)\n• Cada dia de estudo: +10",
-    ganhou: "pontos ganhos!", tempoLicao: "Cada lição leva cerca de 45 minutos (diálogo, vocabulário, gramática, exercícios e cartões).",
-    parabensA1: "🎉 Você concluiu o A1! Agora é a vez do A2.", parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o DELF A2.",
+    ganhou: "pontos ganhos!", tempoLicao: "Cada lição leva cerca de 45 minutos (diálogo, vocabulário, gramática, exercícios e cartões). As do B1 podem levar um pouco mais.",
+    parabensA1: "🎉 Você concluiu o A1! Agora é a vez do A2.", parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o DELF A2. Agora, o B1!", parabensB1: "👑 Você concluiu o B1! Você é um(a) usuário(a) independente do francês — pronto(a) para o DELF B1.",
     dialogo: "Diálogo", vocab: "Vocabulário", gramatica: "Gramática", exercicios: "Exercícios",
     ouvirTudo: "▶ Ouvir tudo", parar: "■ Parar", mostrarTrad: "Mostrar tradução", esconderTrad: "Esconder tradução",
     complete: "Complete a frase:", significa: "O que significa", ouca: "Ouça e escolha a palavra:", ouvir: "🔊 Ouvir",
@@ -98,19 +100,19 @@ const T = {
   },
   es: {
     nav_licoes: "Lecciones", nav_cartoes: "Tarjetas", nav_tutora: "Tutora", nav_progresso: "Progreso",
-    ola: "Bonjour ! 👋", sub: "Curso de francés niveles A1 y A2 — 40 lecciones con audio.", concluidas: "lecciones completadas",
-    nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales",
-    avisoA2: "🔒 Completa las 20 lecciones del A1 para desbloquear el A2.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del A1 para desbloquear el A2.", faltam: "faltan",
+    ola: "Bonjour ! 👋", sub: "Curso de francés niveles A1, A2 y B1 — 60 lecciones con audio.", concluidas: "lecciones completadas",
+    nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales", nivel_B1: "Intermedio — opinar, argumentar y el subjuntivo",
+    avisoNivel: "🔒 Completa las lecciones del {ant} para desbloquear el {niv}.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del {ant} para desbloquear el {niv}.", faltam: "faltan",
     nav_plano: "Plan", pontos: "puntos", seq: "días seguidos", nivelJog: "Nivel",
-    planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 + A2).",
+    planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 + A2 + B1).",
     ritmo: "Ritmo", porSemana: "lecciones por semana", leve: "Suave", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min al día (media)", inicio: "Empieza el", termino: "Termina el", semanas: "semanas", criarPlano: "Crear mi plan",
     mudarPlano: "Cambiar ritmo / reiniciar", hojeMeta: "Meta de hoy", proximaMeta: "Próxima lección", estudarAgora: "Estudiar ahora →",
     emDia: "✅ ¡Vas al día con el plan!", adiantado: "🚀 Vas adelantado(a)", atrasado: "⏰ Vas con retraso", licoesTxt: "lección(es)",
     semana: "Semana", fimPlano: "🏆 ¡Plan completado! Has terminado el curso.", semPlano: "Todavía no tienes un plan.",
     comoPontos: "Cómo ganar puntos", regras: "• Ejercicios: hasta 100 pts por lección (tu mejor nota)\n• Lección completada: +50 · 3 estrellas: +30\n• Lección hecha a tiempo según el plan: +25\n• Nivel completo: +200\n• Cada tarjeta que sabías: +2 (hasta 50 al día)\n• Cada día de estudio: +10",
-    ganhou: "¡puntos ganados!", tempoLicao: "Cada lección lleva unos 45 minutos (diálogo, vocabulario, gramática, ejercicios y tarjetas).",
-    parabensA1: "🎉 ¡Has terminado el A1! Ahora le toca al A2.", parabensA2: "🏆 ¡Has terminado el A2! Estás listo(a) para el DELF A2.",
+    ganhou: "¡puntos ganados!", tempoLicao: "Cada lección lleva unos 45 minutos (diálogo, vocabulario, gramática, ejercicios y tarjetas). Las del B1 pueden llevar un poco más.",
+    parabensA1: "🎉 ¡Has terminado el A1! Ahora le toca al A2.", parabensA2: "🏆 ¡Has terminado el A2! Estás listo(a) para el DELF A2. ¡Ahora, el B1!", parabensB1: "👑 ¡Has terminado el B1! Eres un(a) usuario(a) independiente del francés — listo(a) para el DELF B1.",
     dialogo: "Diálogo", vocab: "Vocabulario", gramatica: "Gramática", exercicios: "Ejercicios",
     ouvirTudo: "▶ Escuchar todo", parar: "■ Parar", mostrarTrad: "Mostrar traducción", esconderTrad: "Ocultar traducción",
     complete: "Completa la frase:", significa: "¿Qué significa", ouca: "Escucha y elige la palabra:", ouvir: "🔊 Escuchar",
@@ -199,7 +201,7 @@ function inicio() {
   const secao = n => {
     const ls = doNivel(n), f = ls.filter(feita).length, completo = ls.length && f === ls.length;
     const anterior = NIVEIS[NIVEIS.indexOf(n) - 1];
-    const aviso = !nivelLiberado(n) ? `<div class="cartao aviso">${esc(t("avisoA2"))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
+    const aviso = !nivelLiberado(n) ? `<div class="cartao aviso">${esc(txtNivel("avisoNivel", n))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
     const fim = completo ? `<div class="cartao aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
     return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : "🔒"}</span>
         <div><h3>${n.nome}</h3><p>${esc(t("nivel_" + n.cod))}</p></div><b>${f}/${ls.length}</b></div>
@@ -215,7 +217,7 @@ function inicio() {
     ${NIVEIS.map(secao).join("")}${rodape()}`;
   tela.querySelectorAll(".licao").forEach(b => b.onclick = () => {
     const l = L.find(x => x.id === +b.dataset.id);
-    if (!liberada(l)) return avisar(t("bloqueada"));
+    if (!liberada(l)) return avisoBloq(l);
     location.hash = "licao/" + b.dataset.id + "/dialogo";
   });
   const bm = $("#btMeta"); if (bm) bm.onclick = () => location.hash = "licao/" + bm.dataset.id + "/dialogo";
@@ -236,7 +238,7 @@ function metaHoje() {
 let mostrarTrad = false;
 function licao(id, aba) {
   const l = L.find(x => x.id === +id); if (!l) return inicio();
-  if (!liberada(l)) { avisar(t("bloqueada")); location.replace("#inicio"); return; }
+  if (!liberada(l)) { avisoBloq(l); location.replace("#inicio"); return; }
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
   const abas = ["dialogo", "vocab", "gramatica", "exercicios"];
@@ -389,8 +391,8 @@ function tutoraOffline(pergunta) {
 async function perguntarIA(pergunta) {
   if (!S.url) return tutoraOffline(pergunta);
   const sistema = S.lang === "es"
-    ? "Eres una profesora de francés amable para hispanohablantes de nivel principiante (A1–A2). Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
-    : "Você é uma professora de francês simpática para falantes de português de nível iniciante (A1–A2). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.";
+    ? "Eres una profesora de francés amable para hispanohablantes de nivel principiante a intermedio (A1–B1). Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
+    : "Você é uma professora de francês simpática para falantes de português de nível iniciante a intermediário (A1–B1). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.";
   const msgs = [{ role: "system", content: sistema }, ...S.chat.slice(-10).map(m => ({ role: m.eu ? "user" : "assistant", content: m.t }))];
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);
@@ -444,7 +446,7 @@ function progresso() {
       <div class="stat"><b>${media}%</b><span>${t("media")}</span></div>
       <div class="stat"><b>${vistas}</b><span>${t("palavras")}</span></div>
       <div class="stat"><b>${dom}</b><span>${t("dominadas")}</span></div>
-      <div class="stat"><b>${S.dias.length}</b><span>${t("diasEst")}</span></div></div>
+      <div class="stat" ${(NIVEIS.length + 4) % 2 ? 'style="grid-column:span 2"' : ""}><b>${S.dias.length}</b><span>${t("diasEst")}</span></div></div>
     <div class="cartao"><label class="rot" style="margin-top:0">${t("voz")}: <b id="rv">${S.rate.toFixed(1)}</b></label>
       <input type="range" id="rate" min="0.5" max="1.3" step="0.1" value="${S.rate}">
       <div class="botoes" style="margin:12px 0 0"><button class="bt sec" id="testar">${t("testarVoz")}</button></div></div>
@@ -476,7 +478,7 @@ function plano() {
       <div class="chips">${ids.map(id => { const l = L.find(x => x.id === id), f = feita(l), at = !f && dataPlanejada(id) < hoje;
         return `<button class="chip ${f ? "ok" : ""} ${at ? "atras" : ""} ${liberada(l) ? "" : "bloq"}" data-id="${id}" title="${esc(l.fr)}">${f ? "✓" : liberada(l) ? "" : "🔒"}${id}</button>`; }).join("")}</div></div>` : "").join("")}</div>
     <div class="botoes"><button class="bt sec" id="mudar">${t("mudarPlano")}</button></div>${rodape()}`;
-  tela.querySelectorAll(".chip").forEach(b => b.onclick = () => { const l = L.find(x => x.id === +b.dataset.id); if (!liberada(l)) return avisar(t("bloqueada")); location.hash = "licao/" + l.id + "/dialogo"; });
+  tela.querySelectorAll(".chip").forEach(b => b.onclick = () => { const l = L.find(x => x.id === +b.dataset.id); if (!liberada(l)) return avisoBloq(l); location.hash = "licao/" + l.id + "/dialogo"; });
   const bm = $("#btMeta"); if (bm) bm.onclick = () => location.hash = "licao/" + bm.dataset.id + "/dialogo";
   $("#mudar").onclick = () => { editandoPlano = true; plano(); };
   const at = tela.querySelector(".semana.atual"); if (at) at.scrollIntoView({ block: "center" });
@@ -502,6 +504,12 @@ function configPlano() {
     const c = $("#cancelar"); if (c) c.onclick = () => { editandoPlano = false; plano(); };
   };
   desenhar();
+}
+
+// planos antigos ganham as lições novas no final (ex.: B1 adicionado depois)
+if (S.plano && Array.isArray(S.plano.ordem)) {
+  const novas = L.filter(l => !S.plano.ordem.includes(l.id) && !feita(l)).map(l => l.id);
+  if (novas.length) { S.plano.ordem = S.plano.ordem.concat(novas); salvar(); }
 }
 
 // ---------- roteador ----------

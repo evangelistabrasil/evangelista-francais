@@ -140,3 +140,4 @@ input[type=range]{width:100%;accent-color:var(--azul)}
 .chip.ok{background:#123a2e;color:var(--verde)}
 .chip.atras{background:#3a2a10;color:var(--amarelo)}
 .chip.bloq{opacity:.55}
+#nivel-B1 .selo{background:linear-gradient(135deg,#8a1f3f,#fbbf24)}
