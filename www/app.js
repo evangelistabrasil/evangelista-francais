@@ -19,6 +19,34 @@ const dataStr = d => d.toISOString().slice(0, 10);
 const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return dataStr(d); };
 const fmtData = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(S.lang === "es" ? "es-ES" : "pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
+
+// ---------- ícones (SVG próprios, traço) ----------
+const ICONES = {
+  som: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="p"/><path class="w w1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w w2" d="M18 7a7 7 0 0 1 0 10"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" class="p"/>',
+  parar: '<rect x="7" y="7" width="10" height="10" rx="2" class="p"/>',
+  ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  seta: '<path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/>',
+  voltar: '<path d="M19 12H6M11 6.5L5.5 12l5.5 5.5"/>',
+  cadeado: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  aberto: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.8-1.2"/>',
+  chama: '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.4 2.6-5.1 3.6-8.4.9 1.7 1.6 2.6 2.7 3.2.2-2.4 1.4-4.3 2.6-5.7.4 3.3 3.1 5.4 3.1 9.3C18 18.4 15.6 21 12 21z" class="p"/>',
+  estrela: '<path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" class="p"/>',
+  trofeu: '<path d="M8 4h8v5.5a4 4 0 0 1-8 0z" class="p"/><path d="M8 6H5a3 3 0 0 0 3 3.5M16 6h3a3 3 0 0 1-3 3.5M12 13.5V17M8.5 20h7M9.5 17h5"/>',
+  refazer: '<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19.5 4.5v4h-4"/>',
+  engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  broto: '<path d="M12 20v-8"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5zM12 14.5c0-3-2-5-6-5 0 3.5 2 5 6 5z" class="p"/>',
+  medalha: '<path d="M8 3.5l2.5 6M16 3.5l-2.5 6"/><circle cx="12" cy="15" r="5.5" class="p"/>',
+  diamante: '<path d="M7 4.5h10l3.5 5L12 20 3.5 9.5z" class="p"/><path d="M3.5 9.5h17M9.5 4.5L8 9.5l4 10.5 4-10.5-1.5-5"/>',
+  coroa: '<path d="M4 8l4 4 4-7 4 7 4-4-1.5 11h-13z" class="p"/>'
+};
+const ico = (n, cls = "") => `<svg class="ic ic-${n} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+const RANK_ICO = ["broto", "medalha", "medalha", "medalha", "diamante", "coroa"];
+const rankIco = (pts, cls = "") => { const i = RANKS.indexOf(rank(pts).r); return `<span class="rk rk${i} ${cls}">${ico(RANK_ICO[i])}</span>`; };
+const rankIcoN = (i, cls = "") => `<span class="rk rk${i} ${cls}">${ico(RANK_ICO[i])}</span>`;
+
 // ---------- pontos ----------
 const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [3500, "🥈", "Argent"], [9000, "🥇", "Or"], [16000, "💎", "Diamant"], [23000, "👑", "Maître"]];
 function pontos() {
@@ -65,73 +93,73 @@ if (!S.pts || typeof S.pts !== "object") S.pts = { cartoes: 0, dia: "", hoje: 0 
 const T = {
   pt: {
     nav_licoes: "Lições", nav_cartoes: "Cartões", nav_tutora: "Tutora", nav_progresso: "Progresso",
-    ola: "Bonjour ! 👋", sub: "Curso completo de francês, do A1 ao C2 — 120 lições com áudio.", concluidas: "lições concluídas",
+    ola: "Bonjour !", sub: "Curso completo de francês, do A1 ao C2 — 120 lições com áudio.", concluidas: "lições concluídas",
     nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais", nivel_B1: "Intermediário — opinar, argumentar e o subjuntivo", nivel_B2: "Avançado — nuances, estilo e francês autêntico", nivel_C1: "Autônomo — estilo, literatura e o DALF C1", nivel_C2: "Domínio — precisão, nuance e o DALF C2",
     avisoNivel: "🔒 Conclua as lições do {ant} para desbloquear o {niv}.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do {ant} para desbloquear o {niv}.", faltam: "faltam",
     nav_plano: "Plano", proxEstacao: "Próxima estação", comecarLicao: "Começar a lição", estacoes: "estações", licaoN: "Lição", fazerPlano: "Crie seu plano de estudo", fimCurso: "Você chegou ao fim da linha C2. Bravo !", pontos: "pontos", seq: "dias seguidos", nivelJog: "Nível",
     planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 → C2).",
     ritmo: "Ritmo", porSemana: "lições por semana", leve: "Leve", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min por dia (média)", inicio: "Começa em", termino: "Termina em", semanas: "semanas", criarPlano: "Criar meu plano",
-    mudarPlano: "Mudar ritmo / recomeçar", hojeMeta: "Meta de hoje", proximaMeta: "Próxima lição", estudarAgora: "Estudar agora →",
+    mudarPlano: "Mudar ritmo / recomeçar", hojeMeta: "Meta de hoje", proximaMeta: "Próxima lição", estudarAgora: "Estudar agora",
     emDia: "✅ Você está em dia com o plano!", adiantado: "🚀 Você está adiantado(a)", atrasado: "⏰ Você está atrasado(a)", licoesTxt: "lição(ões)",
     semana: "Semana", fimPlano: "🏆 Plano concluído! Você terminou o curso.", semPlano: "Você ainda não tem um plano.",
     comoPontos: "Como ganhar pontos", regras: "• Exercícios: até 100 pts por lição (sua melhor nota)\n• Lição concluída: +50 · 3 estrelas: +30\n• Lição feita no prazo do plano: +25\n• Nível completo: +200\n• Cada cartão que você sabia: +2 (até 50 por dia)\n• Cada dia de estudo: +10",
     ganhou: "pontos ganhos!", tempoLicao: "Cada lição leva cerca de 45 minutos (diálogo, vocabulário, gramática, exercícios e cartões). As do B1 ao C2 podem levar um pouco mais.",
     parabensA1: "🎉 Você concluiu o A1! Agora é a vez do A2.", parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o DELF A2. Agora, o B1!", parabensB1: "🎓 Você concluiu o B1! Você é um(a) usuário(a) independente — pronto(a) para o DELF B1. Agora, o B2!", parabensB2: "🎓 Você concluiu o B2! Você pode estudar e trabalhar em francês — pronto(a) para o DELF B2. Agora, o C1!", parabensC1: "👑 Você concluiu o C1! Você é um(a) usuário(a) experiente do francês — pronto(a) para o DALF C1. Agora, o C2!", parabensC2: "🏆 Você concluiu o curso completo, do A1 ao C2! Você domina o francês com precisão e nuance — pronto(a) para o DALF C2. Félicitations !",
     dialogo: "Diálogo", vocab: "Vocabulário", gramatica: "Gramática", exercicios: "Exercícios",
-    ouvirTudo: "▶ Ouvir tudo", parar: "■ Parar", mostrarTrad: "Mostrar tradução", esconderTrad: "Esconder tradução",
-    complete: "Complete a frase:", significa: "O que significa", ouca: "Ouça e escolha a palavra:", ouvir: "🔊 Ouvir",
-    proxima: "Próxima →", resultado: "Resultado", acertos: "acertos", refazer: "Refazer", proximaLicao: "Próxima lição →",
+    ouvirTudo: "Ouvir tudo", parar: "Parar", mostrarTrad: "Mostrar tradução", esconderTrad: "Esconder tradução",
+    complete: "Complete a frase:", significa: "O que significa", ouca: "Ouça e escolha a palavra:", ouvir: "Ouvir",
+    proxima: "Próxima", resultado: "Resultado", acertos: "acertos", refazer: "Refazer", proximaLicao: "Próxima lição",
     parabens: "Parabéns! Lição concluída.", quase: "Quase! Faça 50% ou mais para concluir.",
     comecar: "Começar exercícios", questao: "Questão",
     cartoesTit: "Flashcards", cartoesSub: "Toque no cartão para virar. As palavras que você erra voltam mais vezes.",
     semCartoes: "Abra uma lição primeiro: o vocabulário dela entra nos seus cartões.",
-    sabia: "✓ Sabia", naoSabia: "✗ Não sabia", todas: "Todas as lições estudadas", caixa: "Nível",
+    sabia: "Sabia", naoSabia: "Não sabia", todas: "Todas as lições estudadas", caixa: "Nível",
     tutoraTit: "Tutora de francês", tutoraSub: "Pergunte qualquer coisa: tradução, gramática, pronúncia ou converse em francês.",
-    placeholder: "Escreva sua pergunta…", enviar: "Enviar", config: "⚙️ Servidor da IA",
+    placeholder: "Escreva sua pergunta…", enviar: "Enviar", config: "Servidor da IA",
     urlRot: "Endereço do servidor Ollama (ex.: RAQUEL IA)", modeloRot: "Modelo", salvarCfg: "Salvar", limpar: "Limpar conversa",
     cfgDica: "Sem servidor, a tutora responde offline com o vocabulário do curso. O servidor precisa aceitar pedidos deste app (OLLAMA_ORIGINS=*).",
     pensando: "Pensando…", offline: "Modo offline — encontrei no curso:", nada: "Não encontrei essa palavra no curso. Configure o servidor da IA para perguntas livres.",
     erroIA: "Não consegui falar com o servidor da IA. Usando o modo offline.",
     boasVindas: "Bonjour ! Sou sua tutora. Pergunte, por exemplo: “como se diz obrigado?” ou “explique o verbo être”.",
     progTit: "Seu progresso", diasEst: "dias de estudo", palavras: "palavras vistas", media: "nota média", dominadas: "palavras dominadas",
-    voz: "Velocidade da voz", testarVoz: "🔊 Testar voz", zerar: "Apagar progresso", certeza: "Apagar todo o progresso?",
+    voz: "Velocidade da voz", testarVoz: "Testar voz", zerar: "Apagar progresso", certeza: "Apagar todo o progresso?",
     semVoz: "Seu aparelho não tem voz em francês instalada. No Android: Configurações → Idioma → Saída de texto para fala → instale o francês.",
     sobre: "Conteúdo original. Áudio gerado pela voz francesa do seu aparelho."
   },
   es: {
     nav_licoes: "Lecciones", nav_cartoes: "Tarjetas", nav_tutora: "Tutora", nav_progresso: "Progreso",
-    ola: "Bonjour ! 👋", sub: "Curso completo de francés, del A1 al C2 — 120 lecciones con audio.", concluidas: "lecciones completadas",
+    ola: "Bonjour !", sub: "Curso completo de francés, del A1 al C2 — 120 lecciones con audio.", concluidas: "lecciones completadas",
     nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales", nivel_B1: "Intermedio — opinar, argumentar y el subjuntivo", nivel_B2: "Avanzado — matices, estilo y francés auténtico", nivel_C1: "Autónomo — estilo, literatura y el DALF C1", nivel_C2: "Maestría — precisión, matiz y el DALF C2",
     avisoNivel: "🔒 Completa las lecciones del {ant} para desbloquear el {niv}.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del {ant} para desbloquear el {niv}.", faltam: "faltan",
     nav_plano: "Plan", proxEstacao: "Próxima estación", comecarLicao: "Empezar la lección", estacoes: "estaciones", licaoN: "Lección", fazerPlano: "Crea tu plan de estudio", fimCurso: "Has llegado al final de la línea C2. Bravo !", pontos: "puntos", seq: "días seguidos", nivelJog: "Nivel",
     planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 → C2).",
     ritmo: "Ritmo", porSemana: "lecciones por semana", leve: "Suave", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min al día (media)", inicio: "Empieza el", termino: "Termina el", semanas: "semanas", criarPlano: "Crear mi plan",
-    mudarPlano: "Cambiar ritmo / reiniciar", hojeMeta: "Meta de hoy", proximaMeta: "Próxima lección", estudarAgora: "Estudiar ahora →",
+    mudarPlano: "Cambiar ritmo / reiniciar", hojeMeta: "Meta de hoy", proximaMeta: "Próxima lección", estudarAgora: "Estudiar ahora",
     emDia: "✅ ¡Vas al día con el plan!", adiantado: "🚀 Vas adelantado(a)", atrasado: "⏰ Vas con retraso", licoesTxt: "lección(es)",
     semana: "Semana", fimPlano: "🏆 ¡Plan completado! Has terminado el curso.", semPlano: "Todavía no tienes un plan.",
     comoPontos: "Cómo ganar puntos", regras: "• Ejercicios: hasta 100 pts por lección (tu mejor nota)\n• Lección completada: +50 · 3 estrellas: +30\n• Lección hecha a tiempo según el plan: +25\n• Nivel completo: +200\n• Cada tarjeta que sabías: +2 (hasta 50 al día)\n• Cada día de estudio: +10",
     ganhou: "¡puntos ganados!", tempoLicao: "Cada lección lleva unos 45 minutos (diálogo, vocabulario, gramática, ejercicios y tarjetas). Las del B1 al C2 pueden llevar un poco más.",
     parabensA1: "🎉 ¡Has terminado el A1! Ahora le toca al A2.", parabensA2: "🏆 ¡Has terminado el A2! Estás listo(a) para el DELF A2. ¡Ahora, el B1!", parabensB1: "🎓 ¡Has terminado el B1! Eres un(a) usuario(a) independiente — listo(a) para el DELF B1. ¡Ahora, el B2!", parabensB2: "🎓 ¡Has terminado el B2! Puedes estudiar y trabajar en francés — listo(a) para el DELF B2. ¡Ahora, el C1!", parabensC1: "👑 ¡Has terminado el C1! Eres un(a) usuario(a) competente del francés — listo(a) para el DALF C1. ¡Ahora, el C2!", parabensC2: "🏆 ¡Has terminado el curso completo, del A1 al C2! Dominas el francés con precisión y matiz — listo(a) para el DALF C2. Félicitations !",
     dialogo: "Diálogo", vocab: "Vocabulario", gramatica: "Gramática", exercicios: "Ejercicios",
-    ouvirTudo: "▶ Escuchar todo", parar: "■ Parar", mostrarTrad: "Mostrar traducción", esconderTrad: "Ocultar traducción",
-    complete: "Completa la frase:", significa: "¿Qué significa", ouca: "Escucha y elige la palabra:", ouvir: "🔊 Escuchar",
-    proxima: "Siguiente →", resultado: "Resultado", acertos: "aciertos", refazer: "Repetir", proximaLicao: "Siguiente lección →",
+    ouvirTudo: "Escuchar todo", parar: "Parar", mostrarTrad: "Mostrar traducción", esconderTrad: "Ocultar traducción",
+    complete: "Completa la frase:", significa: "¿Qué significa", ouca: "Escucha y elige la palabra:", ouvir: "Escuchar",
+    proxima: "Siguiente", resultado: "Resultado", acertos: "aciertos", refazer: "Repetir", proximaLicao: "Siguiente lección",
     parabens: "¡Enhorabuena! Lección completada.", quase: "¡Casi! Consigue un 50% o más para completarla.",
     comecar: "Empezar ejercicios", questao: "Pregunta",
     cartoesTit: "Flashcards", cartoesSub: "Toca la tarjeta para darle la vuelta. Las palabras que fallas vuelven más a menudo.",
     semCartoes: "Abre primero una lección: su vocabulario se añade a tus tarjetas.",
-    sabia: "✓ La sabía", naoSabia: "✗ No la sabía", todas: "Todas las lecciones estudiadas", caixa: "Nivel",
+    sabia: "La sabía", naoSabia: "No la sabía", todas: "Todas las lecciones estudiadas", caixa: "Nivel",
     tutoraTit: "Tutora de francés", tutoraSub: "Pregunta lo que quieras: traducción, gramática, pronunciación o conversa en francés.",
-    placeholder: "Escribe tu pregunta…", enviar: "Enviar", config: "⚙️ Servidor de IA",
+    placeholder: "Escribe tu pregunta…", enviar: "Enviar", config: "Servidor de IA",
     urlRot: "Dirección del servidor Ollama (ej.: RAQUEL IA)", modeloRot: "Modelo", salvarCfg: "Guardar", limpar: "Borrar conversación",
     cfgDica: "Sin servidor, la tutora responde sin conexión con el vocabulario del curso. El servidor debe aceptar peticiones de esta app (OLLAMA_ORIGINS=*).",
     pensando: "Pensando…", offline: "Modo sin conexión — encontré en el curso:", nada: "No encontré esa palabra en el curso. Configura el servidor de IA para preguntas libres.",
     erroIA: "No pude conectar con el servidor de IA. Uso el modo sin conexión.",
     boasVindas: "Bonjour ! Soy tu tutora. Pregunta, por ejemplo: “¿cómo se dice gracias?” o “explica el verbo être”.",
     progTit: "Tu progreso", diasEst: "días de estudio", palavras: "palabras vistas", media: "nota media", dominadas: "palabras dominadas",
-    voz: "Velocidad de la voz", testarVoz: "🔊 Probar voz", zerar: "Borrar progreso", certeza: "¿Borrar todo el progreso?",
+    voz: "Velocidad de la voz", testarVoz: "Probar voz", zerar: "Borrar progreso", certeza: "¿Borrar todo el progreso?",
     semVoz: "Tu dispositivo no tiene voz en francés instalada. En Android: Ajustes → Idioma → Salida de texto a voz → instala el francés.",
     sobre: "Contenido original. Audio generado con la voz francesa de tu dispositivo."
   }
@@ -178,16 +206,24 @@ $("#btIdioma").onclick = () => { S.lang = S.lang === "pt" ? "es" : "pt"; salvar(
 $("#btVoltar").onclick = () => history.back();
 document.querySelectorAll(".abas button").forEach(b => b.onclick = () => { location.hash = b.dataset.rota; });
 
-const MARCA = `<span class="placa" aria-label="Evangelista Français"><span class="rond" aria-hidden="true">É</span><span class="nome"><b>Evangelista Français</b><small>Le français, station par station</small></span></span>`;
+const MARCA = `<span class="marca" aria-label="Evangelista Français — Le français, station par station"><span class="rond" aria-hidden="true"><b>É</b></span><span class="mt" aria-hidden="true"><span class="m1">Evangelista</span><span class="m2">Français</span><span class="rails">${["A1","A2","B1","B2","C1","C2"].map((c, i) => `<i style="--k:${i};background:var(--${c})"></i>`).join("")}</span></span></span>`;
+function moverIndicador() {
+  const nav = $("#abas"), a = nav && nav.querySelector("button.ativa"), ind = $("#indicador");
+  if (!a || !ind) return;
+  ind.style.width = a.offsetWidth + "px"; ind.style.height = a.offsetHeight + "px";
+  ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+}
+window.addEventListener("resize", () => moverIndicador());
 function cabecalho(titulo, voltar) {
   $("#titulo").innerHTML = titulo || MARCA;
   $("#btVoltar").hidden = !voltar;
   const base = (location.hash.slice(1) || "inicio").split("/")[0];
   document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("ativa", b.dataset.rota === base || (base === "licao" && b.dataset.rota === "inicio")));
+  moverIndicador();
   window.scrollTo(0, 0);
 }
 const rodape = () => `<p class="rodape"><span class="ass">Evangelista Français</span><br>Made by Evangelista P. Silva<br>${esc(t("sobre"))}<br><a href="privacidade.html" style="color:inherit">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></p>`;
-const estrelas = n => n >= 90 ? "★★★" : n >= 70 ? "★★☆" : n >= 50 ? "★☆☆" : "☆☆☆";
+const estrelas = n => { const k = n >= 90 ? 3 : n >= 70 ? 2 : n >= 50 ? 1 : 0; return `<span class="est" aria-label="${k}/3">${[0, 1, 2].map(i => ico("estrela", i < k ? "on" : "")).join("")}</span>`; };
 
 // ---------- tela inicial ----------
 function inicio() {
@@ -205,16 +241,16 @@ function inicio() {
       ${prox ? `<div class="rotulo"><span class="roundel p">${nProx.cod}</span>${esc(t("proxEstacao"))}</div>
       <h2 class="station">${esc(prox.fr)}</h2>
       <p class="station-tr">${esc(t("licaoN"))} ${prox.id}: ${esc(tr(prox))}</p>
-      <div class="acoes"><button class="bt" id="btMeta" data-id="${prox.id}">${esc(t("comecarLicao"))}</button><span class="estado">${estado}</span></div>`
-      : `<h2 class="station" style="margin-top:12px">🏆</h2><p class="station-tr">${esc(t("fimCurso"))}</p>`}
+      <div class="acoes"><button class="bt" id="btMeta" data-id="${prox.id}">${esc(t("comecarLicao"))}${ico("seta", "dir")}</button><span class="estado">${estado}</span></div>`
+      : `<div class="trofeu-g">${ico("trofeu")}</div><p class="station-tr">${esc(t("fimCurso"))}</p>`}
       <div class="percurso" aria-hidden="true">${NIVEIS.map(n => { const ls = doNivel(n); return `<span style="--cor:${n.cor}"><i style="width:${ls.length ? ls.filter(feita).length / ls.length * 100 : 0}%"></i></span>`; }).join("")}</div>
-      <div class="percurso-txt"><span><b>${total}</b>/${L.length} ${esc(t("estacoes"))}</span><span>${rank(pts).r[1]} <b>${fmtPts(pts)}</b> ${t("pontos")}</span><span>🔥 <b>${sequencia()}</b> ${t("seq")}</span></div>
+      <div class="percurso-txt"><span><b>${total}</b>/${L.length} ${esc(t("estacoes"))}</span><span>${rankIco(pts)}<b>${fmtPts(pts)}</b> ${t("pontos")}</span><span>${ico("chama", "fogo")}<b>${sequencia()}</b> ${t("seq")}</span></div>
     </section>`;
   const item = l => {
     const p = S.prog[l.id], bloq = !liberada(l), atual = prox && prox.id === l.id;
     return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""} ${atual ? "atual" : ""}" data-id="${l.id}" ${atual ? 'aria-current="step"' : ""}>
         <span class="num" aria-hidden="true"></span>
-        <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}</span><span class="tr">${esc(tr(l))}</span></span>
+        <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}${bloq ? ico("cadeado", "mini") : ""}</span><span class="tr">${esc(tr(l))}</span></span>
         <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span></button>`;
   };
   const secao = n => {
@@ -222,7 +258,7 @@ function inicio() {
     const anterior = NIVEIS[NIVEIS.indexOf(n) - 1];
     const aviso = !nivelLiberado(n) ? `<div class="aviso">${esc(txtNivel("avisoNivel", n))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
     const fim = completo ? `<div class="aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
-    return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}" style="--cor:${n.cor}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : "🔒"}</span>
+    return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}" style="--cor:${n.cor}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : ico("cadeado")}</span>
         <div><h3>${n.nome}</h3><p>${esc(t("nivel_" + n.cod))}</p></div><b>${f}/${ls.length}</b></div>
         <div class="barra fina"><i style="width:${ls.length ? f / ls.length * 100 : 0}%"></i></div>
         ${aviso}${fim}<div class="lista">${ls.map(item).join("")}</div></section>`;
@@ -237,14 +273,14 @@ function inicio() {
 }
 
 function metaHoje() {
-  if (!S.plano) return `<button class="cartao meta" onclick="location.hash='plano'">📅 <b>${t("planoTit")}</b><br><span class="tr">${esc(t("semPlano"))} ${esc(t("criarPlano"))} →</span></button>`;
+  if (!S.plano) return `<button class="cartao meta" onclick="location.hash='plano'">${ico("calendario", "cal")} <b>${t("planoTit")}</b><br><span class="tr">${esc(t("semPlano"))} ${esc(t("criarPlano"))} →</span></button>`;
   const st = statusPlano();
   if (!st.proxId) return `<div class="cartao meta ok">${t("fimPlano")}</div>`;
   const l = L.find(x => x.id === st.proxId), dp = dataPlanejada(l.id), ehHoje = dp <= hoje;
   const est = st.dif > 0 ? `${t("adiantado")} (+${st.dif})` : st.dif < 0 ? `${t("atrasado")}: ${-st.dif} ${t("licoesTxt")}` : t("emDia");
   return `<div class="cartao meta ${st.dif < 0 ? "atras" : ""}"><div class="contador">${t(ehHoje ? "hojeMeta" : "proximaMeta")}${ehHoje ? "" : " · " + fmtData(dp)}</div>
     <div style="margin:6px 0 10px"><b>${l.id}. ${esc(l.fr)}</b> <span class="tr">— ${esc(tr(l))}</span></div>
-    <div class="botoes" style="margin:0;align-items:center"><button class="bt" id="btMeta" data-id="${l.id}">${t("estudarAgora")}</button><span class="tr" style="font-size:.85rem">${est}</span></div></div>`;
+    <div class="botoes" style="margin:0;align-items:center"><button class="bt" id="btMeta" data-id="${l.id}">${t("estudarAgora")}${ico("seta", "dir")}</button><span class="tr" style="font-size:.85rem">${est}</span></div></div>`;
 }
 
 // ---------- lição ----------
@@ -267,28 +303,30 @@ function licao(id, aba) {
 }
 
 function dialogo(l, c) {
-  c.innerHTML = `<div class="botoes"><button class="bt" id="tudo">${t("ouvirTudo")}</button>
+  const rotTudo = on => on ? `${ico("parar")}${t("parar")}` : `${ico("play")}${t("ouvirTudo")}`;
+  c.innerHTML = `<div class="botoes"><button class="bt" id="tudo">${rotTudo(false)}</button>
       <button class="bt sec" id="trad">${t(mostrarTrad ? "esconderTrad" : "mostrarTrad")}</button></div>
     <div class="cartao">${l.dlg.map((d, i) => `<div class="fala"><span class="quem">${esc(d[0])}</span>
       <div class="txt"><div>${esc(d[1])}</div><div class="trad" ${mostrarTrad ? "" : "hidden"}>${esc(S.lang === "es" ? d[3] : d[2])}</div></div>
-      <button class="som" data-i="${i}" aria-label="ouvir">🔊</button></div>`).join("")}</div>`;
+      <button class="som" data-i="${i}" aria-label="ouvir">${ico("som")}</button></div>`).join("")}</div>`;
   const sons = [...c.querySelectorAll(".som")];
   const marcar = i => sons.forEach((s, j) => s.classList.toggle("tocando", j === i));
   sons.forEach(b => b.onclick = async () => { pararVoz(); marcar(+b.dataset.i); await falar(l.dlg[b.dataset.i][1]); marcar(-1); });
   let tocando = false;
-  $("#tudo").onclick = async e => {
-    if (tocando) { tocando = false; pararVoz(); marcar(-1); e.target.textContent = t("ouvirTudo"); return; }
-    tocando = true; e.target.textContent = t("parar"); pararVoz();
+  $("#tudo").onclick = async () => {
+    const bt = $("#tudo");
+    if (tocando) { tocando = false; pararVoz(); marcar(-1); bt.innerHTML = rotTudo(false); return; }
+    tocando = true; bt.innerHTML = rotTudo(true); pararVoz();
     for (let i = 0; i < l.dlg.length && tocando; i++) { marcar(i); await falar(l.dlg[i][1]); await new Promise(r => setTimeout(r, 350)); }
-    tocando = false; marcar(-1); if (e.target.isConnected) e.target.textContent = t("ouvirTudo");
+    tocando = false; marcar(-1); if (bt.isConnected) bt.innerHTML = rotTudo(false);
   };
   $("#trad").onclick = () => { mostrarTrad = !mostrarTrad; dialogo(l, c); };
 }
 
 function vocab(l, c) {
   c.innerHTML = `<div class="voc">${l.voc.map((v, i) => `<div class="item"><div><b>${esc(v[0])}</b><div class="tr">${esc(S.lang === "es" ? v[2] : v[1])}</div></div>
-    <button class="som" data-i="${i}">🔊</button></div>`).join("")}</div>`;
-  c.querySelectorAll(".som").forEach(b => b.onclick = () => falar(l.voc[b.dataset.i][0]));
+    <button class="som" data-i="${i}" aria-label="ouvir">${ico("som")}</button></div>`).join("")}</div>`;
+  c.querySelectorAll(".som").forEach(b => b.onclick = async () => { b.classList.add("tocando"); await falar(l.voc[b.dataset.i][0]); b.classList.remove("tocando"); });
 }
 
 // ---------- exercícios ----------
@@ -314,18 +352,18 @@ function exercicios(l, c) {
     let enun;
     if (p.tipo === "lacuna") enun = `<div class="contador">${t("complete")}</div><div class="pergunta">${esc(p.texto).replace("___", '<span class="lacuna">___</span>')}</div>`;
     else if (p.tipo === "sentido") enun = `<div class="contador">${t("significa")}</div><div class="pergunta">« ${esc(p.texto)} » ?</div>`;
-    else enun = `<div class="contador">${t("ouca")}</div><div class="botoes" style="margin:10px 0 14px"><button class="bt" id="ouvirQ">${t("ouvir")}</button></div>`;
+    else enun = `<div class="contador">${t("ouca")}</div><div class="botoes" style="margin:10px 0 14px"><button class="bt" id="ouvirQ">${ico("som")}${t("ouvir")}</button></div>`;
     c.innerHTML = `<div class="cartao"><div class="contador">${t("questao")} ${i + 1}/${q.length}</div>
       <div class="barra" style="background:#ffffff14;margin:6px 0 12px"><i style="width:${i / q.length * 100}%"></i></div>
-      ${enun}<div class="opcoes">${p.ops.map(o => `<button class="opcao">${esc(o)}</button>`).join("")}</div>
-      <div class="botoes" style="margin:14px 0 0" hidden id="seg"><button class="bt">${t("proxima")}</button></div></div>`;
+      ${enun}<div class="opcoes">${p.ops.map(o => `<button class="opcao" data-v="${esc(o)}"><span>${esc(o)}</span>${ico("ok", "i-ok")}${ico("x", "i-x")}</button>`).join("")}</div>
+      <div class="botoes" style="margin:14px 0 0" hidden id="seg"><button class="bt">${t("proxima")}${ico("seta", "dir")}</button></div></div>`;
     if (p.tipo === "ouvir") { $("#ouvirQ").onclick = () => falar(p.falar); falar(p.falar); }
     c.querySelectorAll(".opcao").forEach(b => b.onclick = () => {
       if (c.querySelector(".opcao.certa,.opcao.errada")) return;
-      const ok = b.textContent === p.certa;
+      const ok = b.dataset.v === p.certa;
       if (ok) acertos++;
       b.classList.add(ok ? "certa" : "errada");
-      c.querySelectorAll(".opcao").forEach(x => { if (x.textContent === p.certa) x.classList.add("certa"); });
+      c.querySelectorAll(".opcao").forEach(x => { if (x.dataset.v === p.certa) x.classList.add("certa"); });
       if (p.tipo !== "ouvir") falar(p.falar);
       const s = $("#seg"); s.hidden = false; s.querySelector("button").onclick = () => { i++; mostrar(); };
     });
@@ -341,13 +379,13 @@ function exercicios(l, c) {
     const desbloq = NIVEIS.find((n, i) => !estavaLib[i] && nivelLiberado(n));
     let prox = L.find(x => x.id === l.id + 1);
     if (prox && !liberada(prox)) prox = null;
-    c.innerHTML = `<div class="cartao resultado"><div class="grande">${nota >= 50 ? "🎉" : "💪"}</div>
-      <div class="nota">${nota}%</div><div class="estrelas" style="font-size:1.6rem">${estrelas(nota)}</div>
+    c.innerHTML = `<div class="cartao resultado"><div class="grande ${nota >= 50 ? "venceu" : "tenta"}">${nota >= 50 ? '<svg viewBox="0 0 52 52" class="selo-ok" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7.5 7.5L38 19"/></svg>' : ico("refazer")}</div>
+      <div class="nota">${nota}%</div><div class="estrelas grandes">${estrelas(nota)}</div>
       <p>${acertos}/${q.length} ${t("acertos")}</p><p style="margin-top:8px">${t(nota >= 50 ? "parabens" : "quase")}</p>
-      ${ganho > 0 ? `<p class="ganho">+${fmtPts(ganho)} ⭐ ${t("ganhou")}</p>` : ""}
-      ${desbloq ? `<p class="ganho">🔓 ${desbloq.cod} — ${desbloq.nome}!</p>` : ""}
-      <div class="botoes" style="justify-content:center;margin-top:16px"><button class="bt sec" id="refazer">${t("refazer")}</button>
-      ${prox ? `<button class="bt" id="prox">${t("proximaLicao")}</button>` : ""}</div></div>`;
+      ${ganho > 0 ? `<p class="ganho">${ico("estrela", "on")}+${fmtPts(ganho)} ${t("ganhou")}</p>` : ""}
+      ${desbloq ? `<p class="ganho">${ico("aberto")} ${desbloq.cod} — ${desbloq.nome}!</p>` : ""}
+      <div class="botoes" style="justify-content:center;margin-top:16px"><button class="bt sec" id="refazer">${ico("refazer")}${t("refazer")}</button>
+      ${prox ? `<button class="bt" id="prox">${t("proximaLicao")}${ico("seta", "dir")}</button>` : ""}</div></div>`;
     $("#refazer").onclick = () => exercicios(l, c);
     if (prox) $("#prox").onclick = () => location.hash = "licao/" + prox.id + "/dialogo";
   };
@@ -371,10 +409,10 @@ function cartoes() {
   const v = candidatos[Math.floor(Math.random() * candidatos.length)];
   tela.innerHTML = `<p class="dica" style="margin:0 0 10px">${t("cartoesSub")}</p>
     <select class="campo" id="filtro"><option value="todas">${t("todas")}</option>${NIVEIS.map(n => { const ls = estudadas.filter(l => nivelDe(l) === n); return ls.length ? `<option value="nivel-${n.cod}" ${filtroCartoes === "nivel-" + n.cod ? "selected" : ""}>— ${n.cod} (${ls.length}) —</option><optgroup label="${n.cod} — ${n.nome}">${ls.map(l => `<option value="${l.id}" ${filtroCartoes == l.id ? "selected" : ""}>${l.id}. ${esc(l.fr)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>
-    <div class="flash" id="flash"><div class="vira"><div class="face">${esc(v[0])}<small>🔊</small></div>
+    <div class="flash" id="flash"><div class="vira"><div class="face">${esc(v[0])}<small>${ico("som")}</small></div>
     <div class="face verso">${esc(S.lang === "es" ? v[2] : v[1])}<small>${esc(v[0])}</small></div></div></div>
     <div class="caixas">${cont.map((n, i) => `<span>${t("caixa")} ${i + 1}: ${n}</span>`).join("")}</div>
-    <div class="botoes" style="justify-content:center"><button class="bt nao" id="nao">${t("naoSabia")}</button><button class="bt ok" id="sim">${t("sabia")}</button></div>${rodape()}`;
+    <div class="botoes" style="justify-content:center"><button class="bt nao" id="nao">${ico("x")}${t("naoSabia")}</button><button class="bt ok" id="sim">${ico("ok")}${t("sabia")}</button></div>${rodape()}`;
   $("#filtro").onchange = e => { filtroCartoes = e.target.value; cartoes(); };
   const f = $("#flash");
   f.onclick = () => { f.classList.toggle("virado"); if (!f.classList.contains("virado")) falar(v[0]); };
@@ -421,7 +459,7 @@ function tutora() {
   cabecalho(t("tutoraTit"));
   const msgs = S.chat.length ? S.chat : [{ eu: false, t: t("boasVindas") }];
   tela.innerHTML = `<p class="dica" style="margin:0 0 12px">${t("tutoraSub")}</p>
-    <details class="cartao"><summary>${t("config")}</summary>
+    <details class="cartao"><summary>${ico("engrenagem", "eng")}${t("config")}</summary>
       <label class="rot">${t("urlRot")}</label><input class="campo" id="url" placeholder="https://…" value="${esc(S.url)}">
       <label class="rot">${t("modeloRot")}</label><input class="campo" id="modelo" value="${esc(S.modelo)}">
       <p class="dica">${t("cfgDica")}</p>
@@ -451,10 +489,10 @@ function progresso() {
   const vistas = L.filter(l => S.visto[l.id]).reduce((n, l) => n + l.voc.length, 0);
   const dom = Object.values(S.leit).filter(n => n >= 4).length;
   const pts = pontos(), rk = rank(pts);
-  tela.innerHTML = `<div class="cartao rank"><div class="grande">${rk.r[1]}</div><div><div class="contador">${t("nivelJog")}</div><b style="font-size:1.2rem">${rk.r[2]}</b>
-      <div><b>${fmtPts(pts)}</b> ${t("pontos")} · 🔥 ${sequencia()} ${t("seq")}</div>
-      ${rk.prox ? `<div class="barra fina"><i style="width:${(pts - rk.r[0]) / (rk.prox[0] - rk.r[0]) * 100}%"></i></div><div class="tr" style="font-size:.8rem">${rk.prox[1]} ${rk.prox[2]}: ${fmtPts(rk.prox[0] - pts)} ${t("pontos")}</div>` : ""}</div></div>
-    <details class="cartao"><summary>⭐ ${t("comoPontos")}</summary><p class="dica" style="white-space:pre-line">${esc(t("regras"))}</p></details>
+  tela.innerHTML = `<div class="cartao rank"><div class="grande">${rankIco(pts, "xl")}</div><div><div class="contador">${t("nivelJog")}</div><b style="font-size:1.2rem">${rk.r[2]}</b>
+      <div class="rk-linha"><span><b>${fmtPts(pts)}</b> ${t("pontos")}</span><span>${ico("chama", "fogo")}<b>${sequencia()}</b> ${t("seq")}</span></div>
+      ${rk.prox ? `<div class="barra fina"><i style="width:${(pts - rk.r[0]) / (rk.prox[0] - rk.r[0]) * 100}%"></i></div><div class="tr" style="font-size:.8rem">${rankIcoN(RANKS.indexOf(rk.prox), "p")} ${rk.prox[2]}: ${fmtPts(rk.prox[0] - pts)} ${t("pontos")}</div>` : ""}</div></div>
+    <details class="cartao"><summary>${ico("estrela", "on")}${t("comoPontos")}</summary><p class="dica" style="white-space:pre-line">${esc(t("regras"))}</p></details>
     <div class="stats">
       ${NIVEIS.map(n => `<div class="stat"><b>${doNivel(n).filter(feita).length}/${doNivel(n).length}</b><span>${n.cod} · ${t("concluidas")}</span></div>`).join("")}
       <div class="stat"><b>${media}%</b><span>${t("media")}</span></div>
@@ -463,7 +501,7 @@ function progresso() {
       <div class="stat" ${(NIVEIS.length + 4) % 2 ? 'style="grid-column:span 2"' : ""}><b>${S.dias.length}</b><span>${t("diasEst")}</span></div></div>
     <div class="cartao"><label class="rot" style="margin-top:0">${t("voz")}: <b id="rv">${S.rate.toFixed(1)}</b></label>
       <input type="range" id="rate" min="0.5" max="1.3" step="0.1" value="${S.rate}">
-      <div class="botoes" style="margin:12px 0 0"><button class="bt sec" id="testar">${t("testarVoz")}</button></div></div>
+      <div class="botoes" style="margin:12px 0 0"><button class="bt sec" id="testar">${ico("som")}${t("testarVoz")}</button></div></div>
     <div class="botoes"><button class="bt nao" id="zerar">${t("zerar")}</button></div>${rodape()}`;
   $("#rate").oninput = e => { S.rate = +e.target.value; $("#rv").textContent = S.rate.toFixed(1); salvar(); };
   $("#testar").onclick = () => falar("Bonjour ! Je m'appelle Raquel. J'adore le français.");
@@ -490,7 +528,7 @@ function plano() {
     <div class="semanas">${semanas.map((ids, w) => ids ? `<div class="semana ${w === semAtual ? "atual" : ""} ${w < semAtual ? "passada" : ""}">
       <div class="contador">${t("semana")} ${w + 1} · ${fmtData(somaDias(S.plano.inicio, w * 7))}</div>
       <div class="chips">${ids.map(id => { const l = L.find(x => x.id === id), f = feita(l), at = !f && dataPlanejada(id) < hoje;
-        return `<button class="chip ${f ? "ok" : ""} ${at ? "atras" : ""} ${liberada(l) ? "" : "bloq"}" data-id="${id}" title="${esc(l.fr)}">${f ? "✓" : liberada(l) ? "" : "🔒"}${id}</button>`; }).join("")}</div></div>` : "").join("")}</div>
+        return `<button class="chip ${f ? "ok" : ""} ${at ? "atras" : ""} ${liberada(l) ? "" : "bloq"}" data-id="${id}" title="${esc(l.fr)}">${f ? ico("ok", "mini") : liberada(l) ? "" : ico("cadeado", "mini")}${id}</button>`; }).join("")}</div></div>` : "").join("")}</div>
     <div class="botoes"><button class="bt sec" id="mudar">${t("mudarPlano")}</button></div>${rodape()}`;
   tela.querySelectorAll(".chip").forEach(b => b.onclick = () => { const l = L.find(x => x.id === +b.dataset.id); if (!liberada(l)) return avisoBloq(l); location.hash = "licao/" + l.id + "/dialogo"; });
   const bm = $("#btMeta"); if (bm) bm.onclick = () => location.hash = "licao/" + bm.dataset.id + "/dialogo";
@@ -512,7 +550,7 @@ function configPlano() {
         <div class="stat"><b style="font-size:1.05rem">${fmtData(fim)}</b><span>${t("termino")}</span></div></div>
       <p class="dica">${t("tempoLicao")}</p>
       <div class="botoes" style="margin-top:14px"><button class="bt" id="criar">${t("criarPlano")}</button>
-      ${S.plano ? `<button class="bt sec" id="cancelar">✕</button>` : ""}</div>${rodape()}`;
+      ${S.plano ? `<button class="bt sec" id="cancelar" aria-label="Cancelar">${ico("x")}</button>` : ""}</div>${rodape()}`;
     tela.querySelectorAll(".ritmo").forEach(b => b.onclick = () => { escolhido = +b.dataset.n; desenhar(); });
     $("#criar").onclick = () => { S.plano = { ritmo: escolhido, inicio: hoje, ordem: faltam }; salvar(); editandoPlano = false; plano(); };
     const c = $("#cancelar"); if (c) c.onclick = () => { editandoPlano = false; plano(); };
@@ -529,6 +567,7 @@ if (S.plano && Array.isArray(S.plano.ordem)) {
 // ---------- roteador ----------
 function rotear() {
   pararVoz();
+  tela.classList.remove("entra"); void tela.offsetWidth; tela.classList.add("entra");
   const [r, a, b] = (location.hash.slice(1) || "inicio").split("/");
   if (r === "licao") licao(a, b || "dialogo");
   else if (r === "cartoes") cartoes();
