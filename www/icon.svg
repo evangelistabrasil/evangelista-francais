@@ -1,10 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2140a8"/><stop offset=".55" stop-color="#141d3a"/><stop offset="1" stop-color="#8a1f3f"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="url(#g)"/>
-<rect x="96" y="120" width="320" height="210" rx="34" fill="#fff"/>
-<rect x="96" y="120" width="107" height="210" rx="34" fill="#2f5bff"/><rect x="170" y="120" width="40" height="210" fill="#2f5bff"/>
-<rect x="309" y="120" width="107" height="210" rx="34" fill="#ff3d5e"/><rect x="302" y="120" width="40" height="210" fill="#ff3d5e"/>
-<path d="M170 330 L150 392 L232 330 Z" fill="#fff"/>
-<text x="256" y="252" font-family="DejaVu Sans,Arial,sans-serif" font-size="92" font-weight="bold" fill="#0f1630" text-anchor="middle">Fr</text>
-<text x="256" y="450" font-family="DejaVu Sans,Arial,sans-serif" font-size="46" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="3">EVANGELISTA</text>
+  <rect width="512" height="512" rx="112" fill="#0F1B3D"/>
+  <g stroke-width="22" stroke-linecap="round" fill="none">
+    <path d="M40 166 H472" stroke="#FFC23D"/>
+    <path d="M40 202 H472" stroke="#FF7A45"/>
+    <path d="M40 238 H472" stroke="#2FD08A"/>
+    <path d="M40 274 H472" stroke="#38B6FF"/>
+    <path d="M40 310 H472" stroke="#B08BFF"/>
+    <path d="M40 346 H472" stroke="#FF5A8C"/>
+  </g>
+  <circle cx="256" cy="256" r="150" fill="#0F1B3D"/>
+  <circle cx="256" cy="256" r="134" fill="#EEF2FF"/>
+  <g fill="#0F1B3D">
+    <rect x="196" y="198" width="40" height="148" rx="6"/>
+    <rect x="196" y="198" width="120" height="34" rx="6"/>
+    <rect x="196" y="256" width="104" height="32" rx="6"/>
+    <rect x="196" y="312" width="124" height="34" rx="6"/>
+    <path d="M264 144 L298 144 L262 184 L232 184 Z"/>
+  </g>
 </svg>

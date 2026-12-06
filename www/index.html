@@ -3,29 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1630">
+<meta name="theme-color" content="#0F1B3D">
 <meta name="description" content="Curso completo de francês do A1 ao C2 com áudio, exercícios, flashcards e IA tutora. Made by Evangelista P. Silva.">
 <title>Evangelista Français</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topo">
   <button id="btVoltar" class="ico" aria-label="Voltar" hidden>←</button>
-  <h1 id="titulo">Evangelista <span>Français</span></h1>
+  <h1 id="titulo"></h1>
   <button id="btIdioma" class="idioma" aria-label="Idioma">PT</button>
 </header>
 
 <main id="tela"></main>
 
-<nav class="abas" id="abas">
-  <button data-rota="inicio" class="ativa"><span>📚</span><b data-t="nav_licoes"></b></button>
-  <button data-rota="plano"><span>📅</span><b data-t="nav_plano"></b></button>
-  <button data-rota="cartoes"><span>🃏</span><b data-t="nav_cartoes"></b></button>
-  <button data-rota="tutora"><span>🤖</span><b data-t="nav_tutora"></b></button>
-  <button data-rota="progresso"><span>⭐</span><b data-t="nav_progresso"></b></button>
+<nav class="abas" id="abas" aria-label="Navegação">
+  <button data-rota="inicio" class="ativa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M18 3v18"/><circle cx="6" cy="8" r="2.2"/><circle cx="6" cy="16" r="2.2"/><circle cx="18" cy="12" r="2.2"/><path d="M8.2 8h4a3.8 3.8 0 0 1 3.6 4"/></svg><b data-t="nav_licoes"></b></button>
+  <button data-rota="plano"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.5l2.2 2 4-4"/></svg><b data-t="nav_plano"></b></button>
+  <button data-rota="cartoes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.5" width="13" height="16" rx="2.5" transform="rotate(8 12 12)"/><rect x="4" y="5" width="13" height="16" rx="2.5"/></svg><b data-t="nav_cartoes"></b></button>
+  <button data-rota="tutora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg><b data-t="nav_tutora"></b></button>
+  <button data-rota="progresso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><b data-t="nav_progresso"></b></button>
 </nav>
 
 <script src="licoes1.js"></script>

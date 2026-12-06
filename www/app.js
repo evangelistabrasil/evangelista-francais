@@ -4,10 +4,11 @@
 const L = window.LICOES.sort((a, b) => a.id - b.id);
 const $ = (s, r = document) => r.querySelector(s);
 const tela = $("#tela");
-const NIVEIS = [{ cod: "A1", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", nome: "Élémentaire", de: 21, ate: 40 }, { cod: "B1", nome: "Intermédiaire", de: 41, ate: 60 }, { cod: "B2", nome: "Avancé", de: 61, ate: 80 }, { cod: "C1", nome: "Autonome", de: 81, ate: 100 }, { cod: "C2", nome: "Maîtrise", de: 101, ate: 120 }];
+const NIVEIS = [{ cod: "A1", cor: "#FFC23D", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", cor: "#FF7A45", nome: "Élémentaire", de: 21, ate: 40 }, { cod: "B1", cor: "#2FD08A", nome: "Intermédiaire", de: 41, ate: 60 }, { cod: "B2", cor: "#38B6FF", nome: "Avancé", de: 61, ate: 80 }, { cod: "C1", cor: "#B08BFF", nome: "Autonome", de: 81, ate: 100 }, { cod: "C2", cor: "#FF5A8C", nome: "Maîtrise", de: 101, ate: 120 }];
 const doNivel = n => L.filter(l => l.id >= n.de && l.id <= n.ate);
 const nivelDe = l => NIVEIS.find(n => l.id >= n.de && l.id <= n.ate) || NIVEIS[0];
 const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
+const corLinha = c => document.documentElement.style.setProperty("--c", c);
 const nivelLiberado = n => { const i = NIVEIS.indexOf(n); return i <= 0 || doNivel(NIVEIS[i - 1]).every(feita); };
 const liberada = l => nivelLiberado(nivelDe(l));
 const txtNivel = (k, n) => { const i = NIVEIS.indexOf(n), ant = NIVEIS[Math.max(0, i - 1)]; return t(k).replace("{ant}", ant.cod).replace("{niv}", n.cod); };
@@ -67,7 +68,7 @@ const T = {
     ola: "Bonjour ! 👋", sub: "Curso completo de francês, do A1 ao C2 — 120 lições com áudio.", concluidas: "lições concluídas",
     nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais", nivel_B1: "Intermediário — opinar, argumentar e o subjuntivo", nivel_B2: "Avançado — nuances, estilo e francês autêntico", nivel_C1: "Autônomo — estilo, literatura e o DALF C1", nivel_C2: "Domínio — precisão, nuance e o DALF C2",
     avisoNivel: "🔒 Conclua as lições do {ant} para desbloquear o {niv}.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do {ant} para desbloquear o {niv}.", faltam: "faltam",
-    nav_plano: "Plano", pontos: "pontos", seq: "dias seguidos", nivelJog: "Nível",
+    nav_plano: "Plano", proxEstacao: "Próxima estação", comecarLicao: "Começar a lição", estacoes: "estações", licaoN: "Lição", fazerPlano: "Crie seu plano de estudo", fimCurso: "Você chegou ao fim da linha C2. Bravo !", pontos: "pontos", seq: "dias seguidos", nivelJog: "Nível",
     planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 → C2).",
     ritmo: "Ritmo", porSemana: "lições por semana", leve: "Leve", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min por dia (média)", inicio: "Começa em", termino: "Termina em", semanas: "semanas", criarPlano: "Criar meu plano",
@@ -103,7 +104,7 @@ const T = {
     ola: "Bonjour ! 👋", sub: "Curso completo de francés, del A1 al C2 — 120 lecciones con audio.", concluidas: "lecciones completadas",
     nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales", nivel_B1: "Intermedio — opinar, argumentar y el subjuntivo", nivel_B2: "Avanzado — matices, estilo y francés auténtico", nivel_C1: "Autónomo — estilo, literatura y el DALF C1", nivel_C2: "Maestría — precisión, matiz y el DALF C2",
     avisoNivel: "🔒 Completa las lecciones del {ant} para desbloquear el {niv}.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del {ant} para desbloquear el {niv}.", faltam: "faltan",
-    nav_plano: "Plan", pontos: "puntos", seq: "días seguidos", nivelJog: "Nivel",
+    nav_plano: "Plan", proxEstacao: "Próxima estación", comecarLicao: "Empezar la lección", estacoes: "estaciones", licaoN: "Lección", fazerPlano: "Crea tu plan de estudio", fimCurso: "Has llegado al final de la línea C2. Bravo !", pontos: "puntos", seq: "días seguidos", nivelJog: "Nivel",
     planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 → C2).",
     ritmo: "Ritmo", porSemana: "lecciones por semana", leve: "Suave", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min al día (media)", inicio: "Empieza el", termino: "Termina el", semanas: "semanas", criarPlano: "Crear mi plan",
@@ -177,44 +178,56 @@ $("#btIdioma").onclick = () => { S.lang = S.lang === "pt" ? "es" : "pt"; salvar(
 $("#btVoltar").onclick = () => history.back();
 document.querySelectorAll(".abas button").forEach(b => b.onclick = () => { location.hash = b.dataset.rota; });
 
+const MARCA = `<span class="placa" aria-label="Evangelista Français"><span class="rond" aria-hidden="true">É</span><span class="nome"><b>Evangelista Français</b><small>Le français, station par station</small></span></span>`;
 function cabecalho(titulo, voltar) {
-  $("#titulo").innerHTML = titulo || 'Evangelista <span>Français</span>';
+  $("#titulo").innerHTML = titulo || MARCA;
   $("#btVoltar").hidden = !voltar;
   const base = (location.hash.slice(1) || "inicio").split("/")[0];
   document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("ativa", b.dataset.rota === base || (base === "licao" && b.dataset.rota === "inicio")));
   window.scrollTo(0, 0);
 }
-const rodape = () => `<p class="rodape">Made by Evangelista P. Silva<br>${esc(t("sobre"))}<br><a href="privacidade.html" style="color:inherit">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></p>`;
+const rodape = () => `<p class="rodape"><span class="ass">Evangelista Français</span><br>Made by Evangelista P. Silva<br>${esc(t("sobre"))}<br><a href="privacidade.html" style="color:inherit">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></p>`;
 const estrelas = n => n >= 90 ? "★★★" : n >= 70 ? "★★☆" : n >= 50 ? "★☆☆" : "☆☆☆";
 
 // ---------- tela inicial ----------
 function inicio() {
   cabecalho();
   const total = L.filter(feita).length;
+  const prox = (S.plano && statusPlano().proxId && L.find(l => l.id === statusPlano().proxId && liberada(l))) || L.find(l => !feita(l) && liberada(l));
+  const nProx = prox ? nivelDe(prox) : NIVEIS[NIVEIS.length - 1];
+  corLinha(nProx.cor);
+  const pts = pontos();
+  let estado = "";
+  if (S.plano && prox) { const st = statusPlano(); estado = st.dif > 0 ? `${t("adiantado")} (+${st.dif})` : st.dif < 0 ? `${t("atrasado")}: ${-st.dif} ${t("licoesTxt")}` : t("emDia"); }
+  else if (!S.plano) estado = `<a href="#plano">${esc(t("fazerPlano"))}</a>`;
+  const heroi = `<section class="trajet" style="--cor:${nProx.cor}">
+      <div class="ola">${t("ola")}</div>
+      ${prox ? `<div class="rotulo"><span class="roundel p">${nProx.cod}</span>${esc(t("proxEstacao"))}</div>
+      <h2 class="station">${esc(prox.fr)}</h2>
+      <p class="station-tr">${esc(t("licaoN"))} ${prox.id}: ${esc(tr(prox))}</p>
+      <div class="acoes"><button class="bt" id="btMeta" data-id="${prox.id}">${esc(t("comecarLicao"))}</button><span class="estado">${estado}</span></div>`
+      : `<h2 class="station" style="margin-top:12px">🏆</h2><p class="station-tr">${esc(t("fimCurso"))}</p>`}
+      <div class="percurso" aria-hidden="true">${NIVEIS.map(n => { const ls = doNivel(n); return `<span style="--cor:${n.cor}"><i style="width:${ls.length ? ls.filter(feita).length / ls.length * 100 : 0}%"></i></span>`; }).join("")}</div>
+      <div class="percurso-txt"><span><b>${total}</b>/${L.length} ${esc(t("estacoes"))}</span><span>${rank(pts).r[1]} <b>${fmtPts(pts)}</b> ${t("pontos")}</span><span>🔥 <b>${sequencia()}</b> ${t("seq")}</span></div>
+    </section>`;
   const item = l => {
-    const p = S.prog[l.id], bloq = !liberada(l);
-    return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""}" data-id="${l.id}">
-        <span class="num">${bloq ? "🔒" : p && p.feita ? "✓" : l.id}</span>
-        <span class="info"><span class="fr">${esc(l.fr)}</span><br><span class="tr">${esc(tr(l))}</span></span>
+    const p = S.prog[l.id], bloq = !liberada(l), atual = prox && prox.id === l.id;
+    return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""} ${atual ? "atual" : ""}" data-id="${l.id}" ${atual ? 'aria-current="step"' : ""}>
+        <span class="num" aria-hidden="true"></span>
+        <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}</span><span class="tr">${esc(tr(l))}</span></span>
         <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span></button>`;
   };
   const secao = n => {
     const ls = doNivel(n), f = ls.filter(feita).length, completo = ls.length && f === ls.length;
     const anterior = NIVEIS[NIVEIS.indexOf(n) - 1];
-    const aviso = !nivelLiberado(n) ? `<div class="cartao aviso">${esc(txtNivel("avisoNivel", n))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
-    const fim = completo ? `<div class="cartao aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
-    return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : "🔒"}</span>
+    const aviso = !nivelLiberado(n) ? `<div class="aviso">${esc(txtNivel("avisoNivel", n))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
+    const fim = completo ? `<div class="aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
+    return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}" style="--cor:${n.cor}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : "🔒"}</span>
         <div><h3>${n.nome}</h3><p>${esc(t("nivel_" + n.cod))}</p></div><b>${f}/${ls.length}</b></div>
         <div class="barra fina"><i style="width:${ls.length ? f / ls.length * 100 : 0}%"></i></div>
         ${aviso}${fim}<div class="lista">${ls.map(item).join("")}</div></section>`;
   };
-  tela.innerHTML = `
-    <section class="hero"><h2>${t("ola")}</h2><p>${esc(t("sub"))}</p>
-      <div class="barra"><i style="width:${total / L.length * 100}%"></i></div>
-      <p style="margin-top:6px;font-size:.85rem">${total}/${L.length} ${esc(t("concluidas"))}</p>
-      <div class="placar"><span>${rank(pontos()).r[1]} <b>${fmtPts(pontos())}</b> ${t("pontos")}</span><span>🔥 <b>${sequencia()}</b> ${t("seq")}</span></div></section>
-    ${metaHoje()}
-    ${NIVEIS.map(secao).join("")}${rodape()}`;
+  tela.innerHTML = `<div class="casa"><div class="lado">${heroi}</div><div class="linhas">${NIVEIS.map(secao).join("")}${rodape()}</div></div>`;
   tela.querySelectorAll(".licao").forEach(b => b.onclick = () => {
     const l = L.find(x => x.id === +b.dataset.id);
     if (!liberada(l)) return avisoBloq(l);
@@ -239,6 +252,7 @@ let mostrarTrad = false;
 function licao(id, aba) {
   const l = L.find(x => x.id === +id); if (!l) return inicio();
   if (!liberada(l)) { avisoBloq(l); location.replace("#inicio"); return; }
+  corLinha(nivelDe(l).cor);
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
   const abas = ["dialogo", "vocab", "gramatica", "exercicios"];
