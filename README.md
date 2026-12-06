@@ -95,3 +95,9 @@ O conteúdo extra fica em arquivos separados, um por nível, fáceis de revisar:
 - `www/licoes-c2-mais.js` (101–120)
 
 Os exercícios são sorteados a cada vez (cerca de 20 questões por lição).
+
+## Contas, compra e anúncios
+
+- Cadastro com e-mail/senha ou conta Google (Firebase); progresso salvo na nuvem.
+- A1 e A2 grátis. B1 a C2: compra única no Google Play **ou** 1 anúncio premiado (AdMob) por lição — só no app Android.
+- Configuração passo a passo: **CONFIGURAR-CONTAS-E-PAGAMENTOS.md** (dados em `www/config.js`, regras em `firestore.rules`).

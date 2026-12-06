@@ -15,6 +15,12 @@ const nivelLiberado = n => { if (MODO_TESTE) return true; const i = NIVEIS.index
 const liberada = l => nivelLiberado(nivelDe(l));
 const txtNivel = (k, n) => { const i = NIVEIS.indexOf(n), ant = NIVEIS[Math.max(0, i - 1)]; return t(k).replace("{ant}", ant.cod).replace("{niv}", n.cod); };
 const avisoBloq = l => avisar(txtNivel("bloqueada", nivelDe(l)));
+const temAcesso = l => !Conta || Conta.acesso(l);
+const irLicao = l => {
+  if (!liberada(l)) return avisoBloq(l);
+  if (!temAcesso(l)) return Conta.abrirPaywall(l, nivelDe(l), () => { location.hash = "licao/" + l.id + "/dialogo"; });
+  location.hash = "licao/" + l.id + "/dialogo";
+};
 
 // ---------- datas ----------
 const dataStr = d => d.toISOString().slice(0, 10);
@@ -86,7 +92,8 @@ const CHAVE = "francais-hps-v1";
 const padrao = { lang: (navigator.language || "pt").startsWith("es") ? "es" : "pt", prog: {}, visto: {}, leit: {}, rate: 0.9, url: "", modelo: "llama3.2", chat: [], dias: [], plano: null, pts: { cartoes: 0, dia: "", hoje: 0 } };
 let S;
 try { S = Object.assign({}, padrao, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) { S = Object.assign({}, padrao); }
-const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} };
+let Conta = null;   // contas, nuvem, compra e anúncios (conta.js)
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} if (Conta) Conta.agendarSync(); };
 const hoje = new Date().toISOString().slice(0, 10);
 if (!S.dias.includes(hoje)) { S.dias.push(hoje); S.dias = S.dias.slice(-400); salvar(); }
 if (!S.pts || typeof S.pts !== "object") S.pts = { cartoes: 0, dia: "", hoje: 0 };
@@ -261,10 +268,10 @@ function inicio() {
       <div class="percurso-txt"><span><b>${total}</b>/${L.length} ${esc(t("estacoes"))}</span><span>${rankIco(pts)}<b>${fmtPts(pts)}</b> ${t("pontos")}</span><span>${ico("chama", "fogo")}<b>${sequencia()}</b> ${t("seq")}</span></div>
     </section>`;
   const item = l => {
-    const p = S.prog[l.id], bloq = !liberada(l), atual = prox && prox.id === l.id;
-    return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""} ${atual ? "atual" : ""}" data-id="${l.id}" ${atual ? 'aria-current="step"' : ""}>
+    const p = S.prog[l.id], bloq = !liberada(l), atual = prox && prox.id === l.id, prem = !bloq && !temAcesso(l);
+    return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""} ${prem ? "premium" : ""} ${atual ? "atual" : ""}" data-id="${l.id}" ${atual ? 'aria-current="step"' : ""}>
         <span class="num" aria-hidden="true"></span>
-        <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}${bloq ? ico("cadeado", "mini") : ""}</span><span class="tr">${esc(tr(l))}</span></span>
+        <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}${bloq ? ico("cadeado", "mini") : prem ? `<span class="tag-premium mini">★</span>` : ""}</span><span class="tr">${esc(tr(l))}</span></span>
         <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span>${atual ? `<span class="balao">${t(S.visto[l.id] ? "continuarAqui" : "comecarAqui")}</span>` : ""}</button>`;
   };
   const secao = n => {
@@ -273,17 +280,13 @@ function inicio() {
     const aviso = !nivelLiberado(n) ? `<div class="aviso">${esc(txtNivel("avisoNivel", n))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
     const fim = completo ? `<div class="aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
     return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}" style="--cor:${n.cor}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : ico("cadeado")}</span>
-        <div><h3>${n.nome}</h3><p>${esc(t("nivel_" + n.cod))}</p></div><b>${f}/${ls.length}</b></div>
+        <div><h3>${n.nome}${Conta && Conta.paga(doNivel(n)[0]) && !Conta.premium() ? ` <span class="tag-premium">${Conta.tag()}</span>` : ""}</h3><p>${esc(t("nivel_" + n.cod))}</p></div><b>${f}/${ls.length}</b></div>
         <div class="barra fina"><i style="width:${ls.length ? f / ls.length * 100 : 0}%"></i></div>
         ${aviso}${fim}<div class="lista">${ls.map(item).join("")}</div></section>`;
   };
   tela.innerHTML = `<div class="casa"><div class="lado">${heroi}${MODO_TESTE ? `<div class="aviso teste">${esc(t("modoTeste"))}</div>` : ""}</div><div class="linhas">${NIVEIS.map(secao).join("")}${rodape()}</div></div>`;
-  tela.querySelectorAll(".licao").forEach(b => b.onclick = () => {
-    const l = L.find(x => x.id === +b.dataset.id);
-    if (!liberada(l)) return avisoBloq(l);
-    location.hash = "licao/" + b.dataset.id + "/dialogo";
-  });
-  const bm = $("#btMeta"); if (bm) bm.onclick = () => location.hash = "licao/" + bm.dataset.id + "/dialogo";
+  tela.querySelectorAll(".licao").forEach(b => b.onclick = () => irLicao(L.find(x => x.id === +b.dataset.id)));
+  const bm = $("#btMeta"); if (bm) bm.onclick = () => irLicao(L.find(x => x.id === +bm.dataset.id));
 }
 
 function metaHoje() {
@@ -302,6 +305,7 @@ let mostrarTrad = false;
 function licao(id, aba) {
   const l = L.find(x => x.id === +id); if (!l) return inicio();
   if (!liberada(l)) { avisoBloq(l); location.replace("#inicio"); return; }
+  if (!temAcesso(l)) { location.replace("#inicio"); Conta.abrirPaywall(l, nivelDe(l), () => { location.hash = "licao/" + l.id + "/dialogo"; }); return; }
   corLinha(nivelDe(l).cor);
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
@@ -826,7 +830,7 @@ function progresso() {
   const vistas = L.filter(l => S.visto[l.id]).reduce((n, l) => n + l.voc.length, 0);
   const dom = Object.values(S.leit).filter(n => n >= 4).length;
   const pts = pontos(), rk = rank(pts);
-  tela.innerHTML = `<div class="cartao rank"><div class="grande">${rankIco(pts, "xl")}</div><div><div class="contador">${t("nivelJog")}</div><b style="font-size:1.2rem">${rk.r[2]}</b>
+  tela.innerHTML = `${Conta ? Conta.cartaoConta() : ""}<div class="cartao rank"><div class="grande">${rankIco(pts, "xl")}</div><div><div class="contador">${t("nivelJog")}</div><b style="font-size:1.2rem">${rk.r[2]}</b>
       <div class="rk-linha"><span><b>${fmtPts(pts)}</b> ${t("pontos")}</span><span>${ico("chama", "fogo")}<b>${sequencia()}</b> ${t("seq")}</span></div>
       ${rk.prox ? `<div class="barra fina"><i style="width:${(pts - rk.r[0]) / (rk.prox[0] - rk.r[0]) * 100}%"></i></div><div class="tr" style="font-size:.8rem">${rankIcoN(RANKS.indexOf(rk.prox), "p")} ${rk.prox[2]}: ${fmtPts(rk.prox[0] - pts)} ${t("pontos")}</div>` : ""}</div></div>
     <details class="cartao"><summary>${ico("estrela", "on")}${t("comoPontos")}</summary><p class="dica" style="white-space:pre-line">${esc(t("regras"))}</p></details>
@@ -841,6 +845,7 @@ function progresso() {
       <label class="interruptor"><input type="checkbox" id="sfx" ${S.sfx === false ? "" : "checked"}><span></span>${t("sons")}</label>
       <div class="botoes" style="margin:12px 0 0"><button class="bt sec" id="testar">${ico("som")}${t("testarVoz")}</button></div></div>
     <div class="botoes"><button class="bt nao" id="zerar">${t("zerar")}</button></div>${rodape()}`;
+  if (Conta) Conta.ligarCartaoConta(tela);
   $("#sfx").onchange = e => { S.sfx = e.target.checked; salvar(); if (S.sfx) som("certo"); };
   $("#rate").oninput = e => { S.rate = +e.target.value; $("#rv").textContent = S.rate.toFixed(1); salvar(); };
   $("#testar").onclick = () => falar("Bonjour ! Je m'appelle Raquel. J'adore le français.");
@@ -869,7 +874,7 @@ function plano() {
       <div class="chips">${ids.map(id => { const l = L.find(x => x.id === id), f = feita(l), at = !f && dataPlanejada(id) < hoje;
         return `<button class="chip ${f ? "ok" : ""} ${at ? "atras" : ""} ${liberada(l) ? "" : "bloq"}" data-id="${id}" title="${esc(l.fr)}">${f ? ico("ok", "mini") : liberada(l) ? "" : ico("cadeado", "mini")}${id}</button>`; }).join("")}</div></div>` : "").join("")}</div>
     <div class="botoes"><button class="bt sec" id="mudar">${t("mudarPlano")}</button></div>${rodape()}`;
-  tela.querySelectorAll(".chip").forEach(b => b.onclick = () => { const l = L.find(x => x.id === +b.dataset.id); if (!liberada(l)) return avisoBloq(l); location.hash = "licao/" + l.id + "/dialogo"; });
+  tela.querySelectorAll(".chip").forEach(b => b.onclick = () => irLicao(L.find(x => x.id === +b.dataset.id)));
   const bm = $("#btMeta"); if (bm) bm.onclick = () => location.hash = "licao/" + bm.dataset.id + "/dialogo";
   $("#mudar").onclick = () => { editandoPlano = true; plano(); };
   const at = tela.querySelector(".semana.atual"); if (at) at.scrollIntoView({ block: "center" });
@@ -909,6 +914,13 @@ function rotear() {
   document.body.classList.remove("em-quiz"); document.onkeydown = null;
   tela.classList.remove("entra"); void tela.offsetWidth; tela.classList.add("entra");
   const [r, a, b] = (location.hash.slice(1) || "inicio").split("/");
+  const pw = document.querySelector(".paywall"); if (pw && r === "licao") pw.remove();
+  if (!Conta || !Conta.logado()) {
+    Peixe.desligar(); document.body.classList.add("sem-conta"); cabecalho();
+    if (Conta) Conta.telaEntrar(tela); else tela.innerHTML = `<div class="carregando">${MASCOTE("feliz pula")}</div>`;
+    return;
+  }
+  document.body.classList.remove("sem-conta");
   if (r === "licao") Peixe.ligar(); else Peixe.desligar();
   if (r === "licao") licao(a, b || "dialogo");
   else if (r === "cartoes") cartoes();
@@ -921,6 +933,17 @@ window.addEventListener("hashchange", rotear);
 montarOceano();
 aplicarIdioma();
 rotear();
+Conta = window.criarConta({
+  getS: () => S,
+  setS: o => { S = Object.assign({}, padrao, o); salvar(); },
+  salvar, avisar, esc, modoTeste: MODO_TESTE,
+  MASCOTE: (...a) => MASCOTE(...a),
+  rerender: () => rotear(),
+  resetar: () => { const { lang, rate, sfx } = S; S = Object.assign({}, padrao, { lang, rate, sfx, dias: [hoje], pts: { cartoes: 0, dia: "", hoje: 0 } }); salvar(); },
+  aoEntrar: () => { if ((location.hash.slice(1) || "inicio") !== "inicio") location.hash = "inicio"; else rotear(); },
+  aoSair: () => { if (location.hash && location.hash !== "#inicio") location.hash = "inicio"; else rotear(); }
+});
+Conta.pronto.then(rotear, rotear);
 
 // botão "voltar" do Android (Capacitor)
 const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;

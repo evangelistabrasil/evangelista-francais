@@ -1,0 +1,17 @@
+rules_version = '2';
+// Evangelista Français — regras do Firestore
+// Cada aluno só pode ler e gravar o próprio documento em /alunos/{uid}.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /alunos/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'estado', 'atualizado', 'premiumNoAparelho', 'licoesPorAnuncio', 'idioma'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado.size() < 500000;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -4,3 +4,4 @@ loja/
 *.jks
 *.keystore
 .DS_Store
+android/app/google-services.json
