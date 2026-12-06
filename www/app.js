@@ -1,10 +1,10 @@
-// Evangelista Français — curso de francês A1, A2 e B1 · Made by Evangelista P. Silva
+// Evangelista Français — curso de francês A1 ao B2 · Made by Evangelista P. Silva
 (() => {
 "use strict";
 const L = window.LICOES.sort((a, b) => a.id - b.id);
 const $ = (s, r = document) => r.querySelector(s);
 const tela = $("#tela");
-const NIVEIS = [{ cod: "A1", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", nome: "Élémentaire", de: 21, ate: 40 }, { cod: "B1", nome: "Intermédiaire", de: 41, ate: 60 }];
+const NIVEIS = [{ cod: "A1", nome: "Débutant", de: 1, ate: 20 }, { cod: "A2", nome: "Élémentaire", de: 21, ate: 40 }, { cod: "B1", nome: "Intermédiaire", de: 41, ate: 60 }, { cod: "B2", nome: "Avancé", de: 61, ate: 80 }];
 const doNivel = n => L.filter(l => l.id >= n.de && l.id <= n.ate);
 const nivelDe = l => NIVEIS.find(n => l.id >= n.de && l.id <= n.ate) || NIVEIS[0];
 const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
@@ -19,7 +19,7 @@ const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCD
 const fmtData = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(S.lang === "es" ? "es-ES" : "pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 // ---------- pontos ----------
-const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [2000, "🥈", "Argent"], [4500, "🥇", "Or"], [7500, "💎", "Diamant"], [11000, "👑", "Maître"]];
+const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [2500, "🥈", "Argent"], [6000, "🥇", "Or"], [10000, "💎", "Diamant"], [15000, "👑", "Maître"]];
 function pontos() {
   let t = 0;
   L.forEach(l => { const p = S.prog[l.id]; if (!p) return; t += p.melhor || 0; if (p.feita) t += 50; if ((p.melhor || 0) >= 90) t += 30; if (p.noPrazo) t += 25; });
@@ -64,19 +64,19 @@ if (!S.pts || typeof S.pts !== "object") S.pts = { cartoes: 0, dia: "", hoje: 0 
 const T = {
   pt: {
     nav_licoes: "Lições", nav_cartoes: "Cartões", nav_tutora: "Tutora", nav_progresso: "Progresso",
-    ola: "Bonjour ! 👋", sub: "Curso de francês níveis A1, A2 e B1 — 60 lições com áudio.", concluidas: "lições concluídas",
-    nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais", nivel_B1: "Intermediário — opinar, argumentar e o subjuntivo",
+    ola: "Bonjour ! 👋", sub: "Curso de francês do A1 ao B2 — 80 lições com áudio.", concluidas: "lições concluídas",
+    nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais", nivel_B1: "Intermediário — opinar, argumentar e o subjuntivo", nivel_B2: "Avançado — nuances, estilo e francês autêntico",
     avisoNivel: "🔒 Conclua as lições do {ant} para desbloquear o {niv}.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do {ant} para desbloquear o {niv}.", faltam: "faltam",
     nav_plano: "Plano", pontos: "pontos", seq: "dias seguidos", nivelJog: "Nível",
-    planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 + A2 + B1).",
+    planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 → B2).",
     ritmo: "Ritmo", porSemana: "lições por semana", leve: "Leve", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min por dia (média)", inicio: "Começa em", termino: "Termina em", semanas: "semanas", criarPlano: "Criar meu plano",
     mudarPlano: "Mudar ritmo / recomeçar", hojeMeta: "Meta de hoje", proximaMeta: "Próxima lição", estudarAgora: "Estudar agora →",
     emDia: "✅ Você está em dia com o plano!", adiantado: "🚀 Você está adiantado(a)", atrasado: "⏰ Você está atrasado(a)", licoesTxt: "lição(ões)",
     semana: "Semana", fimPlano: "🏆 Plano concluído! Você terminou o curso.", semPlano: "Você ainda não tem um plano.",
     comoPontos: "Como ganhar pontos", regras: "• Exercícios: até 100 pts por lição (sua melhor nota)\n• Lição concluída: +50 · 3 estrelas: +30\n• Lição feita no prazo do plano: +25\n• Nível completo: +200\n• Cada cartão que você sabia: +2 (até 50 por dia)\n• Cada dia de estudo: +10",
-    ganhou: "pontos ganhos!", tempoLicao: "Cada lição leva cerca de 45 minutos (diálogo, vocabulário, gramática, exercícios e cartões). As do B1 podem levar um pouco mais.",
-    parabensA1: "🎉 Você concluiu o A1! Agora é a vez do A2.", parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o DELF A2. Agora, o B1!", parabensB1: "👑 Você concluiu o B1! Você é um(a) usuário(a) independente do francês — pronto(a) para o DELF B1.",
+    ganhou: "pontos ganhos!", tempoLicao: "Cada lição leva cerca de 45 minutos (diálogo, vocabulário, gramática, exercícios e cartões). As do B1 e B2 podem levar um pouco mais.",
+    parabensA1: "🎉 Você concluiu o A1! Agora é a vez do A2.", parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o DELF A2. Agora, o B1!", parabensB1: "🎓 Você concluiu o B1! Você é um(a) usuário(a) independente — pronto(a) para o DELF B1. Agora, o B2!", parabensB2: "👑 Você concluiu o B2! Você pode estudar e trabalhar em francês — pronto(a) para o DELF B2.",
     dialogo: "Diálogo", vocab: "Vocabulário", gramatica: "Gramática", exercicios: "Exercícios",
     ouvirTudo: "▶ Ouvir tudo", parar: "■ Parar", mostrarTrad: "Mostrar tradução", esconderTrad: "Esconder tradução",
     complete: "Complete a frase:", significa: "O que significa", ouca: "Ouça e escolha a palavra:", ouvir: "🔊 Ouvir",
@@ -100,19 +100,19 @@ const T = {
   },
   es: {
     nav_licoes: "Lecciones", nav_cartoes: "Tarjetas", nav_tutora: "Tutora", nav_progresso: "Progreso",
-    ola: "Bonjour ! 👋", sub: "Curso de francés niveles A1, A2 y B1 — 60 lecciones con audio.", concluidas: "lecciones completadas",
-    nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales", nivel_B1: "Intermedio — opinar, argumentar y el subjuntivo",
+    ola: "Bonjour ! 👋", sub: "Curso de francés del A1 al B2 — 80 lecciones con audio.", concluidas: "lecciones completadas",
+    nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales", nivel_B1: "Intermedio — opinar, argumentar y el subjuntivo", nivel_B2: "Avanzado — matices, estilo y francés auténtico",
     avisoNivel: "🔒 Completa las lecciones del {ant} para desbloquear el {niv}.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del {ant} para desbloquear el {niv}.", faltam: "faltan",
     nav_plano: "Plan", pontos: "puntos", seq: "días seguidos", nivelJog: "Nivel",
-    planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 + A2 + B1).",
+    planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 → B2).",
     ritmo: "Ritmo", porSemana: "lecciones por semana", leve: "Suave", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
     porDia: "min al día (media)", inicio: "Empieza el", termino: "Termina el", semanas: "semanas", criarPlano: "Crear mi plan",
     mudarPlano: "Cambiar ritmo / reiniciar", hojeMeta: "Meta de hoy", proximaMeta: "Próxima lección", estudarAgora: "Estudiar ahora →",
     emDia: "✅ ¡Vas al día con el plan!", adiantado: "🚀 Vas adelantado(a)", atrasado: "⏰ Vas con retraso", licoesTxt: "lección(es)",
     semana: "Semana", fimPlano: "🏆 ¡Plan completado! Has terminado el curso.", semPlano: "Todavía no tienes un plan.",
     comoPontos: "Cómo ganar puntos", regras: "• Ejercicios: hasta 100 pts por lección (tu mejor nota)\n• Lección completada: +50 · 3 estrellas: +30\n• Lección hecha a tiempo según el plan: +25\n• Nivel completo: +200\n• Cada tarjeta que sabías: +2 (hasta 50 al día)\n• Cada día de estudio: +10",
-    ganhou: "¡puntos ganados!", tempoLicao: "Cada lección lleva unos 45 minutos (diálogo, vocabulario, gramática, ejercicios y tarjetas). Las del B1 pueden llevar un poco más.",
-    parabensA1: "🎉 ¡Has terminado el A1! Ahora le toca al A2.", parabensA2: "🏆 ¡Has terminado el A2! Estás listo(a) para el DELF A2. ¡Ahora, el B1!", parabensB1: "👑 ¡Has terminado el B1! Eres un(a) usuario(a) independiente del francés — listo(a) para el DELF B1.",
+    ganhou: "¡puntos ganados!", tempoLicao: "Cada lección lleva unos 45 minutos (diálogo, vocabulario, gramática, ejercicios y tarjetas). Las del B1 y B2 pueden llevar un poco más.",
+    parabensA1: "🎉 ¡Has terminado el A1! Ahora le toca al A2.", parabensA2: "🏆 ¡Has terminado el A2! Estás listo(a) para el DELF A2. ¡Ahora, el B1!", parabensB1: "🎓 ¡Has terminado el B1! Eres un(a) usuario(a) independiente — listo(a) para el DELF B1. ¡Ahora, el B2!", parabensB2: "👑 ¡Has terminado el B2! Puedes estudiar y trabajar en francés — listo(a) para el DELF B2.",
     dialogo: "Diálogo", vocab: "Vocabulario", gramatica: "Gramática", exercicios: "Ejercicios",
     ouvirTudo: "▶ Escuchar todo", parar: "■ Parar", mostrarTrad: "Mostrar traducción", esconderTrad: "Ocultar traducción",
     complete: "Completa la frase:", significa: "¿Qué significa", ouca: "Escucha y elige la palabra:", ouvir: "🔊 Escuchar",
@@ -391,8 +391,8 @@ function tutoraOffline(pergunta) {
 async function perguntarIA(pergunta) {
   if (!S.url) return tutoraOffline(pergunta);
   const sistema = S.lang === "es"
-    ? "Eres una profesora de francés amable para hispanohablantes de nivel principiante a intermedio (A1–B1). Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
-    : "Você é uma professora de francês simpática para falantes de português de nível iniciante a intermediário (A1–B1). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.";
+    ? "Eres una profesora de francés amable para hispanohablantes de nivel principiante a avanzado (A1–B2). Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
+    : "Você é uma professora de francês simpática para falantes de português de nível iniciante a avançado (A1–B2). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.";
   const msgs = [{ role: "system", content: sistema }, ...S.chat.slice(-10).map(m => ({ role: m.eu ? "user" : "assistant", content: m.t }))];
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);

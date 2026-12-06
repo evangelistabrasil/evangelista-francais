@@ -1,6 +1,6 @@
 # Evangelista Français 🇫🇷
 
-Curso de francês níveis **A1, A2 e B1** — 60 lições, explicações em **português e espanhol**.
+Curso de francês do **A1 ao B2** — 80 lições, explicações em **português e espanhol**.
 Site (funciona offline) + app Android. Made by Evangelista P. Silva.
 
 ## Começar (no terminal)
@@ -28,6 +28,8 @@ cria o git local, instala as extensões do VS Code e abre o projeto no VS Code.
 | `www/licoes4.js` | A2 — lições 31 a 40 |
 | `www/licoes5.js` | B1 — lições 41 a 50 |
 | `www/licoes6.js` | B1 — lições 51 a 60 |
+| `www/licoes7.js` | B2 — lições 61 a 70 |
+| `www/licoes8.js` | B2 — lições 71 a 80 |
 | `www/privacidade.html` | política de privacidade (exigida pela Play Store) |
 | `android/` | projeto Android (Capacitor 9), pacote `io.github.evangelistabrasil.francaishps` |
 | `.github/workflows/compilar.yml` | compila APK + AAB na nuvem e publica o site |
@@ -63,15 +65,15 @@ No VS Code, as mesmas ações estão em **Terminal → Executar Tarefa**.
 
 ## Plano, pontos e níveis
 - **Plano** (aba 📅): o aluno escolhe 2, 3, 5 ou 7 lições por semana e o app calcula a data de término, a meta do dia e se está em dia ou atrasado.
-- **Pontos**: melhor nota de cada lição (até 100) + 50 por lição concluída + 30 por 3 estrelas + 25 se feita no prazo do plano + 200 por nível completo + 2 por cartão (máx. 50/dia) + 10 por dia de estudo. Ranking: Débutant → Bronze (500) → Argent (2.000) → Or (4.500) → Diamant (7.500) → Maître (11.000).
-- **Bloqueio**: cada nível só abre quando todas as lições do nível anterior estão concluídas (nota de 50% ou mais): A1 → A2 → B1.
+- **Pontos**: melhor nota de cada lição (até 100) + 50 por lição concluída + 30 por 3 estrelas + 25 se feita no prazo do plano + 200 por nível completo + 2 por cartão (máx. 50/dia) + 10 por dia de estudo. Ranking: Débutant → Bronze (500) → Argent (2.500) → Or (6.000) → Diamant (10.000) → Maître (15.000).
+- **Bloqueio**: cada nível só abre quando todas as lições do nível anterior estão concluídas (nota de 50% ou mais): A1 → A2 → B1 → B2.
 
 ## Tutora IA com a RAQUEL IA
 No app: Tutora → ⚙️ Servidor da IA → endereço do seu Ollama (`/api/chat`).
 O Ollama precisa de `OLLAMA_ORIGINS=*` no serviço.
 
 ## Adicionar lições
-Copie um bloco `{ id: …, fr: …, dlg: […], voc: […], gram: {…}, ex: […] }` em `licoes6.js`
-(ou crie `licoes7.js` e inclua no `index.html` e no `sw.js`).
-Os níveis ficam na constante `NIVEIS` no início do `app.js` (A1 = 1–20, A2 = 21–40, B1 = 41–60).
-Para um nível B2, acrescente `{ cod: "B2", nome: "Avancé", de: 61, ate: 80 }` e os textos `nivel_B2` e `parabensB2`.
+Copie um bloco `{ id: …, fr: …, dlg: […], voc: […], gram: {…}, ex: […] }` em `licoes8.js`
+(ou crie `licoes9.js` e inclua no `index.html` e no `sw.js`).
+Os níveis ficam na constante `NIVEIS` no início do `app.js` (A1 = 1–20, A2 = 21–40, B1 = 41–60, B2 = 61–80).
+Para um nível C1, acrescente `{ cod: "C1", nome: "Autonome", de: 81, ate: 100 }` e os textos `nivel_C1` e `parabensC1`.
