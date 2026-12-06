@@ -554,18 +554,22 @@ const blocosDe = s => String(s).replace(/[«»"“”]/g, "").split(/\s+/).map(w
 const unicos = a => [...new Set(a)];
 
 function montarQuiz(l) {
+  // lições com mais conteúdo (ex.: A1 ampliado) ganham mais questões, sorteadas a cada vez
   const idx = S.lang === "es" ? 2 : 1, trd = d => S.lang === "es" ? d[3] : d[2], q = [];
-  l.ex.forEach(e => q.push({ tipo: "lacuna", texto: e[0], certa: e[1], ops: embaralhar(e[2]), falar: e[0].replace("___", e[1]) }));
-  const vs = embaralhar(l.voc);
-  vs.slice(0, 2).forEach(v => q.push({ tipo: "sentido", texto: v[0], certa: v[idx], ops: embaralhar(unicos([v[idx], ...embaralhar(l.voc.filter(x => x !== v)).map(x => x[idx])]).slice(0, 4)), falar: v[0] }));
-  const vo = vs[2]; q.push({ tipo: "ouvir", certa: vo[0], ops: embaralhar(unicos([vo[0], ...embaralhar(l.voc.filter(x => x !== vo)).slice(0, 2).map(x => x[0])])), falar: vo[0] });
-  q.push({ tipo: "pares", pares: vs.slice(3, 7).map(v => [v[0], v[idx]]) });
-  const simples = vs.slice(7).filter(v => !/[→/…(]/.test(v[0]) && v[0].split(" ").length <= 3);
-  if (simples.length) q.push({ tipo: "escrever", texto: simples[0][idx], certa: simples[0][0], falar: simples[0][0] });
+  const grande = l.voc.length >= 16;
+  embaralhar(l.ex).slice(0, 6).forEach(e => q.push({ tipo: "lacuna", texto: e[0], certa: e[1], ops: embaralhar(e[2]), falar: e[0].replace("___", e[1]) }));
+  const vs = embaralhar(l.voc); let p = 0;
+  const tira = n => { const r = vs.slice(p, p + n); p += n; return r; };
+  tira(3).forEach(v => q.push({ tipo: "sentido", texto: v[0], certa: v[idx], ops: embaralhar(unicos([v[idx], ...embaralhar(l.voc.filter(x => x !== v)).map(x => x[idx])]).slice(0, 4)), falar: v[0] }));
+  tira(grande ? 2 : 1).forEach(vo => q.push({ tipo: "ouvir", certa: vo[0], ops: embaralhar(unicos([vo[0], ...embaralhar(l.voc.filter(x => x !== vo)).slice(0, 2).map(x => x[0])])), falar: vo[0] }));
+  q.push({ tipo: "pares", pares: tira(4).map(v => [v[0], v[idx]]) });
+  if (grande) q.push({ tipo: "pares", pares: tira(4).map(v => [v[0], v[idx]]) });
+  vs.slice(p).filter(v => !/[→/…(]/.test(v[0]) && v[0].split(" ").length <= 3).slice(0, grande ? 2 : 1)
+    .forEach(v => q.push({ tipo: "escrever", texto: v[idx], certa: v[0], falar: v[0] }));
   const ds = embaralhar(l.dlg);
-  ds.slice(0, 2).forEach(d => q.push({ tipo: "traduzir", texto: d[1], certa: trd(d), ops: embaralhar(unicos([trd(d), ...l.dlg.filter(x => x !== d).map(trd)]).slice(0, 3)), falar: d[1] }));
+  ds.slice(0, 2).forEach(d => q.push({ tipo: "traduzir", texto: d[1], certa: trd(d), ops: embaralhar(unicos([trd(d), ...embaralhar(l.dlg.filter(x => x !== d)).map(trd)]).slice(0, 3)), falar: d[1] }));
   const todas = unicos(blocosDe(l.dlg.map(d => d[1]).join(" ")));
-  ds.filter(d => { const n = blocosDe(d[1]).length; return n >= 3 && n <= 10; }).slice(0, 3).forEach((d, k) => {
+  ds.slice(2).filter(d => { const n = blocosDe(d[1]).length; return n >= 3 && n <= 10; }).slice(0, 3).forEach((d, k) => {
     const certas = blocosDe(d[1]);
     const distr = embaralhar(todas.filter(w => !certas.map(normTxt).includes(normTxt(w)))).slice(0, 3);
     q.push({ tipo: k === 2 ? "ditado" : "montar", texto: trd(d), certa: d[1], blocos: embaralhar([...certas, ...distr]), falar: d[1] });

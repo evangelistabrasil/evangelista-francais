@@ -744,7 +744,7 @@ body{background:transparent}
  .bt:hover .ic,.bt3d:hover .ic,.sub button:hover,.q-fechar:hover .ic,#btIdioma:hover,#btVoltar:hover svg{animation:balanca .6s ease-in-out}
  #btVoltar:hover svg{animation:volta .6s ease-in-out infinite}
  @keyframes volta{50%{transform:translateX(-4px)}}
- .bt:hover,.bt3d:not(:disabled):hover{animation:boia 1.4s ease-in-out infinite}
+ .bt:hover,.bt3d:not(:disabled):hover{animation:boia 1.2s ease-in-out 2}
  @keyframes boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
  .bt:active,.bt3d:active{animation:none}
  .bt:active{transform:scale(.95)}
@@ -825,3 +825,6 @@ body{background:transparent}
  .caranguejo .gd{transform-origin:0 100%;animation:garra 1.4s ease-in-out -.7s infinite alternate}
  @keyframes garra{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
 }
+
+/* separador do quadro extra de gramática */
+.gram-sep{border:0;border-top:2px dashed var(--trilho);margin:18px 0}
