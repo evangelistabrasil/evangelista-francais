@@ -9,7 +9,9 @@ const doNivel = n => L.filter(l => l.id >= n.de && l.id <= n.ate);
 const nivelDe = l => NIVEIS.find(n => l.id >= n.de && l.id <= n.ate) || NIVEIS[0];
 const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
 const corLinha = c => document.documentElement.style.setProperty("--c", c);
-const nivelLiberado = n => { const i = NIVEIS.indexOf(n); return i <= 0 || doNivel(NIVEIS[i - 1]).every(feita); };
+// MODO_TESTE = true libera todas as lições para testar. Para bloquear de novo, troque para false.
+const MODO_TESTE = true;
+const nivelLiberado = n => { if (MODO_TESTE) return true; const i = NIVEIS.indexOf(n); return i <= 0 || doNivel(NIVEIS[i - 1]).every(feita); };
 const liberada = l => nivelLiberado(nivelDe(l));
 const txtNivel = (k, n) => { const i = NIVEIS.indexOf(n), ant = NIVEIS[Math.max(0, i - 1)]; return t(k).replace("{ant}", ant.cod).replace("{niv}", n.cod); };
 const avisoBloq = l => avisar(txtNivel("bloqueada", nivelDe(l)));
@@ -96,6 +98,12 @@ const T = {
     ola: "Bonjour !", sub: "Curso completo de francês, do A1 ao C2 — 120 lições com áudio.", concluidas: "lições concluídas",
     nivel_A1: "Iniciante — o básico do dia a dia", nivel_A2: "Elementar — passado, futuro e conversas reais", nivel_B1: "Intermediário — opinar, argumentar e o subjuntivo", nivel_B2: "Avançado — nuances, estilo e francês autêntico", nivel_C1: "Autônomo — estilo, literatura e o DALF C1", nivel_C2: "Domínio — precisão, nuance e o DALF C2",
     avisoNivel: "🔒 Conclua as lições do {ant} para desbloquear o {niv}.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do {ant} para desbloquear o {niv}.", faltam: "faltam",
+    verificar: "Verificar", continuar: "Continuar", respCerta: "Resposta correta:", acentos: "Atenção aos acentos:", seguidas: "seguidas!",
+    elogios: ["Excelente!", "Muito bem!", "Perfeito!", "Isso aí!", "Incrível!", "Mandou bem!"],
+    q_lacuna: "Complete a frase", q_sentido: "O que significa", q_ouvir: "Ouça e escolha", q_pares: "Toque nos pares", q_escrever: "Escreva em francês",
+    q_traduzir: "O que significa esta frase?", q_montar: "Monte a frase em francês", q_ditado: "Ouça e monte a frase",
+    digite: "Digite aqui…", licaoOk: "Lição concluída!", quaseLa: "Quase lá!", precisao: "Precisão", tempo: "Tempo", voltarMapa: "Voltar ao mapa",
+    sons: "Efeitos sonoros", revisao: "Revisão", modoTeste: "Modo teste: todas as lições estão liberadas.", comecarAqui: "Começar", continuarAqui: "Continuar", lentamente: "Mais devagar",
     nav_plano: "Plano", proxEstacao: "Próxima estação", comecarLicao: "Começar a lição", estacoes: "estações", licaoN: "Lição", fazerPlano: "Crie seu plano de estudo", fimCurso: "Você chegou ao fim da linha C2. Bravo !", pontos: "pontos", seq: "dias seguidos", nivelJog: "Nível",
     planoTit: "Plano de estudo", planoSub: "Escolha seu ritmo e veja quando você vai terminar o curso completo (A1 → C2).",
     ritmo: "Ritmo", porSemana: "lições por semana", leve: "Leve", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
@@ -132,6 +140,12 @@ const T = {
     ola: "Bonjour !", sub: "Curso completo de francés, del A1 al C2 — 120 lecciones con audio.", concluidas: "lecciones completadas",
     nivel_A1: "Principiante — lo básico del día a día", nivel_A2: "Elemental — pasado, futuro y conversaciones reales", nivel_B1: "Intermedio — opinar, argumentar y el subjuntivo", nivel_B2: "Avanzado — matices, estilo y francés auténtico", nivel_C1: "Autónomo — estilo, literatura y el DALF C1", nivel_C2: "Maestría — precisión, matiz y el DALF C2",
     avisoNivel: "🔒 Completa las lecciones del {ant} para desbloquear el {niv}.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del {ant} para desbloquear el {niv}.", faltam: "faltan",
+    verificar: "Comprobar", continuar: "Continuar", respCerta: "Respuesta correcta:", acentos: "Ojo con los acentos:", seguidas: "seguidas!",
+    elogios: ["¡Excelente!", "¡Muy bien!", "¡Perfecto!", "¡Eso es!", "¡Increíble!", "¡Genial!"],
+    q_lacuna: "Completa la frase", q_sentido: "¿Qué significa", q_ouvir: "Escucha y elige", q_pares: "Toca los pares", q_escrever: "Escribe en francés",
+    q_traduzir: "¿Qué significa esta frase?", q_montar: "Forma la frase en francés", q_ditado: "Escucha y forma la frase",
+    digite: "Escribe aquí…", licaoOk: "¡Lección completada!", quaseLa: "¡Casi!", precisao: "Precisión", tempo: "Tiempo", voltarMapa: "Volver al mapa",
+    sons: "Efectos de sonido", revisao: "Repaso", modoTeste: "Modo prueba: todas las lecciones están desbloqueadas.", comecarAqui: "Empezar", continuarAqui: "Continuar", lentamente: "Más despacio",
     nav_plano: "Plan", proxEstacao: "Próxima estación", comecarLicao: "Empezar la lección", estacoes: "estaciones", licaoN: "Lección", fazerPlano: "Crea tu plan de estudio", fimCurso: "Has llegado al final de la línea C2. Bravo !", pontos: "puntos", seq: "días seguidos", nivelJog: "Nivel",
     planoTit: "Plan de estudio", planoSub: "Elige tu ritmo y mira cuándo terminarás el curso completo (A1 → C2).",
     ritmo: "Ritmo", porSemana: "lecciones por semana", leve: "Suave", normal: "Normal", intenso: "Intenso", maximo: "Máximo",
@@ -251,7 +265,7 @@ function inicio() {
     return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""} ${atual ? "atual" : ""}" data-id="${l.id}" ${atual ? 'aria-current="step"' : ""}>
         <span class="num" aria-hidden="true"></span>
         <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}${bloq ? ico("cadeado", "mini") : ""}</span><span class="tr">${esc(tr(l))}</span></span>
-        <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span></button>`;
+        <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span>${atual ? `<span class="balao">${t(S.visto[l.id] ? "continuarAqui" : "comecarAqui")}</span>` : ""}</button>`;
   };
   const secao = n => {
     const ls = doNivel(n), f = ls.filter(feita).length, completo = ls.length && f === ls.length;
@@ -263,7 +277,7 @@ function inicio() {
         <div class="barra fina"><i style="width:${ls.length ? f / ls.length * 100 : 0}%"></i></div>
         ${aviso}${fim}<div class="lista">${ls.map(item).join("")}</div></section>`;
   };
-  tela.innerHTML = `<div class="casa"><div class="lado">${heroi}</div><div class="linhas">${NIVEIS.map(secao).join("")}${rodape()}</div></div>`;
+  tela.innerHTML = `<div class="casa"><div class="lado">${heroi}${MODO_TESTE ? `<div class="aviso teste">${esc(t("modoTeste"))}</div>` : ""}</div><div class="linhas">${NIVEIS.map(secao).join("")}${rodape()}</div></div>`;
   tela.querySelectorAll(".licao").forEach(b => b.onclick = () => {
     const l = L.find(x => x.id === +b.dataset.id);
     if (!liberada(l)) return avisoBloq(l);
@@ -303,10 +317,11 @@ function licao(id, aba) {
 }
 
 function dialogo(l, c) {
+  const pessoas = unicos(l.dlg.map(d => d[0]));
   const rotTudo = on => on ? `${ico("parar")}${t("parar")}` : `${ico("play")}${t("ouvirTudo")}`;
   c.innerHTML = `<div class="botoes"><button class="bt" id="tudo">${rotTudo(false)}</button>
       <button class="bt sec" id="trad">${t(mostrarTrad ? "esconderTrad" : "mostrarTrad")}</button></div>
-    <div class="cartao">${l.dlg.map((d, i) => `<div class="fala"><span class="quem">${esc(d[0])}</span>
+    <div class="cartao conversa">${l.dlg.map((d, i) => `<div class="fala lado${pessoas.indexOf(d[0]) % 2}" style="--i:${i}"><span class="quem"><span class="av" style="--h:${(pessoas.indexOf(d[0]) * 137) % 360}">${esc(d[0].replace(/^(M\.|Mme|Mlle)\s*/, "").charAt(0))}</span>${esc(d[0])}</span>
       <div class="txt"><div>${esc(d[1])}</div><div class="trad" ${mostrarTrad ? "" : "hidden"}>${esc(S.lang === "es" ? d[3] : d[2])}</div></div>
       <button class="som" data-i="${i}" aria-label="ouvir">${ico("som")}</button></div>`).join("")}</div>`;
   const sons = [...c.querySelectorAll(".som")];
@@ -329,67 +344,211 @@ function vocab(l, c) {
   c.querySelectorAll(".som").forEach(b => b.onclick = async () => { b.classList.add("tocando"); await falar(l.voc[b.dataset.i][0]); b.classList.remove("tocando"); });
 }
 
-// ---------- exercícios ----------
+// ---------- sons (sintetizados, sem arquivos) ----------
+let actx;
+function som(tipo) {
+  if (S.sfx === false) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const N = { certo: [[659, 0, .1], [988, .09, .22]], errado: [[196, 0, .16], [165, .12, .26]], toque: [[1200, 0, .03]],
+      fim: [[523, 0, .12], [659, .11, .12], [784, .22, .12], [1047, .33, .4]], combo: [[784, 0, .08], [988, .07, .08], [1319, .14, .2]] }[tipo];
+    const t0 = actx.currentTime;
+    N.forEach(([f, d0, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = tipo === "errado" ? "square" : "triangle"; o.frequency.value = f;
+      const vol = tipo === "errado" ? .05 : tipo === "toque" ? .04 : .16;
+      g.gain.setValueAtTime(.0001, t0 + d0); g.gain.exponentialRampToValueAtTime(vol, t0 + d0 + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + d0 + d);
+      o.connect(g).connect(actx.destination); o.start(t0 + d0); o.stop(t0 + d0 + d + .05);
+    });
+  } catch (e) {}
+}
+const vibrar = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+
+// ---------- mascote: Étienne, o roundel do metrô ----------
+const MASCOTE = (estado = "") => `<svg class="mascote ${estado}" viewBox="0 0 100 100" aria-hidden="true"><g class="corpo">
+  <circle cx="50" cy="55" r="38" class="aro"/><circle cx="50" cy="55" r="30" class="rosto"/>
+  <rect class="bone" x="27" y="12" width="46" height="12" rx="6"/><rect class="aba" x="22" y="21" width="56" height="5" rx="2.5"/>
+  <g class="olhos"><ellipse cx="39" cy="51" rx="4.2" ry="5.6"/><ellipse cx="61" cy="51" rx="4.2" ry="5.6"/></g>
+  <path class="boca feliz" d="M39 63 Q50 73 61 63"/><path class="boca triste" d="M40 69 Q50 61 60 69"/>
+  <circle class="bochecha" cx="32" cy="62" r="4"/><circle class="bochecha" cx="68" cy="62" r="4"/></g></svg>`;
+
+// ---------- exercícios (estilo Duolingo) ----------
+const normTxt = s => String(s).toLowerCase().replace(/[’`]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+const semAcento = s => normTxt(s);
+const comAcento = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\([^)]*\)/g, "").replace(/[.,!?;:«»"“”…]/g, " ").replace(/\s+/g, " ").trim();
+const blocosDe = s => String(s).replace(/[«»"“”]/g, "").split(/\s+/).map(w => w.replace(/[.,!?;:…]+$/g, "")).filter(w => w && /[\p{L}\p{N}]/u.test(w));
+const unicos = a => [...new Set(a)];
+
 function montarQuiz(l) {
-  const q = [];
-  const idx = S.lang === "es" ? 2 : 1;
+  const idx = S.lang === "es" ? 2 : 1, trd = d => S.lang === "es" ? d[3] : d[2], q = [];
   l.ex.forEach(e => q.push({ tipo: "lacuna", texto: e[0], certa: e[1], ops: embaralhar(e[2]), falar: e[0].replace("___", e[1]) }));
-  embaralhar(l.voc).slice(0, 4).forEach(v => {
-    const outras = embaralhar(l.voc.filter(x => x !== v)).slice(0, 3).map(x => x[idx]);
-    q.push({ tipo: "sentido", texto: v[0], certa: v[idx], ops: embaralhar([v[idx], ...outras]), falar: v[0] });
-  });
-  embaralhar(l.voc).slice(0, 2).forEach(v => {
-    const outras = embaralhar(l.voc.filter(x => x !== v)).slice(0, 2).map(x => x[0]);
-    q.push({ tipo: "ouvir", texto: v[0], certa: v[0], ops: embaralhar([v[0], ...outras]), falar: v[0] });
+  const vs = embaralhar(l.voc);
+  vs.slice(0, 2).forEach(v => q.push({ tipo: "sentido", texto: v[0], certa: v[idx], ops: embaralhar(unicos([v[idx], ...embaralhar(l.voc.filter(x => x !== v)).map(x => x[idx])]).slice(0, 4)), falar: v[0] }));
+  const vo = vs[2]; q.push({ tipo: "ouvir", certa: vo[0], ops: embaralhar(unicos([vo[0], ...embaralhar(l.voc.filter(x => x !== vo)).slice(0, 2).map(x => x[0])])), falar: vo[0] });
+  q.push({ tipo: "pares", pares: vs.slice(3, 7).map(v => [v[0], v[idx]]) });
+  const simples = vs.slice(7).filter(v => !/[→/…(]/.test(v[0]) && v[0].split(" ").length <= 3);
+  if (simples.length) q.push({ tipo: "escrever", texto: simples[0][idx], certa: simples[0][0], falar: simples[0][0] });
+  const ds = embaralhar(l.dlg);
+  ds.slice(0, 2).forEach(d => q.push({ tipo: "traduzir", texto: d[1], certa: trd(d), ops: embaralhar(unicos([trd(d), ...l.dlg.filter(x => x !== d).map(trd)]).slice(0, 3)), falar: d[1] }));
+  const todas = unicos(blocosDe(l.dlg.map(d => d[1]).join(" ")));
+  ds.filter(d => { const n = blocosDe(d[1]).length; return n >= 3 && n <= 10; }).slice(0, 3).forEach((d, k) => {
+    const certas = blocosDe(d[1]);
+    const distr = embaralhar(todas.filter(w => !certas.map(normTxt).includes(normTxt(w)))).slice(0, 3);
+    q.push({ tipo: k === 2 ? "ditado" : "montar", texto: trd(d), certa: d[1], blocos: embaralhar([...certas, ...distr]), falar: d[1] });
   });
   return embaralhar(q);
 }
+
+function confete(alvo) {
+  const cores = NIVEIS.map(n => n.cor), caixa = document.createElement("div");
+  caixa.className = "confete"; caixa.setAttribute("aria-hidden", "true");
+  for (let k = 0; k < 90; k++) {
+    const i = document.createElement("i");
+    i.style.cssText = `--x:${Math.random() * 100}vw;--dx:${(Math.random() - .5) * 40}vw;--r:${Math.random() * 900 - 450}deg;--d:${1.8 + Math.random() * 1.6}s;--a:${Math.random() * .4}s;background:${cores[k % cores.length]};${Math.random() < .3 ? "border-radius:50%;" : ""}`;
+    caixa.appendChild(i);
+  }
+  (alvo || document.body).appendChild(caixa); setTimeout(() => caixa.remove(), 4000);
+}
+function contar(el, ate, ms = 900) {
+  if (!el) return; const t0 = performance.now();
+  const passo = agora => { const k = Math.min(1, (agora - t0) / ms); el.textContent = fmtPts(Math.round(ate * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+
 function exercicios(l, c) {
-  const q = montarQuiz(l); let i = 0, acertos = 0;
-  const mostrar = () => {
-    if (i >= q.length) return fim();
-    const p = q[i];
-    let enun;
-    if (p.tipo === "lacuna") enun = `<div class="contador">${t("complete")}</div><div class="pergunta">${esc(p.texto).replace("___", '<span class="lacuna">___</span>')}</div>`;
-    else if (p.tipo === "sentido") enun = `<div class="contador">${t("significa")}</div><div class="pergunta">« ${esc(p.texto)} » ?</div>`;
-    else enun = `<div class="contador">${t("ouca")}</div><div class="botoes" style="margin:10px 0 14px"><button class="bt" id="ouvirQ">${ico("som")}${t("ouvir")}</button></div>`;
-    c.innerHTML = `<div class="cartao"><div class="contador">${t("questao")} ${i + 1}/${q.length}</div>
-      <div class="barra" style="background:#ffffff14;margin:6px 0 12px"><i style="width:${i / q.length * 100}%"></i></div>
-      ${enun}<div class="opcoes">${p.ops.map(o => `<button class="opcao" data-v="${esc(o)}"><span>${esc(o)}</span>${ico("ok", "i-ok")}${ico("x", "i-x")}</button>`).join("")}</div>
-      <div class="botoes" style="margin:14px 0 0" hidden id="seg"><button class="bt">${t("proxima")}${ico("seta", "dir")}</button></div></div>`;
-    if (p.tipo === "ouvir") { $("#ouvirQ").onclick = () => falar(p.falar); falar(p.falar); }
-    c.querySelectorAll(".opcao").forEach(b => b.onclick = () => {
-      if (c.querySelector(".opcao.certa,.opcao.errada")) return;
-      const ok = b.dataset.v === p.certa;
-      if (ok) acertos++;
-      b.classList.add(ok ? "certa" : "errada");
-      c.querySelectorAll(".opcao").forEach(x => { if (x.dataset.v === p.certa) x.classList.add("certa"); });
-      if (p.tipo !== "ouvir") falar(p.falar);
-      const s = $("#seg"); s.hidden = false; s.querySelector("button").onclick = () => { i++; mostrar(); };
+  const fila = montarQuiz(l), total = fila.length, inicioT = Date.now();
+  let feitas = 0, acertos = 0, combo = 0, melhorCombo = 0, resposta = null;
+  c.innerHTML = `<div class="quiz" id="quiz" role="dialog" aria-label="${esc(t("exercicios"))}">
+    <div class="q-topo"><button class="q-fechar" id="qFechar" aria-label="${esc(t("voltarMapa"))}">${ico("x")}</button>
+      <div class="q-barra"><i id="qBarra"></i></div><span class="q-combo" id="qCombo" hidden>${ico("chama", "fogo")}<b>0</b></span></div>
+    <div class="q-corpo" id="qCorpo"></div>
+    <div class="q-pe" id="qPe"><button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button></div></div>`;
+  document.body.classList.add("em-quiz");
+  $("#qFechar").onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/dialogo"); };
+  const corpo = $("#qCorpo"), pe = $("#qPe");
+  let podeVerificarRef = () => {};
+  const atualizarBarra = () => { $("#qBarra").style.width = (feitas / total * 100) + "%"; };
+
+  const proxima = () => {
+    resposta = null; atualizarBarra();
+    if (!fila.length) return fim();
+    const p = fila[0];
+    pe.className = "q-pe"; pe.innerHTML = `<button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button>`;
+    const bt = $("#qVerificar");
+    bt.onclick = () => verificar(p);
+    podeVerificarRef = on => { bt.disabled = !on; };
+    const tit = t("q_" + p.tipo) + (p.tipo === "sentido" ? ` « ${esc(p.texto)} » ?` : "");
+    const rev = p.revisao ? `<span class="q-rev">${ico("refazer")}${t("revisao")}</span>` : "";
+    let html = `<div class="q-cab">${rev}<h2 class="q-tit">${tit}</h2></div>`;
+    const btSom = (lento) => `<button class="q-som ${lento ? "lento" : ""}" data-lento="${lento ? 1 : 0}" aria-label="${lento ? t("lentamente") : t("ouvir")}">${ico("som")}</button>`;
+    if (p.tipo === "lacuna") html += `<div class="q-frase">${esc(p.texto).replace("___", '<span class="q-lacuna">___</span>')}</div>`;
+    if (p.tipo === "traduzir") html += `<div class="q-balao">${MASCOTE()}<div class="q-fala">${btSom(false)}<span>${esc(p.texto)}</span></div></div>`;
+    if (p.tipo === "ouvir") html += `<div class="q-ouvir">${btSom(false)}${btSom(true)}</div>`;
+    if (p.tipo === "montar") html += `<div class="q-balao">${MASCOTE()}<div class="q-fala"><span>${esc(p.texto)}</span></div></div>`;
+    if (p.tipo === "ditado") html += `<div class="q-ouvir">${btSom(false)}${btSom(true)}</div>`;
+    if (p.tipo === "escrever") html += `<div class="q-balao">${MASCOTE()}<div class="q-fala"><span>${esc(p.texto)}</span></div></div><input class="q-input" id="qInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(t("digite"))}">`;
+    if (["lacuna", "sentido", "ouvir", "traduzir"].includes(p.tipo)) html += `<div class="q-ops">${p.ops.map((o, k) => `<button class="q-op" data-v="${esc(o)}" style="--k:${k}"><span class="q-k">${k + 1}</span><span>${esc(o)}</span></button>`).join("")}</div>`;
+    if (p.tipo === "montar" || p.tipo === "ditado") html += `<div class="q-linha" id="qLinha"></div><div class="q-banco" id="qBanco">${p.blocos.map((w, k) => `<button class="q-bloco" data-k="${k}" style="--k:${k}">${esc(w)}</button>`).join("")}</div>`;
+    if (p.tipo === "pares") { const dir = embaralhar(p.pares.map(x => x[1])); html += `<div class="q-pares">${p.pares.map((x, k) => `<button class="q-par" data-l="e" data-v="${esc(x[0])}" style="--k:${k}">${esc(x[0])}</button><button class="q-par" data-l="d" data-v="${esc(dir[k])}" style="--k:${k}">${esc(dir[k])}</button>`).join("")}</div>`; }
+    corpo.innerHTML = html; corpo.classList.remove("entra"); void corpo.offsetWidth; corpo.classList.add("entra");
+    corpo.querySelectorAll(".q-som").forEach(b => b.onclick = async () => { b.classList.add("tocando"); const r0 = S.rate; if (b.dataset.lento === "1") S.rate = Math.max(.5, r0 - .35); await falar(p.falar); S.rate = r0; b.classList.remove("tocando"); });
+    if (p.tipo === "ouvir" || p.tipo === "ditado" || p.tipo === "traduzir") setTimeout(() => { const b = corpo.querySelector(".q-som"); if (b) b.click(); }, 350);
+    // opções
+    corpo.querySelectorAll(".q-op").forEach(b => b.onclick = () => {
+      corpo.querySelectorAll(".q-op").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); resposta = b.dataset.v; som("toque"); podeVerificarRef(true);
     });
+    // blocos
+    if (p.tipo === "montar" || p.tipo === "ditado") {
+      const linha = $("#qLinha"), banco = $("#qBanco");
+      const atual = () => [...linha.querySelectorAll(".q-bloco")].map(x => x.textContent);
+      banco.querySelectorAll(".q-bloco").forEach(b => b.onclick = () => {
+        if (b.classList.contains("usado")) return;
+        som("toque"); b.classList.add("usado");
+        const novo = document.createElement("button"); novo.className = "q-bloco na-linha"; novo.textContent = b.textContent; novo.dataset.k = b.dataset.k;
+        novo.onclick = () => { som("toque"); novo.remove(); b.classList.remove("usado"); resposta = atual().join(" "); podeVerificarRef(atual().length > 0); };
+        linha.appendChild(novo); resposta = atual().join(" "); podeVerificarRef(true);
+      });
+    }
+    // escrever
+    if (p.tipo === "escrever") { const inp = $("#qInput"); inp.focus(); inp.oninput = () => { resposta = inp.value; podeVerificarRef(inp.value.trim().length > 0); }; inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) verificar(p); }; }
+    // pares
+    if (p.tipo === "pares") {
+      let sel = null, erros = 0, ok = 0;
+      corpo.querySelectorAll(".q-par").forEach(b => b.onclick = () => {
+        if (b.classList.contains("feito")) return;
+        if (!sel || sel.dataset.l === b.dataset.l) { corpo.querySelectorAll(".q-par.sel").forEach(x => x.classList.remove("sel")); b.classList.add("sel"); sel = b; som("toque"); if (b.dataset.l === "e") falar(b.dataset.v); return; }
+        const e = sel.dataset.l === "e" ? sel : b, d = sel.dataset.l === "e" ? b : sel;
+        const certo = p.pares.some(x => x[0] === e.dataset.v && x[1] === d.dataset.v);
+        sel.classList.remove("sel"); sel = null;
+        if (certo) { [e, d].forEach(x => x.classList.add("feito")); ok++; som("certo"); if (ok === p.pares.length) { resposta = erros <= 1 ? "__ok__" : "__erro__"; setTimeout(() => verificar(p), 350); } }
+        else { erros++; [e, d].forEach(x => { x.classList.add("errou"); setTimeout(() => x.classList.remove("errou"), 450); }); som("errado"); vibrar(60); }
+      });
+    }
   };
+
+  const verificar = p => {
+    if (resposta === null || pe.classList.contains("certo") || pe.classList.contains("errado")) return;
+    let ok, nota = "";
+    if (p.tipo === "pares") ok = resposta === "__ok__";
+    else if (p.tipo === "escrever") { ok = semAcento(resposta) === semAcento(p.certa); if (ok && comAcento(resposta) !== comAcento(p.certa)) nota = `${t("acentos")} <b>${esc(p.certa)}</b>`; }
+    else if (p.tipo === "montar" || p.tipo === "ditado") ok = normTxt(resposta) === normTxt(p.certa);
+    else ok = resposta === p.certa;
+    fila.shift();
+    if (!p.revisao) { feitas++; if (ok) acertos++; }
+    if (!ok && !p.revisao) fila.push(Object.assign({}, p, { revisao: true }));
+    if (ok) { combo++; melhorCombo = Math.max(melhorCombo, combo); } else combo = 0;
+    // marca opções
+    corpo.querySelectorAll(".q-op").forEach(b => { if (b.dataset.v === p.certa) b.classList.add("certa"); else if (b.classList.contains("sel")) b.classList.add("errada"); });
+    corpo.querySelectorAll(".q-op,.q-bloco,.q-par,#qInput").forEach(b => b.disabled = true);
+    const cb = $("#qCombo");
+    if (combo >= 2) { cb.hidden = false; cb.querySelector("b").textContent = combo; cb.classList.remove("pulsa"); void cb.offsetWidth; cb.classList.add("pulsa"); } else cb.hidden = true;
+    const marco = ok && [3, 5, 10, 15].includes(combo);
+    if (ok) { som(marco ? "combo" : "certo"); } else { som("errado"); vibrar([40, 60, 40]); corpo.classList.remove("treme"); void corpo.offsetWidth; corpo.classList.add("treme"); }
+    if (["lacuna", "sentido", "traduzir", "montar", "escrever"].includes(p.tipo) && p.falar) setTimeout(() => falar(p.falar), 150);
+    const elogio = t("elogios")[Math.floor(Math.random() * t("elogios").length)];
+    pe.className = "q-pe " + (ok ? "certo" : "errado");
+    pe.innerHTML = `<div class="q-feed">${MASCOTE(ok ? "feliz" : "triste")}<div><b>${ok ? elogio : t("respCerta")}</b>
+      ${ok ? (marco ? `<p class="q-marco">${ico("chama", "fogo")}${combo} ${t("seguidas")}</p>` : (nota ? `<p>${nota}</p>` : "")) : `<p>${esc(p.tipo === "pares" ? p.pares.map(x => x.join(" = ")).join(" · ") : p.certa)}</p>`}</div></div>
+      <button class="bt3d" id="qCont">${t("continuar")}</button>`;
+    feitas = Math.min(feitas, total); atualizarBarra();
+    const cont = $("#qCont"); cont.focus(); cont.onclick = () => { pararVoz(); proxima(); };
+  };
+  document.onkeydown = e => {
+    if (!document.getElementById("quiz")) { document.onkeydown = null; return; }
+    if (e.key === "Enter") { const b = $("#qCont") || $("#qVerificar"); if (b && !b.disabled && document.activeElement !== $("#qInput")) { e.preventDefault(); b.click(); } }
+    const n = +e.key; if (n >= 1 && n <= 4) { const o = corpo.querySelectorAll(".q-op")[n - 1]; if (o && !o.disabled) o.click(); }
+  };
+
   const fim = () => {
-    const nota = Math.round(acertos / q.length * 100);
+    document.body.classList.remove("em-quiz");
+    const nota = Math.round(acertos / total * 100), seg = Math.round((Date.now() - inicioT) / 1000);
     const antes = pontos(), estavaLib = NIVEIS.map(nivelLiberado);
     const p = S.prog[l.id] || { melhor: 0, feita: false };
     p.melhor = Math.max(p.melhor, nota); p.ultima = nota;
     if (nota >= 50 && !p.feita) { p.feita = true; p.data = hoje; const dp = dataPlanejada(l.id); if (dp && hoje <= dp) p.noPrazo = true; }
     S.prog[l.id] = p; salvar();
-    const ganho = pontos() - antes;
+    const ganho = pontos() - antes, passou = nota >= 50;
     const desbloq = NIVEIS.find((n, i) => !estavaLib[i] && nivelLiberado(n));
-    let prox = L.find(x => x.id === l.id + 1);
-    if (prox && !liberada(prox)) prox = null;
-    c.innerHTML = `<div class="cartao resultado"><div class="grande ${nota >= 50 ? "venceu" : "tenta"}">${nota >= 50 ? '<svg viewBox="0 0 52 52" class="selo-ok" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7.5 7.5L38 19"/></svg>' : ico("refazer")}</div>
-      <div class="nota">${nota}%</div><div class="estrelas grandes">${estrelas(nota)}</div>
-      <p>${acertos}/${q.length} ${t("acertos")}</p><p style="margin-top:8px">${t(nota >= 50 ? "parabens" : "quase")}</p>
-      ${ganho > 0 ? `<p class="ganho">${ico("estrela", "on")}+${fmtPts(ganho)} ${t("ganhou")}</p>` : ""}
-      ${desbloq ? `<p class="ganho">${ico("aberto")} ${desbloq.cod} — ${desbloq.nome}!</p>` : ""}
-      <div class="botoes" style="justify-content:center;margin-top:16px"><button class="bt sec" id="refazer">${ico("refazer")}${t("refazer")}</button>
-      ${prox ? `<button class="bt" id="prox">${t("proximaLicao")}${ico("seta", "dir")}</button>` : ""}</div></div>`;
-    $("#refazer").onclick = () => exercicios(l, c);
-    if (prox) $("#prox").onclick = () => location.hash = "licao/" + prox.id + "/dialogo";
+    let prox = L.find(x => x.id === l.id + 1); if (prox && !liberada(prox)) prox = null;
+    som(passou ? "fim" : "errado");
+    c.innerHTML = `<div class="quiz fim ${passou ? "passou" : ""}">
+      <div class="r-topo">${MASCOTE(passou ? "feliz pula" : "triste")}
+        <h2 class="r-tit">${t(passou ? "licaoOk" : "quaseLa")}</h2>
+        <div class="estrelas grandes">${estrelas(nota)}</div>
+        ${desbloq ? `<p class="ganho">${ico("aberto")} ${desbloq.cod} — ${desbloq.nome}!</p>` : ""}</div>
+      <div class="r-cards">
+        <div class="r-card xp"><span>XP</span><b>${ico("estrela", "on")}<em id="rXp">0</em></b></div>
+        <div class="r-card pr"><span>${t("precisao")}</span><b>${ico("ok")}<em>${nota}%</em></b></div>
+        <div class="r-card tp"><span>${t("tempo")}</span><b>${ico("calendario")}<em>${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, "0")}</em></b></div></div>
+      <div class="r-acoes"><button class="bt3d" id="rCont">${prox && passou ? t("proximaLicao") : t("voltarMapa")}</button>
+        <button class="bt3d sec" id="rRef">${ico("refazer")}${t("refazer")}</button></div></div>`;
+    contar($("#rXp"), Math.max(0, ganho));
+    if (passou) setTimeout(() => confete($("#conteudo")), 250);
+    $("#rRef").onclick = () => exercicios(l, c);
+    $("#rCont").onclick = () => { location.hash = prox && passou ? "licao/" + prox.id + "/dialogo" : "inicio"; };
   };
-  mostrar();
+  proxima();
 }
 
 // ---------- flashcards (sistema de Leitner, 5 níveis) ----------
@@ -501,8 +660,10 @@ function progresso() {
       <div class="stat" ${(NIVEIS.length + 4) % 2 ? 'style="grid-column:span 2"' : ""}><b>${S.dias.length}</b><span>${t("diasEst")}</span></div></div>
     <div class="cartao"><label class="rot" style="margin-top:0">${t("voz")}: <b id="rv">${S.rate.toFixed(1)}</b></label>
       <input type="range" id="rate" min="0.5" max="1.3" step="0.1" value="${S.rate}">
+      <label class="interruptor"><input type="checkbox" id="sfx" ${S.sfx === false ? "" : "checked"}><span></span>${t("sons")}</label>
       <div class="botoes" style="margin:12px 0 0"><button class="bt sec" id="testar">${ico("som")}${t("testarVoz")}</button></div></div>
     <div class="botoes"><button class="bt nao" id="zerar">${t("zerar")}</button></div>${rodape()}`;
+  $("#sfx").onchange = e => { S.sfx = e.target.checked; salvar(); if (S.sfx) som("certo"); };
   $("#rate").oninput = e => { S.rate = +e.target.value; $("#rv").textContent = S.rate.toFixed(1); salvar(); };
   $("#testar").onclick = () => falar("Bonjour ! Je m'appelle Raquel. J'adore le français.");
   $("#zerar").onclick = e => { if (e.target.dataset.ok !== "1") { e.target.dataset.ok = "1"; e.target.textContent = t("certeza"); return; } { const { lang, url, modelo, rate } = S; S = Object.assign({}, padrao, { lang, url, modelo, rate, dias: [hoje], pts: { cartoes: 0, dia: "", hoje: 0 } }); salvar(); progresso(); } };
@@ -567,6 +728,7 @@ if (S.plano && Array.isArray(S.plano.ordem)) {
 // ---------- roteador ----------
 function rotear() {
   pararVoz();
+  document.body.classList.remove("em-quiz"); document.onkeydown = null;
   tela.classList.remove("entra"); void tela.offsetWidth; tela.classList.add("entra");
   const [r, a, b] = (location.hash.slice(1) || "inicio").split("/");
   if (r === "licao") licao(a, b || "dialogo");
