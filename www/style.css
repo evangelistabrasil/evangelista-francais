@@ -142,3 +142,4 @@ input[type=range]{width:100%;accent-color:var(--azul)}
 .chip.bloq{opacity:.55}
 #nivel-B1 .selo{background:linear-gradient(135deg,#8a1f3f,#fbbf24)}
 #nivel-B2 .selo{background:linear-gradient(135deg,#fbbf24,#34d399)}
+#nivel-C1 .selo{background:linear-gradient(135deg,#34d399,#2f5bff)}

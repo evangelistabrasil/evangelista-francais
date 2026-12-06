@@ -297,7 +297,7 @@ window.LICOES.push(
     ["Hier, je me ___ levé à sept heures.", "suis", ["suis", "ai", "es"]],
     ["Elle s'est ___ tard ce matin.", "réveillée", ["réveillée", "réveillé", "réveiller"]],
     ["Nous ___ sommes bien amusés.", "nous", ["nous", "se", "vous"]],
-    ["___ Noël ! (25 de dezembro)", "Joyeux", ["Joyeux", "Bonne", "Heureuse"]]
+    ["___ Noël ! (le 25 décembre)", "Joyeux", ["Joyeux", "Bonne", "Heureuse"]]
   ]
 },
 {

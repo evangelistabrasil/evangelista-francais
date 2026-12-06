@@ -369,7 +369,7 @@ window.LICOES.push(
   },
   ex: [
     ["Tu vas à Paris ? — Oui, j'___ vais demain.", "y", ["y", "en", "le"]],
-    ["Un ___ pour Lyon, s'il vous plaît. (ida e volta)", "aller-retour", ["aller-retour", "aller simple", "billet simple"]],
+    ["Un ___ pour Lyon, s'il vous plaît. Je reviens dimanche.", "aller-retour", ["aller-retour", "aller simple", "billet simple"]],
     ["Le train part du ___ numéro 5.", "quai", ["quai", "guichet", "panneau"]],
     ["Allez, on ___ va !", "y", ["y", "en", "lui"]]
   ]

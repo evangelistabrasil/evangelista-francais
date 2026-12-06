@@ -146,10 +146,10 @@ window.LICOES.push(
     es: "<b>Falsos amigos para hispanohablantes</b><br><br>• <b>attendre</b> = esperar → atender = <i>s'occuper de / servir</i><br>• <b>rester</b> = quedarse → restar = <i>soustraire</i><br>• <b>large</b> = ancho → largo = <i>long</i><br>• <b>le collège</b> = instituto (11–15 años) → colegio = <i>l'école</i><br>• <b>la librairie</b> = librería → biblioteca = <i>la bibliothèque</i><br>• <b>la carte</b> = el mapa / la carta del restaurante → carta (correo) = <i>la lettre</i><br>• <b>constipé</b> = estreñido → constipado = <i>enrhumé</i><br>• <b>embarrassé</b> = incómodo, molesto → embarazada = <i>enceinte</i><br>• <b>la salle</b> = la sala → la calle = <i>la rue</i><br>• <b>exquis</b> = exquisito ✓ (amigo verdadero)<br>• <b>prétendre</b> = afirmar → pretender = <i>avoir l'intention de</i><br><br><b>Ojo:</b> algunos son falsos para el portugués pero verdaderos para el español (ej.: <i>la tasse</i> = la taza)."
   },
   ex: [
-    ["J'___ le bus depuis vingt minutes. (esperar)", "attends", ["attends", "assiste", "reste"]],
-    ["Ce week-end, je ___ à la maison. (ficar)", "reste", ["reste", "attends", "assiste"]],
-    ["Je bois mon café dans une ___. (xícara / taza)", "tasse", ["tasse", "coupe", "carte"]],
-    ["Il a 13 ans, il va au ___. (escola 11–15)", "collège", ["collège", "université", "lycée"]]
+    ["Ça fait vingt minutes que j'___ le bus. Il est en retard !", "attends", ["attends", "assiste", "reste"]],
+    ["Je ne sors pas ce week-end, je ___ à la maison.", "reste", ["reste", "attends", "assiste"]],
+    ["Je bois mon café dans une ___.", "tasse", ["tasse", "coupe", "carte"]],
+    ["Il a 13 ans, il va au ___.", "collège", ["collège", "université", "lycée"]]
   ]
 },
 {

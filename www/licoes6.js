@@ -331,7 +331,7 @@ window.LICOES.push(
     es: "<b>Registros de lengua</b><br><br><b>Familiar (amigos, familia):</b><br>• El <i>ne</i> de la negación desaparece: <i>Je sais <b>pas</b>.</i><br>• Letras “comidas”: <i>t'as</i> (tu as), <i>y a</i> (il y a), <i>chais pas</i> (je ne sais pas)<br>• <i>On</i> en lugar de <i>nous</i>: <i>On y va ?</i><br>• Pregunta solo con entonación: <i>Tu viens ?</i><br><br><b>Estándar (día a día, clase):</b> <i>Est-ce que tu viens ? Je ne sais pas.</i><br><br><b>Formal (trabajo, cartas, administración):</b><br>• Inversión: <i>Pourriez-vous m'aider ?</i><br>• Condicional de cortesía: <i>Je souhaiterais…, je vous serais reconnaissant de…</i><br>• <i>Veuillez</i> + infinitivo: <i>Veuillez trouver ci-joint mon CV.</i><br><br><b>Truco:</b> entender el registro familiar es importante, ¡pero en el DELF usa el estándar o el formal!"
   },
   ex: [
-    ["« Le boulot » quer dizer « le ___ ».", "travail", ["travail", "bureau", "patron"]],
+    ["« Le boulot », c'est « le ___ » en langue courante.", "travail", ["travail", "bureau", "patron"]],
     ["Formal: « ___ trouver ci-joint mon CV. »", "Veuillez", ["Veuillez", "Voulez", "Vouliez"]],
     ["Informal: « Je sais ___. »", "pas", ["pas", "ne", "rien pas"]],
     ["Formal: « ___-vous m'aider, s'il vous plaît ? »", "Pourriez", ["Pourriez", "Pouvez-tu", "Peux"]]

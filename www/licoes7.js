@@ -294,10 +294,10 @@ window.LICOES.push(
     es: "<b>Condicional para información no confirmada</b><br>Los periodistas usan el condicional para decir que una información <b>aún no está confirmada</b> (“supuestamente”, “habría”).<br><br>• <b>Condicional presente</b> = hecho actual no confirmado:<br><i>Il <b>serait</b> en désaccord avec le Premier ministre.</i> (estaría, supuestamente está)<br>• <b>Condicional compuesto</b> = hecho pasado no confirmado:<br><i>Le ministre <b>aurait démissionné</b>.</i> (habría dimitido)<br><i>La lettre <b>aurait été remise</b> hier.</i> (pasiva: habría sido entregada)<br><br>Suele ir con <b>selon, d'après, de source sûre, il semblerait que</b>.<br><br><b>Al leer noticias:</b> condicional = rumor/suposición; indicativo = hecho confirmado. ¡El español periodístico usa lo mismo!"
   },
   ex: [
-    ["Selon la police, le voleur ___ 30 ans. (supposição)", "aurait", ["aurait", "a", "aura"]],
-    ["L'actrice se ___ mariée en secret. (não confirmado)", "serait", ["serait", "est", "sera"]],
+    ["Selon la police, le voleur ___ 30 ans. (information non confirmée)", "aurait", ["aurait", "a", "aura"]],
+    ["L'actrice se ___ mariée en secret. (rumeur)", "serait", ["serait", "est", "sera"]],
     ["___ les experts, la crise va durer.", "Selon", ["Selon", "Pendant", "Malgré"]],
-    ["Il y ___ eu dix blessés. (não confirmado)", "aurait", ["aurait", "a", "avait"]]
+    ["Il y ___ eu dix blessés. (information non confirmée)", "aurait", ["aurait", "a", "avait"]]
   ]
 },
 {
