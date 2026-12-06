@@ -454,6 +454,45 @@ const Peixe = (() => {
   };
 })();
 
+// ---------- cenário: fundo do oceano ----------
+function montarOceano() {
+  if (document.getElementById("fundo")) return;
+  const f = document.createElement("div"); f.id = "fundo"; f.setAttribute("aria-hidden", "true");
+  const r = (a, b) => a + Math.random() * (b - a);
+  const raios = Array.from({ length: 6 }, (_, k) => `<i style="left:${8 + k * 16 + r(-4, 4)}%;--w:${r(60, 160)}px;--d:${r(7, 13)}s;--a:${-r(0, 10)}s"></i>`).join("");
+  const bolhas = Array.from({ length: 22 }, () => `<i style="left:${r(0, 100)}%;--s:${r(4, 16)}px;--d:${r(9, 22)}s;--a:${-r(0, 22)}s;--x:${r(-30, 30)}px"></i>`).join("");
+  const peixinho = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 0 C6 -7 18 -7 24 0 C18 7 6 7 0 0 Z M24 0 L32 -6 L31 0 L32 6 Z"/>`;
+  const cardume = `<svg viewBox="0 0 200 80">${[[10, 20, 1], [44, 8, .8], [40, 40, 1.1], [80, 24, .9], [76, 56, .7], [118, 36, 1], [112, 10, .75], [150, 26, .85]].map(p => peixinho(...p)).join("")}</svg>`;
+  const alga = (x, h, cor, d, a) => `<path class="alga" style="--d:${d}s;--a:${a}s" d="M${x} 220 C${x - 18} ${220 - h * .35} ${x + 18} ${220 - h * .65} ${x} ${220 - h}" stroke="${cor}"/>`;
+  const coral = (x, cor, e) => `<g class="coral" style="--d:${r(4, 7)}s" transform="translate(${x} 0) scale(${e})"><path stroke="${cor}" d="M0 220 V170 M0 190 L-16 160 M0 178 L14 146 M-16 160 L-24 140 M-16 160 L-6 138 M14 146 L6 126 M14 146 L26 130"/></g>`;
+  const anemona = x => `<g class="anemona" transform="translate(${x} 200)">${Array.from({ length: 9 }, (_, k) => `<path style="--k:${k}" d="M0 0 Q${(k - 4) * 4} -16 ${(k - 4) * 6} -30"/>`).join("")}<ellipse cx="0" cy="4" rx="16" ry="8"/></g>`;
+  const estrela = (x, y) => `<path class="estrela-mar" transform="translate(${x} ${y})" d="M0 -12 L3.5 -4 12 -3.5 5.5 2 7.5 11 0 6 -7.5 11 -5.5 2 -12 -3.5 -3.5 -4 Z"/>`;
+  const leito = `<svg viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
+    <defs><linearGradient id="areia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C6696"/><stop offset="1" stop-color="#263A66"/></linearGradient></defs>
+    <path fill="#16305F" d="M0 170 C200 140 380 175 600 150 C820 128 1000 168 1200 145 C1320 132 1400 150 1440 145 V220 H0 Z"/>
+    ${[[60, 150, "#1E7F73", 6, -1], [90, 110, "#25A08A", 7.5, -3], [300, 170, "#1E7F73", 8, -2], [330, 120, "#2FD08A", 6.5, -4], [700, 140, "#25A08A", 7, -1], [1010, 180, "#1E7F73", 9, -5], [1040, 120, "#2FD08A", 6, -2], [1300, 150, "#25A08A", 8, -3], [1330, 100, "#1E7F73", 7, -6]].map(a => alga(...a)).join("")}
+    ${coral(470, "#FF5A8C", 1)}${coral(860, "#FF7A45", 1.2)}${coral(1180, "#B08BFF", .9)}${coral(200, "#FF7A45", .8)}
+    <path fill="url(#areia)" d="M0 192 C180 176 360 198 560 186 C760 174 940 200 1140 188 C1280 180 1380 192 1440 188 V220 H0 Z"/>
+    <ellipse fill="#1A2C55" cx="620" cy="196" rx="46" ry="16"/><ellipse fill="#22386A" cx="660" cy="200" rx="30" ry="11"/><ellipse fill="#1A2C55" cx="1390" cy="198" rx="34" ry="12"/>
+    ${anemona(960)}${anemona(160)}${estrela(560, 205)}${estrela(1240, 208)}
+    <path class="concha" transform="translate(380 206)" d="M-10 4 A10 10 0 0 1 10 4 Z M0 4 L0 -6 M-5 4 L-3 -5 M5 4 L3 -5"/>
+    ${Array.from({ length: 40 }, () => `<circle fill="#7F93C2" opacity=".35" cx="${r(0, 1440)}" cy="${r(196, 218)}" r="${r(.8, 2)}"/>`).join("")}
+  </svg>`;
+  const agua = `<svg class="agua-viva" viewBox="0 0 60 110"><path class="sino" d="M4 34 C4 8 56 8 56 34 C48 30 40 36 30 32 C20 36 12 30 4 34 Z"/>
+    ${[12, 22, 30, 38, 48].map((x, k) => `<path class="tent" style="--k:${k}" d="M${x} 33 C${x - 6} 55 ${x + 6} 75 ${x} 100"/>`).join("")}</svg>`;
+  f.innerHTML = `<div class="raios">${raios}</div><div class="cardume c1">${cardume}</div><div class="cardume c2">${cardume}</div>${agua}<div class="bolhas-fundo">${bolhas}</div><div class="leito">${leito}</div>`;
+  document.body.prepend(f);
+  const est = document.createElement("div"); est.id = "estouros"; est.setAttribute("aria-hidden", "true"); document.body.appendChild(est);
+  if (!reduzMov) document.addEventListener("pointerdown", e => {
+    const alvo = e.target.closest("button, .bt, .bt3d, a, .licao"); if (!alvo) return;
+    for (let k = 0; k < 7; k++) {
+      const b = document.createElement("i"); const ang = Math.random() * Math.PI * 2, dist = 18 + Math.random() * 30;
+      b.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--tx:${Math.cos(ang) * dist}px;--ty:${Math.sin(ang) * dist - 30}px;--s:${4 + Math.random() * 8}px`;
+      est.appendChild(b); setTimeout(() => b.remove(), 900);
+    }
+  }, { passive: true });
+}
+
 // ---------- exercícios (estilo Duolingo) ----------
 const normTxt = s => String(s).toLowerCase().replace(/[’`]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 const semAcento = s => normTxt(s);
@@ -822,6 +861,7 @@ function rotear() {
   else inicio();
 }
 window.addEventListener("hashchange", rotear);
+montarOceano();
 aplicarIdioma();
 rotear();
 

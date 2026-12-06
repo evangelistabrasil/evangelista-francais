@@ -670,3 +670,103 @@ body.em-quiz .quiz{visibility:visible;background:transparent}
 
 @media (min-width:640px){ .q-ops{grid-template-columns:1fr 1fr} .q-pe{padding-left:max(18px,calc((100% - 820px)/2));padding-right:max(18px,calc((100% - 820px)/2))} }
 @media (min-width:1000px){ .quiz{left:0} body.em-quiz{padding-left:0} }
+
+/* =====================================================================
+   TEMA: FUNDO DO OCEANO
+   ===================================================================== */
+html{background:#061430}
+body{background:transparent}
+#fundo{background:linear-gradient(180deg,#0F4C86 0%,#0C3468 28%,#0A2452 55%,#081A3C 80%,#061430 100%)}
+#fundo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#fundo::before{content:"";position:absolute;inset:-20% -10% auto;height:55%;background:radial-gradient(60% 70% at 50% 0%,rgba(120,200,255,.28),transparent 70%)}
+#fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 110% -10%,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%)}
+.raios i{position:absolute;top:-15%;width:var(--w);height:110%;background:linear-gradient(180deg,rgba(170,220,255,.20),rgba(170,220,255,.06) 45%,transparent 75%);transform:skewX(-14deg);transform-origin:top;filter:blur(8px);opacity:.7}
+.bolhas-fundo i{position:absolute;bottom:-30px;width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid rgba(190,230,255,.45);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,255,255,.05) 45%,transparent 60%)}
+.cardume{position:absolute;width:200px;opacity:.5}
+.cardume svg{width:100%;fill:rgba(150,200,255,.35)}
+.cardume.c1{top:18%;left:-220px}
+.cardume.c2{top:42%;left:-220px;width:140px}
+.cardume.c2 svg{transform:scaleX(-1)}
+.agua-viva{position:absolute;right:6%;top:30%;width:54px;opacity:.55}
+.agua-viva .sino{fill:rgba(176,139,255,.55);stroke:rgba(220,200,255,.7);stroke-width:1.2}
+.agua-viva .tent{fill:none;stroke:rgba(200,180,255,.55);stroke-width:1.6;stroke-linecap:round}
+.leito{position:absolute;left:0;right:0;bottom:0;height:210px}
+.leito svg{width:100%;height:100%;display:block}
+.leito .alga{fill:none;stroke-width:9;stroke-linecap:round;opacity:.85;transform-box:fill-box;transform-origin:50% 100%}
+.leito .coral path{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.leito .coral{opacity:.8}
+.leito .anemona path{fill:none;stroke:#FF8FB1;stroke-width:3.2;stroke-linecap:round;transform-box:fill-box;transform-origin:50% 100%;opacity:.85}
+.leito .anemona ellipse{fill:#C2477A}
+.leito .estrela-mar{fill:#FF7A45;opacity:.85}
+.leito .concha{fill:#E9D3C2;stroke:#B8977F;stroke-width:1.2;opacity:.8}
+@media (min-width:1000px){.leito{height:240px}}
+#aquario{z-index:0}
+#estouros{position:fixed;inset:0;pointer-events:none;z-index:60}
+#estouros i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;border:1.5px solid rgba(200,235,255,.9);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),transparent 60%);animation:estoura .85s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes estoura{0%{transform:translate(0,0) scale(.3);opacity:1}80%{opacity:.9}100%{transform:translate(var(--tx),var(--ty)) scale(1.1);opacity:0}}
+
+/* vidro subaquático nos painéis */
+.abas{background:color-mix(in srgb,#07193A 78%,transparent)}
+.topo{background:color-mix(in srgb,#0C3468 70%,transparent)}
+
+@media (prefers-reduced-motion:no-preference){
+ .raios i{animation:raio var(--d) ease-in-out var(--a) infinite alternate}
+ @keyframes raio{0%{opacity:.25;transform:skewX(-18deg) translateX(-20px)}100%{opacity:.85;transform:skewX(-8deg) translateX(20px)}}
+ .bolhas-fundo i{animation:sobe var(--d) linear var(--a) infinite}
+ @keyframes sobe{0%{transform:translate(0,0)}25%{transform:translate(var(--x),-28vh)}50%{transform:translate(calc(var(--x)*-1),-56vh)}100%{transform:translate(var(--x),-112vh)}}
+ .cardume.c1{animation:cardume 48s linear infinite}
+ .cardume.c2{animation:cardume-v 64s linear -20s infinite}
+ @keyframes cardume{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 440px))}}
+ @keyframes cardume-v{from{transform:translateX(calc(100vw + 440px))}to{transform:translateX(0)}}
+ .cardume svg path{animation:rebola 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+ @keyframes rebola{to{transform:translateY(3px)}}
+ .agua-viva{animation:flutua-av 14s ease-in-out infinite}
+ .agua-viva .sino{transform-box:fill-box;transform-origin:50% 100%;animation:pulsa-av 2.2s ease-in-out infinite}
+ .agua-viva .tent{animation:tent 2.2s ease-in-out calc(var(--k)*-.3s) infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+ @keyframes flutua-av{0%,100%{transform:translate(0,0)}50%{transform:translate(-40px,-90px)}}
+ @keyframes pulsa-av{50%{transform:scale(1.12,.86)}}
+ @keyframes tent{from{transform:skewX(-10deg)}to{transform:skewX(10deg)}}
+ .leito .alga{animation:alga var(--d) ease-in-out var(--a) infinite alternate}
+ @keyframes alga{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+ .leito .coral{transform-box:fill-box;transform-origin:50% 100%;animation:coral var(--d) ease-in-out infinite alternate}
+ @keyframes coral{to{transform:translate(var(--tx,0),0) skewX(3deg)}}
+ .leito .anemona path{animation:anemona 2.6s ease-in-out calc(var(--k)*-.25s) infinite alternate}
+ @keyframes anemona{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+ .leito .estrela-mar{transform-box:fill-box;transform-origin:center;animation:estrela 6s ease-in-out infinite alternate}
+ @keyframes estrela{to{transform:rotate(25deg) scale(1.05)}}
+
+ /* ícones, menus e botões */
+ .abas button.ativa svg{animation:nada-ic 2.6s ease-in-out infinite}
+ @keyframes nada-ic{0%,100%{transform:scale(1.12) translateY(0) rotate(0)}30%{transform:scale(1.12) translateY(-3px) rotate(-6deg)}60%{transform:scale(1.12) translateY(1px) rotate(4deg)}}
+ .abas button:hover:not(.ativa) svg{animation:balanca .6s ease-in-out}
+ .abas button:active svg{transform:scale(.85)}
+ @keyframes balanca{20%{transform:rotate(-14deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+ .bt:hover .ic,.bt3d:hover .ic,.sub button:hover,.q-fechar:hover .ic,#btIdioma:hover,#btVoltar:hover svg{animation:balanca .6s ease-in-out}
+ #btVoltar:hover svg{animation:volta .6s ease-in-out infinite}
+ @keyframes volta{50%{transform:translateX(-4px)}}
+ .bt:hover,.bt3d:not(:disabled):hover{animation:boia 1.4s ease-in-out infinite}
+ @keyframes boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+ .bt:active,.bt3d:active{animation:none}
+ .bt:active{transform:scale(.95)}
+ .sub button.ativa{animation:onda-tab 3s ease-in-out infinite}
+ @keyframes onda-tab{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 50%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 0%,transparent)}}
+ .licao{transition:background .15s,transform .25s cubic-bezier(.3,1.5,.5,1)}
+ .licao:not(.bloq):hover{transform:translateX(6px)}
+ .licao:not(.bloq):hover .num::before{animation:bolha-num .5s cubic-bezier(.3,1.8,.5,1)}
+ @keyframes bolha-num{50%{transform:scale(1.35)}}
+ .licao.atual .num::after{content:"";position:absolute;left:11px;top:5px;width:34px;height:34px;border-radius:50%;border:2px solid var(--cor);animation:sonar 2s ease-out infinite;pointer-events:none}
+ @keyframes sonar{0%{transform:scale(.7);opacity:.9}100%{transform:scale(2);opacity:0}}
+ .licao.bloq:hover .info{animation:erro .35s}
+ .som:hover{animation:pulso-som 1s ease-in-out infinite}
+ @keyframes pulso-som{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 45%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
+ .estrelas .ic.on{animation:brilha-est 3s ease-in-out infinite}
+ .estrelas .ic.on:nth-child(2){animation-delay:.4s}.estrelas .ic.on:nth-child(3){animation-delay:.8s}
+ @keyframes brilha-est{0%,85%,100%{transform:scale(1) rotate(0)}92%{transform:scale(1.3) rotate(20deg)}}
+ .q-op:not(:disabled):hover,.q-bloco:not(.usado):hover,.q-par:not(.feito):hover{transform:translateY(-2px)}
+ .q-op.sel .q-k{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+ .fala .av{animation:boia 3s ease-in-out infinite}
+ .fala:nth-child(even) .av{animation-delay:-1.5s}
+ .marca .rond{animation:rond-boia 4s ease-in-out infinite}
+ @keyframes rond-boia{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-6deg)}}
+ .interruptor span::after{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+}
