@@ -770,3 +770,58 @@ body{background:transparent}
  @keyframes rond-boia{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-6deg)}}
  .interruptor span::after{transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
 }
+
+/* fauna marinha passando ao fundo */
+.fauna{position:absolute;inset:0}
+.bicho{position:absolute;left:0;top:var(--t);width:var(--w);transform:translateX(-110%)}
+.bicho svg{width:100%;height:auto;display:block;overflow:visible}
+.bicho.esq .flip{transform:scaleX(-1)}
+.bicho.longe{opacity:.32;filter:blur(1.4px)}
+.bicho.meio{opacity:.62}
+.bicho.perto{opacity:.78}
+.bicho.polvo,.bicho.cavalo{opacity:.7}
+.caranguejo{position:absolute;left:0;bottom:62px;width:min(70px,17vw);opacity:.9}
+@media (min-width:1000px){.caranguejo{bottom:18px}}
+.bicho :is(.nf,.nb,.asa,.cauda-b,.cauda-t,.tentaculo,.barbatana),.caranguejo :is(.perna,.garra){transform-box:fill-box}
+
+@media (prefers-reduced-motion:no-preference){
+ .bicho{animation:passa var(--d) linear var(--a) infinite}
+ .bicho.esq{animation-direction:reverse}
+ @keyframes passa{from{transform:translateX(-110%)}to{transform:translateX(calc(100vw + 10%))}}
+ .bicho .mov{animation:bob-bicho var(--b) ease-in-out infinite alternate}
+ @keyframes bob-bicho{from{transform:translateY(-10px) rotate(-2deg)}to{transform:translateY(10px) rotate(2deg)}}
+ .bicho.polvo .mov{animation-name:sobe-polvo}
+ @keyframes sobe-polvo{0%{transform:translateY(20px) scale(1,.92)}100%{transform:translateY(-30px) scale(.94,1.06)}}
+ .bicho.cavalo .mov{animation-name:boia-cavalo}
+ @keyframes boia-cavalo{from{transform:translateY(-18px) rotate(-5deg)}to{transform:translateY(18px) rotate(4deg)}}
+ /* tartaruga */
+ .nf{transform-origin:0 50%;animation:nadadeira 1.6s ease-in-out infinite alternate}
+ .nf2{animation-direction:alternate-reverse}
+ .nb{transform-origin:100% 50%;animation:nadadeira 1.6s ease-in-out -.8s infinite alternate}
+ @keyframes nadadeira{from{transform:rotate(-20deg)}to{transform:rotate(18deg)}}
+ /* baleia e peixes */
+ .cauda-b{transform-origin:100% 50%;animation:cauda-b 3.2s ease-in-out infinite alternate}
+ @keyframes cauda-b{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+ .cauda-t{transform-origin:100% 50%;animation:cauda-b .35s ease-in-out infinite alternate}
+ /* arraia */
+ .asa-c{transform-origin:50% 100%;animation:asa 2.4s ease-in-out infinite alternate}
+ .asa-b{transform-origin:50% 0;animation:asa 2.4s ease-in-out infinite alternate}
+ @keyframes asa{from{transform:scaleY(1)}to{transform:scaleY(.45)}}
+ /* polvo */
+ .tentaculo{transform-origin:50% 0;animation:tentaculo 1.8s ease-in-out calc(var(--k)*-.22s) infinite alternate}
+ @keyframes tentaculo{from{transform:skewX(-14deg) scaleY(1.04)}to{transform:skewX(14deg) scaleY(.92)}}
+ /* cavalo-marinho */
+ .barbatana{transform-origin:0 50%;animation:barbatana .25s linear infinite alternate}
+ @keyframes barbatana{to{transform:scaleX(.5)}}
+ /* caranguejo andando de lado na areia, ida e volta */
+ .caranguejo{animation:anda-car 40s ease-in-out -8s infinite alternate}
+ @keyframes anda-car{0%{transform:translateX(-90px)}45%{transform:translateX(45vw)}55%{transform:translateX(45vw)}100%{transform:translateX(calc(100vw + 20px))}}
+ .caranguejo .mov{animation:sacode .3s ease-in-out infinite alternate}
+ @keyframes sacode{to{transform:translateY(-2px) rotate(2deg)}}
+ .caranguejo .perna{transform-origin:0 0;animation:perna .3s ease-in-out infinite alternate}
+ .caranguejo :is(.pe1,.pd0,.pd2){animation-direction:alternate-reverse}
+ @keyframes perna{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+ .caranguejo .ge{transform-origin:100% 100%;animation:garra 1.4s ease-in-out infinite alternate}
+ .caranguejo .gd{transform-origin:0 100%;animation:garra 1.4s ease-in-out -.7s infinite alternate}
+ @keyframes garra{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
+}

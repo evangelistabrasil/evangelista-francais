@@ -480,7 +480,60 @@ function montarOceano() {
   </svg>`;
   const agua = `<svg class="agua-viva" viewBox="0 0 60 110"><path class="sino" d="M4 34 C4 8 56 8 56 34 C48 30 40 36 30 32 C20 36 12 30 4 34 Z"/>
     ${[12, 22, 30, 38, 48].map((x, k) => `<path class="tent" style="--k:${k}" d="M${x} 33 C${x - 6} 55 ${x + 6} 75 ${x} 100"/>`).join("")}</svg>`;
-  f.innerHTML = `<div class="raios">${raios}</div><div class="cardume c1">${cardume}</div><div class="cardume c2">${cardume}</div>${agua}<div class="bolhas-fundo">${bolhas}</div><div class="leito">${leito}</div>`;
+
+  // fauna marinha passando ao fundo
+  const SV = {
+    tartaruga: `<svg viewBox="0 0 120 80"><g class="nb nb1"><path fill="#6FAF88" d="M34 52 C28 62 20 66 14 62 C20 58 26 54 32 48 Z"/></g><g class="nb nb2"><path fill="#6FAF88" d="M34 28 C28 18 20 14 14 18 C20 22 26 26 32 32 Z"/></g>
+      <path fill="#6FAF88" d="M24 40 L12 37 L12 43 Z"/>
+      <g class="nf nf1"><path fill="#7FC49A" d="M70 48 C80 62 92 70 100 66 C92 60 82 52 74 44 Z"/></g><g class="nf nf2"><path fill="#7FC49A" d="M70 32 C80 18 92 10 100 14 C92 20 82 28 74 36 Z"/></g>
+      <ellipse cx="96" cy="40" rx="13" ry="9" fill="#8DCDA4"/><circle cx="101" cy="37" r="2.2" fill="#13204A"/><circle cx="101.7" cy="36.3" r=".7" fill="#fff"/>
+      <ellipse cx="56" cy="40" rx="33" ry="22" fill="#2F7A5C"/><ellipse cx="56" cy="40" rx="28" ry="18" fill="#3E9471"/>
+      <path fill="#5DB389" d="M50 30 l6 -5 7 5 -2 8 -9 0 z M38 38 l5 -6 6 2 1 8 -6 4 z M70 38 l-5 -6 -6 2 -1 8 6 4 z M50 50 l6 5 7 -5 -2 -8 -9 0 z"/>
+      <ellipse cx="50" cy="31" rx="12" ry="3" fill="#fff" opacity=".18"/></svg>`,
+    baleia: `<svg viewBox="0 0 300 120"><g class="cauda-b"><path fill="#2B4E8E" d="M44 58 L20 44 C10 38 2 40 4 47 L16 60 L4 73 C2 80 10 82 20 76 L44 64 Z"/></g>
+      <path fill="#2B4E8E" d="M290 62 C285 38 240 26 180 26 C120 26 70 38 40 56 L40 66 C70 84 120 96 180 96 C240 96 285 84 290 62 Z"/>
+      <path fill="#5F82C4" d="M286 70 C270 88 220 96 180 95 C140 94 100 88 70 78 C110 84 170 86 230 80 C254 78 272 74 286 70 Z"/>
+      <path stroke="#3C5FA2" stroke-width="2" fill="none" d="M150 84 L240 80 M140 88 L236 86"/>
+      <path fill="#244380" d="M196 82 C192 100 180 112 170 110 C178 100 186 90 190 80 Z"/><circle cx="252" cy="62" r="3" fill="#0E173A"/></svg>`,
+    tubarao: `<svg viewBox="0 0 200 70"><path fill="#24427A" d="M196 38 C180 28 150 22 110 24 L96 4 L86 24 C60 26 34 30 20 34 L4 20 L10 38 L2 56 L22 42 C40 46 70 50 100 50 L108 62 L116 50 C150 50 180 46 196 38 Z"/><circle cx="176" cy="34" r="1.8" fill="#0E173A"/></svg>`,
+    arraia: `<svg viewBox="0 0 170 110"><path stroke="#4565AE" stroke-width="3" stroke-linecap="round" fill="none" d="M50 55 C34 56 18 50 2 56"/>
+      <g class="asa asa-c"><path fill="#4A6CB8" d="M118 55 C104 36 80 8 48 2 C62 22 66 40 60 55 Z"/></g>
+      <g class="asa asa-b"><path fill="#4A6CB8" d="M118 55 C104 74 80 102 48 108 C62 88 66 70 60 55 Z"/></g>
+      <ellipse cx="94" cy="55" rx="32" ry="13" fill="#5B7FCB"/><path fill="#5B7FCB" d="M124 48 q10 -4 12 4 q-6 -2 -10 2 z M124 62 q10 4 12 -4 q-6 2 -10 -2 z"/>
+      <circle cx="118" cy="49" r="1.8" fill="#0E173A"/><circle cx="118" cy="61" r="1.8" fill="#0E173A"/></svg>`,
+    polvo: `<svg viewBox="0 0 90 120">${[14, 24, 34, 42, 48, 56, 66, 76].map((x, k) => `<path class="tentaculo" style="--k:${k}" stroke="#D9577A" stroke-width="7" stroke-linecap="round" fill="none" d="M${x * .6 + 18} 52 C${x - 6} 72 ${x + 8} 88 ${x} 108"/>`).join("")}
+      <path fill="#E76F8E" d="M45 6 C20 6 12 30 16 46 C18 58 72 58 74 46 C78 30 70 6 45 6 Z"/><ellipse cx="36" cy="22" rx="9" ry="4" fill="#fff" opacity=".22"/>
+      <circle cx="34" cy="40" r="6" fill="#fff"/><circle cx="56" cy="40" r="6" fill="#fff"/><circle cx="35" cy="41" r="3" fill="#13204A"/><circle cx="57" cy="41" r="3" fill="#13204A"/>
+      <circle cx="28" cy="34" r="2" fill="#F59AB2"/><circle cx="62" cy="30" r="2.5" fill="#F59AB2"/><circle cx="48" cy="18" r="2" fill="#F59AB2"/></svg>`,
+    cavalo: `<svg viewBox="0 0 60 110"><g class="barbatana"><path fill="#FFE08A" d="M34 44 C46 42 50 52 42 58 Z"/></g>
+      <path fill="none" stroke="#F2B533" stroke-width="11" stroke-linecap="round" d="M30 18 C38 30 34 44 28 56 C22 70 34 76 32 88 C30 100 16 100 16 90 C16 84 24 84 24 90"/>
+      <path fill="#F2B533" d="M24 10 C30 4 40 8 40 16 L54 18 L54 24 L38 24 C34 30 26 30 22 24 Z"/>
+      <path fill="none" stroke="#FFD56B" stroke-width="2" d="M36 34 l6 -1 M34 46 l6 0 M30 58 l6 1 M30 70 l6 1"/>
+      <path fill="#F2B533" d="M26 8 l2 -6 4 5 z"/><circle cx="32" cy="15" r="2.6" fill="#13204A"/><circle cx="32.8" cy="14.2" r=".8" fill="#fff"/></svg>`,
+    caranguejo: `<svg viewBox="0 0 90 56">${[0, 1, 2].map(k => `<path class="perna pe${k}" stroke="#C9432F" stroke-width="3" stroke-linecap="round" fill="none" d="M${32 - k * 4} ${34 + k * 2} l-${12 + k * 2} ${8 + k * 2}"/><path class="perna pd${k}" stroke="#C9432F" stroke-width="3" stroke-linecap="round" fill="none" d="M${58 + k * 4} ${34 + k * 2} l${12 + k * 2} ${8 + k * 2}"/>`).join("")}
+      <g class="garra ge"><path stroke="#C9432F" stroke-width="3.5" fill="none" d="M28 28 L16 18"/><path fill="#E8553B" d="M16 18 C4 18 4 4 14 4 C10 8 12 12 18 12 Z"/></g>
+      <g class="garra gd"><path stroke="#C9432F" stroke-width="3.5" fill="none" d="M62 28 L74 18"/><path fill="#E8553B" d="M74 18 C86 18 86 4 76 4 C80 8 78 12 72 12 Z"/></g>
+      <ellipse cx="45" cy="32" rx="20" ry="12" fill="#E8553B"/><ellipse cx="40" cy="27" rx="8" ry="3" fill="#fff" opacity=".25"/>
+      <path stroke="#C9432F" stroke-width="2.5" d="M40 22 V14 M50 22 V14"/><circle cx="40" cy="13" r="3.5" fill="#fff"/><circle cx="50" cy="13" r="3.5" fill="#fff"/><circle cx="40.5" cy="13.5" r="1.8" fill="#13204A"/><circle cx="50.5" cy="13.5" r="1.8" fill="#13204A"/>
+      <path stroke="#13204A" stroke-width="1.8" fill="none" stroke-linecap="round" d="M41 36 q4 3 8 0"/></svg>`,
+    tropical: (c1, c2) => `<svg viewBox="0 0 64 40"><g class="cauda-t"><path fill="${c2}" d="M12 20 L0 8 L3 20 L0 32 Z"/></g>
+      <path fill="${c2}" d="M26 7 C30 0 40 0 44 6 Z M26 33 C30 40 40 40 44 34 Z"/>
+      <path fill="${c1}" d="M8 20 C16 4 40 2 56 20 C40 38 16 36 8 20 Z"/>
+      <path fill="${c2}" d="M24 7 C22 14 22 26 24 33 L30 34 C28 26 28 14 30 6 Z M38 6 C36 14 36 26 38 34 L42 33 C40 26 40 14 42 7 Z" opacity=".9"/>
+      <circle cx="49" cy="17" r="3" fill="#fff"/><circle cx="49.6" cy="17.2" r="1.6" fill="#13204A"/></svg>`
+  };
+  const B = (svg, cls, st) => `<div class="bicho ${cls}" style="${st}"><div class="mov"><div class="flip">${svg}</div></div></div>`;
+  const faunaLonge = B(SV.baleia, "esq longe", "--t:9%;--w:min(420px,85vw);--d:110s;--a:-35s;--b:9s") + B(SV.tubarao, "longe", "--t:36%;--w:min(220px,45vw);--d:75s;--a:-60s;--b:6s");
+  const faunaPerto = B(SV.tartaruga, "meio", "--t:24%;--w:min(150px,34vw);--d:46s;--a:-12s;--b:5s")
+    + B(SV.arraia, "esq meio", "--t:52%;--w:min(180px,40vw);--d:58s;--a:-40s;--b:7s")
+    + B(SV.polvo, "esq polvo", "--t:62%;--w:min(76px,18vw);--d:70s;--a:-22s;--b:3.5s")
+    + B(SV.cavalo, "cavalo", "--t:40%;--w:min(48px,12vw);--d:90s;--a:-70s;--b:3s")
+    + B(SV.tropical("#FFD23F", "#2D7FE0"), "perto", "--t:30%;--w:min(64px,15vw);--d:26s;--a:-5s;--b:2.5s")
+    + B(SV.tropical("#3BA7FF", "#FFD23F"), "esq perto", "--t:46%;--w:min(56px,13vw);--d:32s;--a:-18s;--b:2.2s")
+    + B(SV.tropical("#B08BFF", "#FFC23D"), "perto", "--t:70%;--w:min(52px,12vw);--d:29s;--a:-9s;--b:2.8s")
+    + B(SV.tropical("#FF8FB1", "#7FE3C3"), "esq perto", "--t:16%;--w:min(48px,11vw);--d:36s;--a:-27s;--b:2.4s");
+  const caranguejo = `<div class="caranguejo"><div class="mov">${SV.caranguejo}</div></div>`;
+  f.innerHTML = `<div class="raios">${raios}</div><div class="fauna">${faunaLonge}</div><div class="cardume c1">${cardume}</div><div class="cardume c2">${cardume}</div>${agua}<div class="fauna">${faunaPerto}</div><div class="bolhas-fundo">${bolhas}</div><div class="leito">${leito}</div>${caranguejo}`;
   document.body.prepend(f);
   const est = document.createElement("div"); est.id = "estouros"; est.setAttribute("aria-hidden", "true"); document.body.appendChild(est);
   if (!reduzMov) document.addEventListener("pointerdown", e => {
