@@ -223,7 +223,16 @@ window.criarConta = function (ctx) {
     if (!fb) throw { code: "network-request-failed" };
     const { A, auth } = fb;
     if (nativo && P.FirebaseAuthentication) {
-      const r = await P.FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+      // 1ª tentativa: Credential Manager (padrão). Se o Android recusar (ex.: "[16] Account reauth failed",
+      // comum em apps assinados pela Play Store), tenta de novo pelo login clássico do Google.
+      let r;
+      try { r = await P.FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true }); }
+      catch (e) {
+        const m = String((e && (e.message || e.code)) || "");
+        if (/cancel|12501/i.test(m) && !/\[16\]/.test(m)) throw e;
+        console.warn("login Google: tentando o método clássico", m);
+        r = await P.FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true, useCredentialManager: false });
+      }
       const tok = r && r.credential && r.credential.idToken;
       if (!tok) throw { code: "cancel" };
       await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(tok));
