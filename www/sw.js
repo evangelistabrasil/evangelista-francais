@@ -1,4 +1,4 @@
-const V = "evangelista-francais-1.0.2";
+const V = "evangelista-francais-1.0.4";
 
 const ARQ = ["./", "index.html", "style.css", "app.js", "config.js", "conta.js", "licoes1.js", "licoes2.js", "licoes3.js", "licoes4.js", "licoes5.js", "licoes6.js", "licoes7.js", "licoes8.js", "licoes9.js", "licoes10.js", "licoes11.js", "licoes12.js", "licoes-a1-mais.js", "licoes-c2-mais.js", "licoes-c1-mais.js", "licoes-b2-mais.js", "licoes-b1-mais.js", "licoes-a2-mais.js", "fonts/bricolage.woff2", "fonts/lexend.woff2", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "privacidade.html", "vendor/firebase/firebase-app.js", "vendor/firebase/firebase-auth.js", "vendor/firebase/firebase-firestore.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(ARQ))); self.skipWaiting(); });

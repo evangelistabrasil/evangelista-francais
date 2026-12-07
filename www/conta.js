@@ -181,7 +181,9 @@ window.criarConta = function (ctx) {
     if (/NoCredential|No credentials|no google account|no_account/i.test(c)) return x("e_semGoogle");
     if (/DEVELOPER_ERROR|^10:|\b10\b.*google|invalid audience|SHA/i.test(c)) return x("e_googleConfig");
     if (/cancel|popup-closed|12501|16:/i.test(c)) return x("e_cancel");
-    return x("e_geral");
+    console.warn("erro de conta", e);
+    const cod = String(c).replace(/^auth\//, "").slice(0, 60);
+    return x("e_geral") + (cod ? ` (${cod})` : "");
   }
 
   // ---------- ações de conta ----------
