@@ -270,7 +270,7 @@ function cabecalho(titulo, voltar) {
   moverIndicador();
   window.scrollTo(0, 0);
 }
-const rodape = () => `<p class="rodape"><span class="ass">EVANS — Curso de Francês</span><br>Made by Evangelista P. Silva<br>${esc(t("sobre"))}<br><a href="privacidade.html" style="color:inherit">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></p>`;
+const rodape = () => `<footer class="rodape"><span class="ass">EVANS — Curso de Francês</span><span>Made by Evangelista P. Silva</span><span>${esc(t("sobre"))}</span><span class="direitos">© ${new Date().getFullYear()} Evangelista P. Silva. ${S.lang === "es" ? "Todos los derechos reservados." : "Todos os direitos reservados."}</span><a href="privacidade.html">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></footer>`;
 const estrelas = n => { const k = n >= 90 ? 3 : n >= 70 ? 2 : n >= 50 ? 1 : 0; return `<span class="est" aria-label="${k}/3">${[0, 1, 2].map(i => ico("estrela", i < k ? "on" : "")).join("")}</span>`; };
 
 // ---------- tela inicial ----------
@@ -311,7 +311,7 @@ function inicio() {
         <div class="barra fina"><i style="width:${ls.length ? f / ls.length * 100 : 0}%"></i></div>
         ${aviso}${fim}<div class="lista">${ls.map(item).join("")}</div></section>`;
   };
-  tela.innerHTML = `<div class="casa"><div class="lado">${heroi}${MODO_TESTE ? `<div class="aviso teste">${esc(t("modoTeste"))}</div>` : ""}</div><div class="linhas">${NIVEIS.map(secao).join("")}${rodape()}</div></div>`;
+  tela.innerHTML = `<div class="casa"><div class="lado">${heroi}${MODO_TESTE ? `<div class="aviso teste">${esc(t("modoTeste"))}</div>` : ""}</div><div class="linhas">${NIVEIS.map(secao).join("")}</div></div>${rodape()}`;
   tela.querySelectorAll(".licao").forEach(b => b.onclick = () => irLicao(L.find(x => x.id === +b.dataset.id)));
   const bm = $("#btMeta"); if (bm) bm.onclick = () => irLicao(L.find(x => x.id === +bm.dataset.id));
 }
