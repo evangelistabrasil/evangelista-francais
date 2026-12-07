@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ---- EVANS: login só com e-mail e Google ----
+# O plugin de login traz suporte opcional a Facebook e Google Play Games, que o app não usa.
+# Sem estas linhas a compilação de publicação (R8) para com "Missing class com.facebook...".
+-dontwarn com.facebook.**
+-dontwarn com.google.android.gms.games.**
+# Plugins nativos chamados pelo JavaScript (por reflexão): manter as classes inteiras
+-keep class io.capawesome.capacitorjs.plugins.** { *; }
+-keep class ee.forgr.nativepurchases.** { *; }
+-keep class com.getcapacitor.community.** { *; }
