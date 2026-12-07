@@ -29,3 +29,9 @@
 -keep class io.capawesome.capacitorjs.plugins.** { *; }
 -keep class ee.forgr.nativepurchases.** { *; }
 -keep class com.getcapacitor.community.** { *; }
+# WorkManager usa um banco Room criado por reflexão: sem isto o app fecha ao abrir
+# ("Failed to create an instance of androidx.work.impl.WorkDatabase").
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.startup.** { *; }
