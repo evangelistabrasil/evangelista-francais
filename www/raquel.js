@@ -55,54 +55,70 @@ const conferir = (frase, lang) => ERROS.filter(e => e[0].test(frase)).map(e => l
 const limpar = h => String(h || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\n{2,}/g, "\n").trim();
 
 // ---------- o texto que vai para o modelo ----------
+// Modelo pequeno: instruções curtas, idioma pedido no começo e no fim, e um exemplo do formato.
 const MODOS = {
   explicar: {
-    pt: "O aluno pediu para você explicar a gramática desta lição de outro jeito. Explique com palavras simples e dê 2 exemplos NOVOS em francês, cada um com a tradução entre parênteses.",
-    es: "El alumno pidió que expliques la gramática de esta lección de otra forma. Explica con palabras simples y da 2 ejemplos NUEVOS en francés, cada uno con la traducción entre paréntesis."
+    pt: ["Explique a regra desta lição de outro jeito, com palavras simples, e dê 2 exemplos novos em francês.",
+      "Em francês, « tu » é para amigos e família, e « vous » é para pessoas que você não conhece. Exemplos: « Salut, tu vas bien ? » (Oi, você está bem?) e « Bonjour, vous allez bien ? » (Bom dia, o senhor está bem?)."],
+    es: ["Explica la regla de esta lección de otra forma, con palabras simples, y da 2 ejemplos nuevos en francés.",
+      "En francés, « tu » es para amigos y familia, y « vous » es para personas que no conoces. Ejemplos: « Salut, tu vas bien ? » (Hola, ¿estás bien?) y « Bonjour, vous allez bien ? » (Buenos días, ¿está usted bien?)."]
   },
   corrigir: {
-    pt: "O aluno escreveu uma frase em francês para você corrigir. Se estiver certa, elogie em 1 frase. Se estiver errada, escreva « Correto: » com a frase certa e explique o erro em 1 frase.",
-    es: "El alumno escribió una frase en francés para que la corrijas. Si está bien, felicítalo en 1 frase. Si está mal, escribe « Correcto: » con la frase correcta y explica el error en 1 frase."
+    pt: ["Corrija a frase em francês do aluno. Se estiver certa, elogie. Se estiver errada, escreva « Correto: » com a frase certa e explique o erro em 1 frase.",
+      "Quase! Correto: « J'ai faim » (Eu tenho fome). Em francês, para fome se usa o verbo avoir (ter), e não être (ser)."],
+    es: ["Corrige la frase en francés del alumno. Si está bien, felicítalo. Si está mal, escribe « Correcto: » con la frase correcta y explica el error en 1 frase.",
+      "¡Casi! Correcto: « J'ai faim » (Tengo hambre). En francés, para el hambre se usa el verbo avoir (tener), no être (ser)."]
   },
   conversar: {
-    pt: "Vocês estão conversando em francês sobre o tema desta lição. Faça UMA pergunta curta por vez, em francês simples, com a tradução entre parênteses. Se o aluno errar, corrija com gentileza antes da pergunta.",
-    es: "Están conversando en francés sobre el tema de esta lección. Haz UNA pregunta corta por vez, en francés sencillo, con la traducción entre paréntesis. Si el alumno se equivoca, corrígelo con amabilidad antes de la pregunta."
+    pt: ["Converse com o aluno em francês bem simples sobre o tema da lição. Faça só UMA pergunta curta, com a tradução em português entre parênteses. Se ele errar, corrija com gentileza.",
+      "Très bien ! (Muito bem!) Et toi, tu as des frères ? (E você, tem irmãos?)"],
+    es: ["Conversa con el alumno en francés muy sencillo sobre el tema de la lección. Haz solo UNA pregunta corta, con la traducción al español entre paréntesis. Si se equivoca, corrígelo con amabilidad.",
+      "Très bien ! (¡Muy bien!) Et toi, tu as des frères ? (Y tú, ¿tienes hermanos?)"]
   },
   livre: {
-    pt: "Responda à pergunta do aluno sobre francês.",
-    es: "Responde a la pregunta del alumno sobre francés."
+    pt: ["Responda à pergunta do aluno sobre francês.",
+      "« Merci » quer dizer « obrigado ». Para agradecer muito, diga « Merci beaucoup ! » (Muito obrigado!)."],
+    es: ["Responde a la pregunta del alumno sobre francés.",
+      "« Merci » significa « gracias ». Para agradecer mucho, di « Merci beaucoup ! » (¡Muchas gracias!)."]
   }
 };
 
-function montarPrompt({ licao: l, nivel, modo, historico, pergunta, lang }) {
+function montarPrompt({ licao: l, nivel, modo, historico, pergunta, lang, insistir }) {
   const es = lang === "es";
-  const voc = l.voc.slice(0, 18).map(v => `${v[0]} = ${es ? v[2] : v[1]}`).join("; ");
-  const gram = limpar(es ? l.gram.es : l.gram.pt).slice(0, 700);
+  const idioma = es ? "español" : "português do Brasil";
+  const [tarefa, exemplo] = (MODOS[modo] || MODOS.livre)[es ? "es" : "pt"];
+  const voc = l.voc.slice(0, 12).map(v => `${v[0]} = ${es ? v[2] : v[1]}`).join("; ");
+  const gram = limpar(es ? l.gram.es : l.gram.pt).split("\n").filter(x => x && !/^(cultura|cultura:)/i.test(x)).slice(0, 4).join(" ").slice(0, 350);
   const avisos = conferir(pergunta, lang);
-  const linhas = [
-    es
-      ? `Eres RAQUEL, profesora de francés del curso EVANS, para alumnos hispanohablantes principiantes (nivel ${nivel}).`
-      : `Você é a RAQUEL, professora de francês do curso EVANS, para alunos brasileiros iniciantes (nível ${nivel}).`,
-    es ? "Reglas:" : "Regras:",
-    es ? "- Responde en español, en 4 frases cortas como máximo." : "- Responda em português do Brasil, em no máximo 4 frases curtas.",
-    es ? `- Usa solo francés muy sencillo de nivel ${nivel}, de preferencia con las palabras de la lección.` : `- Use só francês bem simples, do nível ${nivel}, de preferência com as palavras da lição.`,
-    es ? "- Cuando escribas en francés, pon la traducción entre paréntesis." : "- Quando escrever em francês, ponha a tradução entre parênteses.",
-    es ? "- Si no estás segura, dilo. Nunca inventes reglas." : "- Se não tiver certeza, diga isso. Nunca invente regras.",
-    es ? "- Habla solo de francés y de esta lección. Si piden otra cosa, vuelve con amabilidad al francés." : "- Fale só de francês e desta lição. Se pedirem outra coisa, volte com gentileza para o francês.",
-    "",
-    `${es ? "Lección" : "Lição"} ${l.id}: « ${l.fr} » (${es ? l.es : l.pt})`,
-    `${es ? "Vocabulario" : "Vocabulário"}: ${voc}`,
-    `${es ? "Gramática" : "Gramática"}: ${gram}`
-  ];
-  if (avisos.length) linhas.push("", (es ? "Corrección ya verificada (úsala tal cual): " : "Correção já conferida (use exatamente esta): ") + avisos.join(" "));
-  linhas.push("", (es ? "Tarea: " : "Tarefa: ") + (MODOS[modo] || MODOS.livre)[es ? "es" : "pt"], "");
-  historico.slice(-6).forEach(m => linhas.push(`${m.eu ? (es ? "Alumno" : "Aluno") : "RAQUEL"}: ${m.t}`));
-  linhas.push(`${es ? "Alumno" : "Aluno"}: ${pergunta}`, "RAQUEL:");
-  return linhas.join("\n");
+  const conversa = historico.slice(-4).map(m => `${m.eu ? (es ? "Alumno" : "Aluno") : "RAQUEL"}: ${m.t.slice(0, 200)}`).join("\n");
+  const L = [];
+  if (insistir) L.push(es ? "ATENCIÓN: tu respuesta anterior salió en inglés y está mal. Escribe en ESPAÑOL." : "ATENÇÃO: sua resposta anterior saiu em inglês e está errada. Escreva em PORTUGUÊS.");
+  L.push(es ? "Responde SOLO en español. Nunca respondas en inglés." : "Responda SOMENTE em português do Brasil. Nunca responda em inglês.",
+    es ? `Eres RAQUEL, profesora de francés para principiantes (nivel ${nivel}).` : `Você é a RAQUEL, professora de francês para brasileiros iniciantes (nível ${nivel}).`,
+    `${es ? "Lección" : "Lição"} ${l.id}: ${l.fr} (${es ? l.es : l.pt}).`,
+    `${es ? "Palabras de la lección" : "Palavras da lição"}: ${voc}.`,
+    `${es ? "Regla de la lección" : "Regra da lição"}: ${gram}`);
+  if (avisos.length) L.push((es ? "Corrección verificada (úsala): " : "Correção conferida (use esta): ") + avisos.join(" "));
+  L.push(`${es ? "Tarea" : "Tarefa"}: ${tarefa}`,
+    `${es ? "Ejemplo del formato de respuesta" : "Exemplo do formato de resposta"}: ${exemplo}`);
+  if (conversa) L.push(`${es ? "Conversación anterior" : "Conversa anterior"}:\n${conversa}`);
+  L.push(`${es ? "Mensaje del alumno" : "Mensagem do aluno"}: "${pergunta}"`,
+    es ? `Ahora responde en ${idioma}, en 4 frases cortas como máximo. El francés va entre « » con la traducción entre paréntesis.`
+       : `Agora responda em ${idioma}, em no máximo 4 frases curtas. O francês vai entre « » com a tradução entre parênteses.`);
+  return L.join("\n");
+}
+
+// a resposta saiu em inglês? (palavras em francês entre « » e parênteses não contam)
+const EN = new Set("the and you is are it's let's lets can which means mean like very now start here also this that with for your okay ok what when how will would should there they their it of to in on".split(" "));
+const PT = new Set("que você voce é não nao uma um para com em os as do da dos das isso muito quer dizer usa se mas ou também tambem está esta são sao frase verbo palavra exemplo aqui ela ele eu ou el la los las es por y en tu usted".split(" "));
+function pareceIngles(txt) {
+  const p = String(txt).replace(/«[^»]*»|\([^)]*\)|"[^"]*"/g, " ").toLowerCase().match(/[a-zà-ÿ']+/g) || [];
+  let en = 0, pt = 0; p.forEach(w => { if (EN.has(w)) en++; else if (PT.has(w)) pt++; });
+  return en >= 3 && en > pt * 1.5;
 }
 
 // tira restos que o modelo às vezes repete
-const arrumar = (txt) => String(txt || "").replace(/^\s*RAQUEL:\s*/i, "").split(/\n(?:Aluno|Alumno)\s*:/i)[0].replace(/<\/?(start_of_turn|end_of_turn)>|<eos>/g, "").trim();
+const arrumar = (txt) => String(txt || "").replace(/^\s*RAQUEL:\s*/i, "").split(/\n(?:Aluno|Alumno|Mensagem do aluno|Mensaje del alumno)\s*:/i)[0].replace(/<\/?(start_of_turn|end_of_turn)>|<eos>/g, "").trim();
 
 // ---------- motor ----------
 let ouvintes = null, atual = null, idSeq = 0;
@@ -136,14 +152,26 @@ const Raquel = {
   carregar: () => P.carregar(),
   async perguntar(dados, onPedaco) {
     await ligarOuvintes();
-    const id = "q" + (++idSeq);
-    let texto = "";
-    atual = { id, cb: p => { texto += p; if (onPedaco) onPedaco(arrumar(texto)); } };
-    try {
-      const r = await P.gerar({ id, prompt: montarPrompt(dados), temperatura: dados.modo === "conversar" ? 0.6 : 0.3 });
-      return arrumar(r.texto || texto);
-    } finally { atual = null; }
+    const temp = dados.modo === "conversar" ? 0.5 : 0.2;
+    const uma = async (insistir) => {
+      const id = "q" + (++idSeq);
+      let texto = "", bloqueado = false;
+      atual = { id, cb: p => {
+        texto += p;
+        if (!bloqueado && texto.length > 50 && pareceIngles(texto)) bloqueado = true; // não mostra resposta em inglês
+        if (!bloqueado && onPedaco) onPedaco(arrumar(texto));
+      } };
+      try {
+        const r = await P.gerar({ id, prompt: montarPrompt(Object.assign({}, dados, { insistir })), temperatura: insistir ? 0.1 : temp });
+        return arrumar(r.texto || texto);
+      } finally { atual = null; }
+    };
+    let r = await uma(false);
+    if (pareceIngles(r)) { if (onPedaco) onPedaco("…"); r = await uma(true); }
+    if (pareceIngles(r)) throw new Error("ingles");
+    return r;
   },
+  pareceIngles,
   _montarPrompt: montarPrompt
 };
 window.Raquel = Raquel;

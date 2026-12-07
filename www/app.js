@@ -932,7 +932,7 @@ function rqChat(l, c, opcoes = {}) {
       if (!r) throw new Error("vazio");
     } catch (err) {
       console.warn("RAQUEL", err);
-      r = rq("falhou") + "\n\n" + tutoraOffline(p);
+      r = rq("falhou") + "\n\n" + (m === "explicar" ? tr(l.gram).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim() : tutoraOffline(p));
     }
     rqOcupada = false;
     msgs.push({ eu: true, t: p }, { eu: false, t: r });
