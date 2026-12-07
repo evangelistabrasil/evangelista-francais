@@ -1,13 +1,13 @@
 {
-  "name": "Evangelista Français — Curso de francês",
-  "short_name": "Evangelista Français",
+  "name": "EVANS — Curso de Francês",
+  "short_name": "EVANS",
   "description": "Curso completo de francês do A1 ao C2 com áudio, exercícios, flashcards e IA tutora. Made by Evangelista P. Silva.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0F1B3D",
-  "theme_color": "#0F1B3D",
+  "background_color": "#061633",
+  "theme_color": "#0E3672",
   "lang": "pt-BR",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},

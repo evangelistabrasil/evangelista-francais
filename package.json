@@ -2,7 +2,7 @@
   "name": "evangelista-francais",
   "version": "1.0.0",
   "private": true,
-  "description": "Evangelista Français — curso de francês A1 ao C2. Made by Evangelista P. Silva",
+  "description": "EVANS — curso de francês A1 ao C2. Made by Evangelista P. Silva",
   "scripts": {
     "site": "npx --yes serve www -l 8080",
     "sync": "npx cap sync android",

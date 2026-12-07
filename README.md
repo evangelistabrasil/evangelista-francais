@@ -1,4 +1,4 @@
-# Evangelista Français 🇫🇷
+# EVANS — Curso de Francês 🇫🇷
 
 Curso **completo** de francês, do **A1 ao C2** (os 6 níveis do Quadro Europeu) — 120 lições, explicações em **português e espanhol**.
 Site (funciona offline) + app Android. Made by Evangelista P. Silva.
@@ -35,7 +35,7 @@ cria o git local, instala as extensões do VS Code e abre o projeto no VS Code.
 | `www/licoes11.js` | C2 — lições 101 a 110 |
 | `www/licoes12.js` | C2 — lições 111 a 120 |
 | `www/privacidade.html` | política de privacidade (exigida pela Play Store) |
-| `android/` | projeto Android (Capacitor 9), pacote `io.github.evangelistabrasil.francaishps` |
+| `android/` | projeto Android (Capacitor 9), pacote `com.evangelistapsilva.evans` |
 | `.github/workflows/compilar.yml` | compila APK + AAB na nuvem e publica o site |
 
 ## Comandos do dia a dia
@@ -101,3 +101,15 @@ Os exercícios são sorteados a cada vez (cerca de 20 questões por lição).
 - Cadastro com e-mail/senha ou conta Google (Firebase); progresso salvo na nuvem.
 - A1 e A2 grátis. B1 a C2: compra única no Google Play **ou** 1 anúncio premiado (AdMob) por lição — só no app Android.
 - Configuração passo a passo: **CONFIGURAR-CONTAS-E-PAGAMENTOS.md** (dados em `www/config.js`, regras em `firestore.rules`).
+
+## Testar no Android (laboratório de celulares virtuais)
+
+```bash
+./testar-android.sh          # usa o celular ligado ou liga o primeiro da lista
+./testar-android.sh cel05    # liga e usa o cel05
+```
+
+O script confere Node 24 e Java 21, compila o APK de teste (`saida/EVANS-teste.apk`),
+instala no celular virtual, abre o app, verifica se ele não fechou e tira uma foto da tela.
+Sem o `google-services.json` de verdade, ele usa um provisório só durante a compilação:
+o app abre em modo demonstração (contas locais, compra simulada, anúncio de teste do Google).

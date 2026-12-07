@@ -15,8 +15,21 @@ window.criarConta = function (ctx) {
   const TX = {
     pt: {
       bemvindo: "Bem-vindo(a)!", subtitulo: "Crie sua conta grátis para começar e guardar seu progresso.",
-      criar: "Criar conta", entrar: "Entrar", nome: "Seu nome", email: "E-mail", senha: "Senha (mínimo 6 caracteres)",
-      google: "Continuar com Google", ou: "ou", esqueci: "Esqueci minha senha", jaTenho: "Já tenho conta", naoTenho: "Ainda não tenho conta",
+      criar: "Criar conta", entrar: "Entrar", nome: "Seu nome", email: "E-mail", senha: "Senha", senha2: "Confirme a senha",
+      dicaSenha: "Mínimo de 6 caracteres. Pode usar letras, números e símbolos como ! @ # $ % & *.",
+      mostrar: "Mostrar senha", ocultar: "Ocultar senha", forca0: "Senha fraca", forca1: "Senha média", forca2: "Senha forte",
+      e_senhas: "As duas senhas não são iguais.", e_resetEmail: "Digite seu e-mail acima para receber o link.",
+      verifTit: "Confirme seu e-mail", verifTxt: "Enviamos um link de confirmação para <b>{email}</b>. Abra o e-mail, toque no link e volte aqui.",
+      verifSpam: "Não chegou? Veja também a caixa de spam ou de promoções.", jaConfirmei: "Já confirmei meu e-mail",
+      reenviar: "Reenviar e-mail", reenviarEm: "Reenviar em {s}s", reenviado: "E-mail de confirmação reenviado.",
+      aindaNao: "Ainda não foi confirmado. Toque no link do e-mail e tente de novo.", outroEmail: "Usar outro e-mail",
+      verifOk: "E-mail confirmado! Bons estudos.", simVerif: "🧪 Simular confirmação do e-mail (teste)",
+      verifDemo: "Modo demonstração: nenhum e-mail é enviado de verdade. Use o botão de teste abaixo.",
+      e_semGoogle: "Não há conta Google neste celular. Adicione uma em Configurações → Contas e tente de novo.",
+      e_googleConfig: "O login com Google ainda não está configurado neste app (impressão digital SHA-1 no Firebase).",
+      e_popup: "O navegador bloqueou a janela do Google. Permita pop-ups e tente de novo.",
+      e_moldura: "O login com Google não funciona nesta prévia. Abra o site evangelistabrasil.github.io/evangelista-francais ou use o app. E-mail e senha funcionam aqui.", googleEntrando: "Conectando ao Google…",
+      google: "Continuar com o Google", ou: "ou", esqueci: "Esqueci minha senha", jaTenho: "Já tenho conta", naoTenho: "Ainda não tenho conta",
       criarBt: "Criar conta e começar", entrarBt: "Entrar", demo: "Modo demonstração: as contas ficam só neste aparelho. O login com Google funciona depois de configurar o Firebase.",
       googleDemo: "O login com Google funciona depois de configurar o Firebase (veja o guia).",
       resetOk: "Enviamos um e-mail para você criar uma nova senha.", resetDemo: "No modo demonstração não é possível recuperar a senha.",
@@ -39,7 +52,20 @@ window.criarConta = function (ctx) {
     },
     es: {
       bemvindo: "¡Bienvenido(a)!", subtitulo: "Crea tu cuenta gratis para empezar y guardar tu progreso.",
-      criar: "Crear cuenta", entrar: "Entrar", nome: "Tu nombre", email: "Correo electrónico", senha: "Contraseña (mínimo 6 caracteres)",
+      criar: "Crear cuenta", entrar: "Entrar", nome: "Tu nombre", email: "Correo electrónico", senha: "Contraseña", senha2: "Confirma la contraseña",
+      dicaSenha: "Mínimo 6 caracteres. Puedes usar letras, números y símbolos como ! @ # $ % & *.",
+      mostrar: "Mostrar contraseña", ocultar: "Ocultar contraseña", forca0: "Contraseña débil", forca1: "Contraseña media", forca2: "Contraseña fuerte",
+      e_senhas: "Las dos contraseñas no son iguales.", e_resetEmail: "Escribe tu correo arriba para recibir el enlace.",
+      verifTit: "Confirma tu correo", verifTxt: "Enviamos un enlace de confirmación a <b>{email}</b>. Abre el correo, toca el enlace y vuelve aquí.",
+      verifSpam: "¿No llegó? Mira también la carpeta de spam o promociones.", jaConfirmei: "Ya confirmé mi correo",
+      reenviar: "Reenviar correo", reenviarEm: "Reenviar en {s}s", reenviado: "Correo de confirmación reenviado.",
+      aindaNao: "Todavía no está confirmado. Toca el enlace del correo e inténtalo de nuevo.", outroEmail: "Usar otro correo",
+      verifOk: "¡Correo confirmado! A estudiar.", simVerif: "🧪 Simular confirmación del correo (prueba)",
+      verifDemo: "Modo demostración: no se envía ningún correo de verdad. Usa el botón de prueba abajo.",
+      e_semGoogle: "No hay ninguna cuenta de Google en este móvil. Añade una en Ajustes → Cuentas e inténtalo de nuevo.",
+      e_googleConfig: "El acceso con Google todavía no está configurado en esta app (huella SHA-1 en Firebase).",
+      e_popup: "El navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo de nuevo.",
+      e_moldura: "El acceso con Google no funciona en esta vista previa. Abre el sitio evangelistabrasil.github.io/evangelista-francais o usa la app. Correo y contraseña funcionan aquí.", googleEntrando: "Conectando con Google…",
       google: "Continuar con Google", ou: "o", esqueci: "Olvidé mi contraseña", jaTenho: "Ya tengo cuenta", naoTenho: "Todavía no tengo cuenta",
       criarBt: "Crear cuenta y empezar", entrarBt: "Entrar", demo: "Modo demostración: las cuentas se guardan solo en este dispositivo. El acceso con Google funciona después de configurar Firebase.",
       googleDemo: "El acceso con Google funciona después de configurar Firebase (ver la guía).",
@@ -66,15 +92,22 @@ window.criarConta = function (ctx) {
 
   // ---------- estado ----------
   let usuario = null;            // { uid, nome, email, local }
+  let pendente = null;           // conta criada com e-mail que ainda não confirmou o endereço
   let fb = null;                 // { app, auth, db, A (módulo auth), F (módulo firestore) }
   let preco = "";
   let privacidadeAnuncios = false;
   let timerSync = null;
 
-  // ---------- Firebase (carregado da CDN só se estiver configurado) ----------
+  // ---------- Firebase (vem dentro do app, em vendor/firebase; a CDN do Google fica de reserva) ----------
+  async function importarFirebase(base) {
+    return Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+  }
   async function carregarFirebase() {
-    const v = CFG.firebaseVersao || "12.19.0", base = `https://www.gstatic.com/firebasejs/${v}/`;
-    const [M, A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+    const v = CFG.firebaseVersao || "12.19.0";
+    let mods;
+    try { mods = await importarFirebase(new URL("vendor/firebase/", document.baseURI).href); }
+    catch (e) { console.warn("firebase local", e); mods = await importarFirebase(`https://www.gstatic.com/firebasejs/${v}/`); }
+    const [M, A, F] = mods;
     const app = M.initializeApp(CFG.firebase);
     const auth = nativo ? A.initializeAuth(app, { persistence: A.indexedDBLocalPersistence }) : A.getAuth(app);
     A.useDeviceLanguage && A.useDeviceLanguage(auth);
@@ -143,46 +176,95 @@ window.criarConta = function (ctx) {
     if (/too-many-requests/.test(c)) return x("e_muitas");
     if (/network/.test(c)) return x("e_rede");
     if (/requires-recent-login/.test(c)) return x("e_recente");
-    if (/cancel|popup-closed|12501|16:/.test(c)) return x("e_cancel");
+    if (/em-moldura/.test(c)) return x("e_moldura");
+    if (/popup-blocked/.test(c)) return x("e_popup");
+    if (/NoCredential|No credentials|no google account|no_account/i.test(c)) return x("e_semGoogle");
+    if (/DEVELOPER_ERROR|^10:|\b10\b.*google|invalid audience|SHA/i.test(c)) return x("e_googleConfig");
+    if (/cancel|popup-closed|12501|16:/i.test(c)) return x("e_cancel");
     return x("e_geral");
   }
 
   // ---------- ações de conta ----------
+  // contas com e-mail e senha só entram depois de confirmar o endereço; Google já vem confirmado
+  const precisaConfirmar = u => !!u && !u.emailVerified && (u.providerData || []).some(p => p.providerId === "password") && !(u.providerData || []).some(p => p.providerId === "google.com");
+  function validarSenha(senha) { if (!senha || senha.length < 6) throw { code: "weak-password" }; }
+
   async function cadastrar(nome, email, senha) {
     if (!nome) throw { code: "nome" };
+    validarSenha(senha);
     if (!temFirebase) {
       const contas = lerJ(LC, {});
       if (contas[email]) throw { code: "email-already-in-use" };
-      if (!/^\S+@\S+\.\S+$/.test(email)) throw { code: "invalid-email" };
-      if (senha.length < 6) throw { code: "weak-password" };
-      contas[email] = { nome, h: await hash(senha) }; gravarJ(LC, contas);
-      return definirUsuario({ uid: "local:" + email, nome, email, local: true });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw { code: "invalid-email" };
+      contas[email] = { nome, h: await hash(senha), verificado: false }; gravarJ(LC, contas);
+      pendente = { email, nome, local: true }; ctx.rerender(); return;
     }
+    if (!fb) throw { code: "network-request-failed" };
     const { A, auth } = fb, r = await A.createUserWithEmailAndPassword(auth, email, senha);
     await A.updateProfile(r.user, { displayName: nome });
-    usuario = { uid: r.user.uid, nome, email };
-    enviarNuvem(); ctx.aoEntrar && ctx.aoEntrar();
+    try { await A.sendEmailVerification(r.user); } catch (e) { console.warn("verificação", e); }
+    pendente = r.user; usuario = null; ctx.rerender();
   }
   async function entrar(email, senha) {
     if (!temFirebase) {
       const c = lerJ(LC, {})[email];
       if (!c || c.h !== await hash(senha)) throw { code: "invalid-credential" };
+      if (c.verificado === false) { pendente = { email, nome: c.nome, local: true }; ctx.rerender(); return; }
       return definirUsuario({ uid: "local:" + email, nome: c.nome, email, local: true });
     }
-    await fb.A.signInWithEmailAndPassword(fb.auth, email, senha);
+    if (!fb) throw { code: "network-request-failed" };
+    const r = await fb.A.signInWithEmailAndPassword(fb.auth, email, senha);
+    if (precisaConfirmar(r.user)) { pendente = r.user; usuario = null; ctx.rerender(); }
   }
   async function entrarGoogle() {
     if (!temFirebase) throw { code: "demo-google" };
+    if (!fb) throw { code: "network-request-failed" };
     const { A, auth } = fb;
     if (nativo && P.FirebaseAuthentication) {
       const r = await P.FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
       const tok = r && r.credential && r.credential.idToken;
       if (!tok) throw { code: "cancel" };
       await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(tok));
-    } else await A.signInWithPopup(auth, new A.GoogleAuthProvider());
+    } else {
+      // dentro de uma moldura (ex.: prévia do site em outro app) o Google bloqueia a janela de login
+      let emMoldura = true; try { emMoldura = window.self !== window.top; } catch (e) {}
+      if (emMoldura) throw { code: "em-moldura" };
+      const prov = new A.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+      try { await A.signInWithPopup(auth, prov); }
+      catch (e) { if (/popup-blocked|operation-not-supported/.test(e && e.code || "")) await A.signInWithRedirect(auth, prov); else throw e; }
+    }
+  }
+  // ---------- confirmação do e-mail ----------
+  async function reenviarConfirmacao() {
+    if (!pendente || pendente.local) return;
+    await fb.A.sendEmailVerification(pendente);
+  }
+  async function conferirConfirmacao() {
+    if (!pendente) return false;
+    if (pendente.local) return false;
+    await pendente.reload();
+    const u = fb.auth.currentUser;
+    if (!u || precisaConfirmar(u)) return false;
+    await u.getIdToken(true);               // token novo já com email_verified = true (exigido pelas regras do Firestore)
+    pendente = null;
+    usuario = { uid: u.uid, nome: nomeDe(u), email: u.email || "" };
+    await puxarNuvem(); ctx.avisar(x("verifOk")); ctx.aoEntrar && ctx.aoEntrar();
+    return true;
+  }
+  function simularConfirmacao() {
+    if (!pendente || !pendente.local) return;
+    const contas = lerJ(LC, {}), c = contas[pendente.email]; if (c) { c.verificado = true; gravarJ(LC, contas); }
+    const p = pendente; pendente = null; ctx.avisar(x("verifOk"));
+    definirUsuario({ uid: "local:" + p.email, nome: p.nome, email: p.email, local: true });
+  }
+  async function cancelarPendente() {
+    const p = pendente; pendente = null;
+    if (p && !p.local && fb) { try { await fb.A.signOut(fb.auth); } catch (e) {} }
+    ctx.rerender();
   }
   async function recuperar(email) {
     if (!temFirebase) throw { code: "demo-reset" };
+    if (!fb) throw { code: "network-request-failed" };
     await fb.A.sendPasswordResetEmail(fb.auth, email);
   }
   function definirUsuario(u) {
@@ -194,7 +276,7 @@ window.criarConta = function (ctx) {
     clearTimeout(timerSync);
     if (fb) { await enviarNuvem(); try { if (nativo && P.FirebaseAuthentication) await P.FirebaseAuthentication.signOut(); } catch (e) {} await fb.A.signOut(fb.auth); }
     else { if (usuario) gravarJ("ef-prog-demo:" + usuario.email, S()); localStorage.removeItem(LS); }
-    usuario = null; ctx.resetar(); ctx.aoSair && ctx.aoSair();
+    usuario = null; pendente = null; ctx.resetar(); ctx.aoSair && ctx.aoSair();
   }
   async function excluirConta() {
     if (fb && fb.auth.currentUser) {
@@ -224,6 +306,8 @@ window.criarConta = function (ctx) {
       const t = await IAP().purchaseProduct({ productIdentifier: CFG.produtoPremium, productType: "inapp" });
       if (t && (t.purchaseState === undefined || String(t.purchaseState) === "1")) { S().premium = true; ctx.salvar(); return true; }
     } catch (e) { console.warn("compra", e); }
+    // build de teste (sem Firebase real): o app ainda não está na Play Store, então simula a compra
+    if (ctx.modoTeste && !temFirebase) { S().premium = true; ctx.salvar(); return true; }
     return false;
   }
   async function restaurar() {
@@ -256,7 +340,7 @@ window.criarConta = function (ctx) {
       await AD.prepareRewardVideoAd({ adId: CFG.admob.premiadoAndroid, isTesting: !!CFG.admob.anunciosDeTeste });
       const r = await AD.showRewardVideoAd();
       return !!r;
-    } catch (e) { console.warn("anuncio", e); return null; }
+    } catch (e) { console.warn("anuncio", e); return ctx.modoTeste && !temFirebase ? anuncioSimulado() : null; }
   }
   function anuncioSimulado() {
     return new Promise(res => {
@@ -278,7 +362,63 @@ window.criarConta = function (ctx) {
   }
 
   // ---------- telas ----------
+  const OLHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg>';
+  const G_LOGO = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.6 7.1l7.6 5.9c4.4-4.1 6.7-10.1 6.7-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+  function forcaSenha(v) {
+    let p = 0;
+    if (v.length >= 6) p++; if (v.length >= 10) p++;
+    if (/[a-z]/.test(v) && /[A-Z]/.test(v)) p++; if (/\d/.test(v)) p++; if (/[^A-Za-z0-9]/.test(v)) p++;
+    return v.length < 6 ? 0 : p <= 2 ? 0 : p <= 3 ? 1 : 2;
+  }
+  function campoSenha(id, rotulo, auto) {
+    return `<label class="e-campo e-senha"><span>${rotulo}</span><span class="e-senha-caixa"><input id="${id}" type="password" autocomplete="${auto}" minlength="6" maxlength="128" required autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="olho" data-alvo="${id}" aria-label="${x("mostrar")}" aria-pressed="false">${OLHO}</button></span></label>`;
+  }
+
+  function telaVerificar(alvo) {
+    const p = pendente;
+    alvo.innerHTML = `<div class="entrar verificar">
+      <div class="entrar-topo"><div class="envelope" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="38" rx="7" class="env-corpo"/><path d="M8 18l24 18 24-18" class="env-aba"/><circle cx="50" cy="16" r="9" class="env-selo"/><path d="M45.5 16l3 3 6-6" class="env-ok"/></svg></div>
+        <h2>${x("verifTit")}</h2><p>${x("verifTxt").replace("{email}", ctx.esc(p.email || ""))}</p></div>
+      <div class="cartao entrar-caixa">
+        ${p.local ? `<p class="aviso teste">${x("verifDemo")}</p><button class="bt3d" id="vSim">${x("simVerif")}</button>` :
+          `<button class="bt3d" id="vJa">${x("jaConfirmei")}</button><button class="bt3d sec" id="vReenviar">${x("reenviar")}</button>`}
+        <p class="erro" id="vErro" role="alert" hidden></p>
+        <p class="dica-senha">${x("verifSpam")}</p>
+        <div class="entrar-links"><button class="link" id="vOutro">${x("outroEmail")}</button></div>
+      </div></div>`;
+    const q = s => alvo.querySelector(s);
+    const erro = m => { const e = q("#vErro"); e.textContent = m; e.hidden = !m; };
+    q("#vOutro").onclick = () => cancelarPendente();
+    if (p.local) { q("#vSim").onclick = () => simularConfirmacao(); return; }
+    const bJa = q("#vJa"), bR = q("#vReenviar");
+    bJa.onclick = async () => {
+      erro(""); bJa.disabled = true; bJa.textContent = x("aguarde");
+      try { if (!await conferirConfirmacao()) erro(x("aindaNao")); } catch (e) { erro(msgErro(e)); }
+      if (bJa.isConnected) { bJa.disabled = false; bJa.textContent = x("jaConfirmei"); }
+    };
+    let espera = 0, t = null;
+    const contar = n => {
+      espera = n; clearInterval(t);
+      const passo = () => { if (!bR.isConnected) return clearInterval(t); bR.disabled = espera > 0; bR.textContent = espera > 0 ? x("reenviarEm").replace("{s}", espera) : x("reenviar"); if (espera-- <= 0) clearInterval(t); };
+      passo(); t = setInterval(passo, 1000);
+    };
+    contar(45);
+    bR.onclick = async () => {
+      erro("");
+      try { await reenviarConfirmacao(); ctx.avisar(x("reenviado")); contar(60); } catch (e) { erro(msgErro(e)); contar(60); }
+    };
+    // confere sozinho a cada poucos segundos e quando a pessoa volta do app de e-mail
+    const tela = alvo.querySelector(".verificar");
+    const auto = async () => { if (!tela.isConnected || pendente !== p) return parar(); try { await conferirConfirmacao(); } catch (e) {} };
+    const vis = () => { if (document.visibilityState === "visible") auto(); };
+    const iv = setInterval(auto, 5000);
+    document.addEventListener("visibilitychange", vis);
+    function parar() { clearInterval(iv); document.removeEventListener("visibilitychange", vis); }
+  }
+
   function telaEntrar(alvo) {
+    if (pendente) return telaVerificar(alvo);
     let modo = "criar";
     const desenhar = () => {
       const c = modo === "criar";
@@ -286,41 +426,63 @@ window.criarConta = function (ctx) {
         <div class="entrar-topo">${ctx.MASCOTE("feliz")}<h2>${x("bemvindo")}</h2><p>${x("subtitulo")}</p></div>
         <div class="cartao entrar-caixa">
           <div class="entrar-abas"><button data-m="criar" class="${c ? "ativa" : ""}">${x("criar")}</button><button data-m="entrar" class="${c ? "" : "ativa"}">${x("entrar")}</button></div>
-          <button class="bt3d sec google" id="eGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${x("google")}</button>
+          <button class="bt-google" id="eGoogle" type="button">${G_LOGO}<span>${x("google")}</span></button>
+          <p class="erro" id="gErro" role="alert" hidden></p>
           <div class="ou"><span>${x("ou")}</span></div>
           <form id="eForm" novalidate>
-            ${c ? `<label class="e-campo"><span>${x("nome")}</span><input id="eNome" autocomplete="name" required></label>` : ""}
-            <label class="e-campo"><span>${x("email")}</span><input id="eEmail" type="email" autocomplete="email" inputmode="email" required></label>
-            <label class="e-campo"><span>${x("senha")}</span><input id="eSenha" type="password" autocomplete="${c ? "new-password" : "current-password"}" minlength="6" required></label>
+            ${c ? `<label class="e-campo"><span>${x("nome")}</span><input id="eNome" autocomplete="name" maxlength="60" required></label>` : ""}
+            <label class="e-campo"><span>${x("email")}</span><input id="eEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" required></label>
+            ${campoSenha("eSenha", x("senha"), c ? "new-password" : "current-password")}
+            ${c ? `<div class="forca" id="eForca" data-n="-1" aria-live="polite"><i></i><i></i><i></i><span></span></div>
+              ${campoSenha("eSenha2", x("senha2"), "new-password")}
+              <p class="dica-senha">${x("dicaSenha")}</p>` : ""}
             <p class="erro" id="eErro" role="alert" hidden></p>
             <button class="bt3d" id="eEnviar" type="submit">${x(c ? "criarBt" : "entrarBt")}</button>
           </form>
-          <div class="entrar-links">${c ? "" : `<button class="link" id="eReset">${x("esqueci")}</button>`}<button class="link" id="eTroca">${x(c ? "jaTenho" : "naoTenho")}</button></div>
+          <div class="entrar-links">${c ? "" : `<button class="link" id="eReset" type="button">${x("esqueci")}</button>`}<button class="link" id="eTroca" type="button">${x(c ? "jaTenho" : "naoTenho")}</button></div>
         </div>
         ${temFirebase ? "" : `<p class="aviso teste entrar-demo">${x("demo")}</p>`}
-        <p class="rodape"><span class="ass">Evangelista Français</span><br>Made by Evangelista P. Silva<br><a href="privacidade.html" style="color:inherit">${L() === "es" ? "Privacidad" : "Privacidade"}</a></p>
+        <p class="rodape"><span class="ass">EVANS — Curso de Francês</span><br>Made by Evangelista P. Silva<br><a href="privacidade.html" style="color:inherit">${L() === "es" ? "Privacidad" : "Privacidade"}</a></p>
       </div>`;
-      const erro = m => { const e = alvo.querySelector("#eErro"); e.textContent = m; e.hidden = !m; };
-      const ocupado = (on) => { const b = alvo.querySelector("#eEnviar"); b.disabled = on; b.textContent = on ? x("aguarde") : x(c ? "criarBt" : "entrarBt"); };
+      const q = s => alvo.querySelector(s);
+      const erro = m => { const e = q("#eErro"); e.textContent = m; e.hidden = !m; };
+      const ocupado = (on) => { const b = q("#eEnviar"); b.disabled = on; b.textContent = on ? x("aguarde") : x(c ? "criarBt" : "entrarBt"); };
       alvo.querySelectorAll(".entrar-abas button").forEach(b => b.onclick = () => { modo = b.dataset.m; desenhar(); });
-      alvo.querySelector("#eTroca").onclick = () => { modo = c ? "entrar" : "criar"; desenhar(); };
-      alvo.querySelector("#eForm").onsubmit = async ev => {
+      q("#eTroca").onclick = () => { modo = c ? "entrar" : "criar"; desenhar(); };
+      alvo.querySelectorAll(".olho").forEach(b => b.onclick = () => {
+        const i = q("#" + b.dataset.alvo), ver = i.type === "password";
+        i.type = ver ? "text" : "password"; b.setAttribute("aria-pressed", ver); b.setAttribute("aria-label", x(ver ? "ocultar" : "mostrar")); b.classList.toggle("on", ver);
+        i.focus({ preventScroll: true });
+      });
+      const fz = q("#eForca");
+      if (fz) q("#eSenha").oninput = e => {
+        const v = e.target.value, n = v ? forcaSenha(v) : -1;
+        fz.dataset.n = n; fz.querySelector("span").textContent = n < 0 ? "" : v.length < 6 ? x("e_senhaFraca") : x("forca" + n);
+      };
+      q("#eForm").onsubmit = async ev => {
         ev.preventDefault(); erro("");
-        const nome = c ? alvo.querySelector("#eNome").value.trim() : "", email = alvo.querySelector("#eEmail").value.trim().toLowerCase(), senha = alvo.querySelector("#eSenha").value;
+        const nome = c ? q("#eNome").value.trim() : "", email = q("#eEmail").value.trim().toLowerCase(), senha = q("#eSenha").value;
         if (c && !nome) return erro(x("nomeFalta"));
         if (!email || !senha) return erro(x("preencha"));
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro(x("e_email"));
+        if (c && senha.length < 6) return erro(x("e_senhaFraca"));
+        if (c && senha !== q("#eSenha2").value) return erro(x("e_senhas"));
         ocupado(true);
         try { c ? await cadastrar(nome, email, senha) : await entrar(email, senha); }
-        catch (e) { ocupado(false); erro(e && e.code === "nome" ? x("nomeFalta") : msgErro(e)); }
+        catch (e) { if (q("#eEnviar")) ocupado(false); erro(e && e.code === "nome" ? x("nomeFalta") : msgErro(e)); }
       };
-      alvo.querySelector("#eGoogle").onclick = async () => {
-        erro("");
-        try { await entrarGoogle(); } catch (e) { erro(e && e.code === "demo-google" ? x("googleDemo") : msgErro(e)); }
+      const bG = q("#eGoogle");
+      const erroG = m => { const e = q("#gErro"); e.textContent = m; e.hidden = !m; };
+      bG.onclick = async () => {
+        erro(""); erroG(""); bG.disabled = true; bG.classList.add("carregando"); bG.querySelector("span").textContent = x("googleEntrando");
+        try { await entrarGoogle(); }
+        catch (e) { erroG(e && e.code === "demo-google" ? x("googleDemo") : msgErro(e)); }
+        if (bG.isConnected) { bG.disabled = false; bG.classList.remove("carregando"); bG.querySelector("span").textContent = x("google"); }
       };
-      const r = alvo.querySelector("#eReset");
+      const r = q("#eReset");
       if (r) r.onclick = async () => {
-        const email = alvo.querySelector("#eEmail").value.trim();
-        if (!email) return erro(x("preencha"));
+        const email = q("#eEmail").value.trim().toLowerCase();
+        if (!email) { erro(x("e_resetEmail")); q("#eEmail").focus(); return; }
         try { await recuperar(email); ctx.avisar(x("resetOk")); } catch (e) { erro(e && e.code === "demo-reset" ? x("resetDemo") : msgErro(e)); }
       };
     };
@@ -395,8 +557,9 @@ window.criarConta = function (ctx) {
       if (fb) await new Promise(res => {
         let primeira = true;
         fb.A.onAuthStateChanged(fb.auth, async u => {
-          if (u) { usuario = { uid: u.uid, nome: (usuario && usuario.uid === u.uid && usuario.nome) || nomeDe(u), email: u.email || "" }; await puxarNuvem(); if (!primeira) ctx.aoEntrar && ctx.aoEntrar(); }
-          else usuario = null;
+          if (u && precisaConfirmar(u)) { pendente = u; usuario = null; if (!primeira) ctx.rerender(); }
+          else if (u) { pendente = null; usuario = { uid: u.uid, nome: (usuario && usuario.uid === u.uid && usuario.nome) || nomeDe(u), email: u.email || "" }; await puxarNuvem(); if (!primeira) ctx.aoEntrar && ctx.aoEntrar(); }
+          else { usuario = null; if (!pendente || !pendente.local) pendente = null; }
           if (primeira) { primeira = false; res(); }
         });
       });

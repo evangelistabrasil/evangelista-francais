@@ -1,8 +1,8 @@
-# Configurar contas, pagamento e anúncios — Evangelista Français
+# Configurar contas, pagamento e anúncios — EVANS, Curso de Francês
 
 O código já está pronto. Faltam só as configurações que **dependem das suas contas** (Firebase, Google Play e AdMob). Enquanto elas não forem feitas, o app funciona em **modo demonstração**: as contas ficam só no aparelho, o login com Google fica desativado e, no site, o bloqueio Premium mostra botões “Simular anúncio / Simular compra”.
 
-> ⚠️ **Importante:** o app Android **não abre** sem o arquivo `android/app/google-services.json` (passo 1.6). Faça a parte 1 antes de compilar o APK.
+> ⚠️ **Importante:** o app Android **não abre** sem o arquivo `android/app/google-services.json` (passo 1.6). Para testar antes disso, use `./testar-android.sh`, que cria um provisório só durante a compilação.
 
 ---
 
@@ -12,12 +12,17 @@ O código já está pronto. Faltam só as configurações que **dependem das sua
 2. **Authentication → Começar → Método de login** e ative:
    - **E-mail/senha**
    - **Google** (escolha seu e-mail de suporte)
+   Ainda em **Authentication**:
+   - **Modelos → Verificação de endereço de e-mail**: troque o idioma do modelo para **português**, o nome do remetente para `EVANS — Curso de Francês` e salve. É o e-mail com o link que o aluno precisa tocar para confirmar a conta (o app só libera as lições depois disso).
+   - Faça o mesmo no modelo **Redefinição de senha**.
+   - **Configurações → Política de senha**: tamanho mínimo **6**, sem exigir tipos de caractere (o aluno pode usar símbolos à vontade). Modo **Exigir**.
+   - **Configurações → Ações do usuário**: deixe **Proteção contra enumeração de e-mail** ligada.
 3. **Firestore Database → Criar banco de dados** → modo **produção** → região `eur3 (europe-west)`.
    Depois, na aba **Regras**, apague tudo, cole o conteúdo do arquivo `firestore.rules` deste projeto e clique em **Publicar**.
 4. **Configurações do projeto (engrenagem) → Seus apps → ícone `</>` (Web)** → apelido `site` → registrar.
    Copie os valores de `firebaseConfig` e cole em **`www/config.js`**, dentro de `firebase: { ... }`.
 5. Ainda em **Seus apps → Adicionar app → Android**:
-   - Nome do pacote: `io.github.evangelistabrasil.francaishps`
+   - Nome do pacote: `com.evangelistapsilva.evans`
    - **SHA-1** da sua chave de assinatura. No terminal:
      ```bash
      keytool -list -v -keystore ~/CAMINHO/DA/SUA/francais.jks | grep SHA1
@@ -55,7 +60,7 @@ O código já está pronto. Faltam só as configurações que **dependem das sua
 
 ## 3. AdMob (anúncios premiados)
 
-1. Entre em <https://admob.google.com> → **Apps → Adicionar app** → Android → (se ainda não estiver na loja, escolha “não está publicado”) → nome *Evangelista Français*.
+1. Entre em <https://admob.google.com> → **Apps → Adicionar app** → Android → (se ainda não estiver na loja, escolha “não está publicado”) → nome *EVANS — Curso de Francês*.
 2. Copie o **ID do app** (`ca-app-pub-XXXXXXXX~YYYYYYYY`) e troque no arquivo
    `android/app/src/main/AndroidManifest.xml`, na linha `com.google.android.gms.ads.APPLICATION_ID`.
 3. **Blocos de anúncios → Adicionar → Premiado** → nome `licao_premiada` → recompensa `1 lição`.
@@ -94,6 +99,21 @@ Teste num celular virtual **com Google Play** (o seu laboratório):
 - criar conta com e-mail e entrar com Google;
 - abrir uma lição do B1 → **Assistir anúncio** (aparece “Test Ad”) → a lição é liberada;
 - **Liberar B1 a C2** com uma conta de teste de licença → compra de teste.
+
+---
+
+## 6. Publicar na Play Store — roteiro completo
+
+1. **Configurar as contas** (partes 1 a 3 acima): Firebase, produto `evangelista_premium_b1_c2` e AdMob.
+2. **Ligar o modo de verdade:** `MODO_TESTE = false` em `www/app.js` e `anunciosDeTeste: false` em `www/config.js`.
+3. **Testar com Firebase real** no seu celular (`./testar-android.sh usb`): criar conta, receber o e-mail, confirmar, entrar com Google, fechar e abrir o app (o progresso volta da nuvem).
+4. **Gerar o AAB assinado** pelo GitHub (tag `v1.0.0`) ou no terminal com a sua chave `francais.jks`.
+5. **Play Console → Criar app** (se ainda não criou) e preencher **Conteúdo do app**: política de privacidade, anúncios, segurança dos dados, exclusão de conta, classificação de conteúdo (questionário IARC), público-alvo (a partir de 13 anos é o mais simples por causa dos anúncios), app de notícias: não.
+6. **Página da loja:** nome (até 30 caracteres), descrição curta (80), descrição completa, ícone 512×512, imagem de destaque 1024×500 e pelo menos 2 capturas de tela do celular.
+7. **Teste interno → Criar versão → enviar o AAB** (ou `~/enviar_play.py`). Os testadores convidados instalam pelo link.
+8. Copie o **SHA-1 da chave de assinatura do app** (Integridade do app) para o Firebase e baixe o `google-services.json` de novo (sem isso o Google falha na versão da loja).
+9. Contas pessoais novas precisam de **teste fechado com pelo menos 12 testadores por 14 dias** antes de pedir o acesso à produção.
+10. **Produção → Criar versão → enviar para revisão.** A revisão costuma levar de alguns dias a uma semana.
 
 ---
 

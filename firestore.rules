@@ -3,9 +3,13 @@ rules_version = '2';
 // Cada aluno só pode ler e gravar o próprio documento em /alunos/{uid}.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // só contas com e-mail confirmado (o login com Google já vem confirmado)
+    function dono(uid) {
+      return request.auth != null && request.auth.uid == uid && request.auth.token.email_verified == true;
+    }
     match /alunos/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read, delete: if dono(uid);
+      allow create, update: if dono(uid)
         && request.resource.data.keys().hasOnly(['nome', 'email', 'estado', 'atualizado', 'premiumNoAparelho', 'licoesPorAnuncio', 'idioma'])
         && request.resource.data.estado is string
         && request.resource.data.estado.size() < 500000;

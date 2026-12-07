@@ -1,4 +1,4 @@
-package io.github.evangelistabrasil.francaishps;
+package com.evangelistapsilva.evans;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

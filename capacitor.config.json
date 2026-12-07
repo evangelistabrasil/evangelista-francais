@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.evangelistabrasil.francaishps",
-  "appName": "Evangelista Français",
+  "appId": "com.evangelistapsilva.evans",
+  "appName": "EVANS",
   "webDir": "www",
   "android": {
     "allowMixedContent": true

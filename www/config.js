@@ -1,16 +1,18 @@
-// Evangelista Français — configuração de contas, pagamentos e anúncios.
+// EVANS — Curso de Francês: configuração de contas, pagamentos e anúncios.
+// Projeto Firebase: curso-de-frances-evans (a chave web do Firebase é pública por natureza;
+// a segurança vem das regras do Firestore e da confirmação de e-mail).
 // Preencha com os dados do SEU projeto. Veja o guia CONFIGURAR-CONTAS-E-PAGAMENTOS.md.
 // Enquanto "firebase.apiKey" estiver vazio, o app funciona em MODO DEMONSTRAÇÃO:
 // as contas ficam só no aparelho e o login com Google fica desativado.
 window.EF_CONFIG = {
   // Firebase → Configurações do projeto → Seus apps → App da Web → "firebaseConfig"
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyDihKDlBMbacsggv54Me1SFy6nPF5MkPoI",
+    authDomain: "curso-de-frances-evans.firebaseapp.com",
+    projectId: "curso-de-frances-evans",
+    storageBucket: "curso-de-frances-evans.firebasestorage.app",
+    messagingSenderId: "198610549598",
+    appId: "1:198610549598:web:e89d0dd8e8e60d4ae6adcf"
   },
   firebaseVersao: "12.19.0",
 
@@ -29,5 +31,5 @@ window.EF_CONFIG = {
   primeiraLicaoPaga: 41,
 
   // Link da página do app na Play Store (usado no site)
-  linkPlayStore: "https://play.google.com/store/apps/details?id=io.github.evangelistabrasil.francaishps"
+  linkPlayStore: "https://play.google.com/store/apps/details?id=com.evangelistapsilva.evans"
 };

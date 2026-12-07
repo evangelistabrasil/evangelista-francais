@@ -57,7 +57,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: saida/*
-          body: "Evangelista Français ${{ env.VERSAO_NOME }} — Made by Evangelista P. Silva"
+          body: "EVANS — Curso de Francês ${{ env.VERSAO_NOME }} — Made by Evangelista P. Silva"
 
   site:
     runs-on: ubuntu-latest

@@ -10,7 +10,7 @@ const nivelDe = l => NIVEIS.find(n => l.id >= n.de && l.id <= n.ate) || NIVEIS[0
 const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
 const corLinha = c => document.documentElement.style.setProperty("--c", c);
 // MODO_TESTE = true libera todas as lições para testar. Para bloquear de novo, troque para false.
-const MODO_TESTE = true;
+const MODO_TESTE = false;
 const nivelLiberado = n => { if (MODO_TESTE) return true; const i = NIVEIS.indexOf(n); return i <= 0 || doNivel(NIVEIS[i - 1]).every(feita); };
 const liberada = l => nivelLiberado(nivelDe(l));
 const txtNivel = (k, n) => { const i = NIVEIS.indexOf(n), ant = NIVEIS[Math.max(0, i - 1)]; return t(k).replace("{ant}", ant.cod).replace("{niv}", n.cod); };
@@ -48,7 +48,11 @@ const ICONES = {
   broto: '<path d="M12 20v-8"/><path d="M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5zM12 14.5c0-3-2-5-6-5 0 3.5 2 5 6 5z" class="p"/>',
   medalha: '<path d="M8 3.5l2.5 6M16 3.5l-2.5 6"/><circle cx="12" cy="15" r="5.5" class="p"/>',
   diamante: '<path d="M7 4.5h10l3.5 5L12 20 3.5 9.5z" class="p"/><path d="M3.5 9.5h17M9.5 4.5L8 9.5l4 10.5 4-10.5-1.5-5"/>',
-  coroa: '<path d="M4 8l4 4 4-7 4 7 4-4-1.5 11h-13z" class="p"/>'
+  coroa: '<path d="M4 8l4 4 4-7 4 7 4-4-1.5 11h-13z" class="p"/>',
+  dialogo: '<path d="M3.5 6A2.5 2.5 0 0 1 6 3.5h7A2.5 2.5 0 0 1 15.5 6v4a2.5 2.5 0 0 1-2.5 2.5H8l-3 2.6v-2.7A2.5 2.5 0 0 1 3.5 10z" class="p"/><path class="b2" d="M18 8.5h.4a2 2 0 0 1 2 2v4.2a2 2 0 0 1-2 2v2.6l-3.1-2.6H12a2 2 0 0 1-2-1.7"/>',
+  vocab: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.2" class="p"/><path d="M6.8 15.6l2.6-7.2 2.6 7.2M7.7 13.2h3.4"/><circle cx="15.6" cy="14" r="1.7"/><path d="M17.3 12.1v3.5"/>',
+  gramatica: '<path d="M5 8h3.1a2 2 0 1 1 3.8 0H15v3.1a2 2 0 1 1 0 3.8V18H5z" class="p"/>',
+  exercicios: '<circle cx="12" cy="12" r="8.3" class="p"/><circle cx="12" cy="12" r="4.4"/><circle class="mira" cx="12" cy="12" r=".9"/><path class="dardo" d="M12 12l6.6-6.6M16.1 5.4h2.5v2.5"/>'
 };
 const ico = (n, cls = "") => `<svg class="ic ic-${n} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
 const RANK_ICO = ["broto", "medalha", "medalha", "medalha", "diamante", "coroa"];
@@ -227,18 +231,30 @@ $("#btIdioma").onclick = () => { S.lang = S.lang === "pt" ? "es" : "pt"; salvar(
 $("#btVoltar").onclick = () => history.back();
 document.querySelectorAll(".abas button").forEach(b => b.onclick = () => { location.hash = b.dataset.rota; });
 
-const MARCA = (() => {
-  // símbolo: dois triângulos de "play" sobrepostos (avançar) · nome em duas linhas
-  const letras = (txt, cls) => [...txt].map((c, i) => `<span class="${cls}" style="--i:${i}">${c}</span>`).join("");
-  return `<span class="marca" aria-label="Evangelista Français">
-  <svg class="play" viewBox="0 0 48 48" aria-hidden="true">
-    <path class="tri-tras" d="M7 7 L29 24 L7 41 Z"/>
-    <path class="tri-frente" d="M17 5 L42 24 L17 43 Z"/>
-    <path class="tri-brilho" d="M20 11 L34 22"/>
-  </svg>
-  <span class="nome" aria-hidden="true"><span class="l1">${letras("EVANGELISTA", "lt")}</span><span class="l2">${letras("FRANÇAIS", "lt")}</span></span>
+// giro da logo: uma volta por vez, sem reiniciar a abertura
+document.addEventListener("mouseover", e => {
+  const m = e.target.closest && e.target.closest(".marca"); if (!m || (e.relatedTarget && m.contains(e.relatedTarget))) return;
+  m.querySelectorAll(".giro3d").forEach(g => {
+    if (g.classList.contains("girando")) return;
+    g.classList.add("girando");
+    const fim = e => { if (e.target !== g) return; g.classList.remove("girando"); g.removeEventListener("animationend", fim); };
+    g.addEventListener("animationend", fim);
+  });
+});
+const MARCA = () => {
+  // símbolo: dois triângulos de "play" em 3D (camadas empilhadas em profundidade) · EVANS + Curso de Francês
+  const letras = (txt, cls) => [...txt].map((c, i) => `<span class="${cls}" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
+  // cada letra de EVANS: face da frente + 8 camadas para trás (espessura 3D, como as setas)
+  const letras3d = txt => [...txt].map((c, i) => `<span class="lt3" style="--i:${i}"><b>${c}</b>${Array.from({ length: 8 }, (_, z) => `<i style="--z:${z + 1}">${c}</i>`).join("")}</span>`).join("");
+  const sub = S.lang === "es" ? "Curso de Francés" : "Curso de Francês";
+  return `<span class="marca" aria-label="EVANS — ${sub}">
+  <span class="play3d" aria-hidden="true"><span class="giro3d"><span class="cena3d">
+    <span class="pr tras">${Array.from({ length: 11 }, (_, z) => `<i style="--z:${z}"></i>`).join("")}</span>
+    <span class="pr frente">${Array.from({ length: 11 }, (_, z) => `<i style="--z:${z}"></i>`).join("")}</span>
+  </span></span><span class="sombra3d"></span></span>
+  <span class="nome" aria-hidden="true"><span class="l1 nome3d"><span class="giro3d"><span class="cena-nome">${letras3d("EVANS")}</span></span></span><span class="l2">${letras(sub, "lt")}</span></span>
 </span>`;
-})();
+};
 function moverIndicador() {
   const nav = $("#abas"), a = nav && nav.querySelector("button.ativa"), ind = $("#indicador");
   if (!a || !ind) return;
@@ -247,14 +263,14 @@ function moverIndicador() {
 }
 window.addEventListener("resize", () => moverIndicador());
 function cabecalho(titulo, voltar) {
-  $("#titulo").innerHTML = titulo || MARCA;
+  $("#titulo").innerHTML = titulo || MARCA();
   $("#btVoltar").hidden = !voltar;
   const base = (location.hash.slice(1) || "inicio").split("/")[0];
   document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("ativa", b.dataset.rota === base || (base === "licao" && b.dataset.rota === "inicio")));
   moverIndicador();
   window.scrollTo(0, 0);
 }
-const rodape = () => `<p class="rodape"><span class="ass">Evangelista Français</span><br>Made by Evangelista P. Silva<br>${esc(t("sobre"))}<br><a href="privacidade.html" style="color:inherit">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></p>`;
+const rodape = () => `<p class="rodape"><span class="ass">EVANS — Curso de Francês</span><br>Made by Evangelista P. Silva<br>${esc(t("sobre"))}<br><a href="privacidade.html" style="color:inherit">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></p>`;
 const estrelas = n => { const k = n >= 90 ? 3 : n >= 70 ? 2 : n >= 50 ? 1 : 0; return `<span class="est" aria-label="${k}/3">${[0, 1, 2].map(i => ico("estrela", i < k ? "on" : "")).join("")}</span>`; };
 
 // ---------- tela inicial ----------
@@ -321,7 +337,7 @@ function licao(id, aba) {
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
   const abas = ["dialogo", "vocab", "gramatica", "exercicios"];
-  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${t(a)}</button>`).join("")}</div><div id="conteudo"></div>`;
+  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${ico(a)}${t(a)}</button>`).join("")}</div><div id="conteudo"></div>`;
   tela.querySelectorAll(".sub button").forEach(b => b.onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/" + b.dataset.a); });
   const c = $("#conteudo");
   if (aba === "vocab") return vocab(l, c);

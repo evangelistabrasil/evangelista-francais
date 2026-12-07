@@ -1015,3 +1015,249 @@ a.bt3d{text-decoration:none}
   @keyframes lt-brilho{0%,68%{background-position:100% 0}88%,100%{background-position:0 0}}
   .marca:hover .tri-frente{animation:tri-avanca .9s cubic-bezier(.5,0,.3,1)}
 }
+
+/* LOGO 3b: EVANS + Curso de Francês */
+.marca .nome{gap:2px}
+.marca .nome .l1{font-size:1.62rem;line-height:.9;letter-spacing:.16em;font-stretch:90%}
+.marca .nome .l2{font:700 .72rem/1 var(--display);letter-spacing:.11em;text-transform:uppercase;font-stretch:90%}
+.marca .nome .l2 .lt{background:linear-gradient(100deg,#FFB3A6 0 40%,#fff 50%,#FFB3A6 60% 100%);background-size:400% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){.marca .nome .l2 .lt{background:none;color:#FFB3A6}}
+
+/* =====================================================================
+   LOGO 3D: triângulos com espessura real (camadas em translateZ)
+   ===================================================================== */
+.play3d{position:relative;flex:none;width:48px;height:46px;perspective:130px;perspective-origin:50% 40%}
+.giro3d{position:absolute;inset:0;transform-style:preserve-3d}
+.cena3d{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(-30deg) rotateX(8deg)}
+.pr{position:absolute;top:1px;width:32px;height:44px;transform-style:preserve-3d}
+.pr.tras{left:0;transform:translateZ(-6px)}
+.pr.frente{left:13px;transform:translateZ(6px)}
+.pr i{position:absolute;inset:0;clip-path:path("M4.5 3.2 Q2 1.6 2 4.6 L2 39.4 Q2 42.4 4.5 40.8 L29.2 24.4 Q31.2 22 29.2 19.6 Z");transform:translateZ(calc(var(--z) * -1.3px));filter:brightness(calc(1 - var(--z) * .045))}
+/* laterais (camadas de trás) mais escuras, frente com degradê e brilho */
+.pr.tras i{background:#8E2620}
+.pr.tras i[style*="--z:0"]{background:linear-gradient(135deg,#F0645A 0%,#D9433A 55%,#B5302A 100%)}
+.pr.frente i{background:#C2402F}
+.pr.frente i[style*="--z:0"]{background:linear-gradient(120deg,#FFB4A3 0%,#FF7A64 32%,#FF5A47 60%,#E8443A 100%);background-size:220% 220%;background-position:0 0}
+.pr.frente i[style*="--z:0"]::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,transparent 58%);background-size:300% 100%;background-position:120% 0}
+.pr.tras i[style*="--z:1"],.pr.frente i[style*="--z:1"]{filter:brightness(1.35)}
+.sombra3d{position:absolute;left:6px;right:2px;bottom:-5px;height:7px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,10,40,.55),transparent);filter:blur(1px)}
+
+/* EVANS em relevo coral */
+.marca .nome .l1{filter:drop-shadow(1px 1px 0 #FF8A75) drop-shadow(1px 1px 0 #E8553B) drop-shadow(1px 1px 0 #B5302A) drop-shadow(0 4px 6px rgba(0,20,60,.45))}
+
+@media (prefers-reduced-motion:no-preference){
+  /* abertura: os triângulos vêm do fundo girando */
+  .cena3d{animation:cena-entra 1.1s cubic-bezier(.3,1.3,.5,1) both,cena-gira 6s ease-in-out 1.1s infinite alternate}
+  @keyframes cena-entra{0%{transform:translateZ(-120px) rotateY(-220deg) rotateX(20deg) scale(.2)}100%{transform:rotateY(-40deg) rotateX(10deg)}}
+  /* depois: balança em 3D mostrando a espessura */
+  @keyframes cena-gira{0%{transform:rotateY(-40deg) rotateX(10deg)}50%{transform:rotateY(0deg) rotateX(-6deg)}100%{transform:rotateY(40deg) rotateX(8deg)}}
+  /* o triângulo da frente "dá play": avança em profundidade e para a direita */
+  .pr.frente{animation:frente-play 3.2s cubic-bezier(.5,0,.3,1) 1.4s infinite}
+  @keyframes frente-play{0%,62%,100%{transform:translateZ(6px)}72%{transform:translateZ(14px) translateX(4px) scale(1.06)}82%{transform:translateZ(5px) translateX(-1px)}}
+  .pr.tras{animation:tras-play 3.2s cubic-bezier(.5,0,.3,1) 1.5s infinite}
+  @keyframes tras-play{0%,62%,100%{transform:translateZ(-6px)}74%{transform:translateZ(-1px) translateX(2px)}}
+  /* luz que acompanha o giro */
+  .pr.frente i[style*="--z:0"]{animation:face-luz 6s ease-in-out 1.1s infinite alternate}
+  @keyframes face-luz{from{background-position:0 0}to{background-position:100% 100%}}
+  .pr.frente i[style*="--z:0"]::after{animation:face-reflexo 3.2s ease-in-out 1.4s infinite}
+  @keyframes face-reflexo{0%,60%{background-position:120% 0}85%,100%{background-position:-30% 0}}
+  .sombra3d{animation:sombra-move 6s ease-in-out 1.1s infinite alternate}
+  @keyframes sombra-move{from{transform:translateX(-2px) scaleX(.9)}to{transform:translateX(3px) scaleX(1.05)}}
+  /* EVANS: letras sobem e depois flutuam em onda */
+  .marca .nome .l1 .lt{animation:lt-sobe .5s cubic-bezier(.3,1.6,.5,1) calc(.4s + var(--i)*.07s) both,lt-brilho 4s ease-in-out calc(1.6s + var(--i)*.05s) infinite,l1-onda 3.2s ease-in-out calc(1.5s + var(--i)*.12s) infinite}
+  @keyframes l1-onda{0%,100%{transform:translateY(0)}40%{transform:translateY(-2px)}}
+  .giro3d.girando{animation:giro-volta 1.2s cubic-bezier(.3,1.2,.5,1)}
+  @keyframes giro-volta{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+}
+.topo .play3d,.topo .marca{overflow:visible}
+
+/* ================= ÍCONES 2: coloridos, com volume e vida ================= */
+.defs-ic{position:absolute;width:0;height:0;overflow:hidden}
+/* menu inferior */
+.abas button svg.ni{width:30px;height:30px;stroke:none;fill:none;overflow:visible;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28)) saturate(.75) brightness(.92);transition:filter .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.abas button.ativa svg.ni{stroke:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3)) drop-shadow(0 0 8px color-mix(in srgb,var(--c) 55%,transparent)) saturate(1.1)}
+.abas button:hover svg.ni{filter:drop-shadow(0 3px 0 rgba(0,0,0,.3)) saturate(1)}
+.abas button.ativa svg.ni *{stroke-dasharray:none;animation:none}
+.ni *{transform-box:fill-box}
+.ni .folha{opacity:0;transform-origin:0 50%}
+.ni .brilho,.ni .faisca{opacity:0;transform-origin:center}
+.ni .visto{stroke-dasharray:1;stroke-dashoffset:0}
+.ni .anel{transform-origin:50% 100%}
+.ni .c-tras{transform-origin:50% 100%;transform:rotate(10deg)}
+.ni .c-frente{transform-origin:30% 100%}
+.ni .pt{transform-origin:center}
+.ni .taca{transform-origin:50% 100%}
+/* cores do brilho do botão ativo por aba */
+.abas button[data-rota="inicio"]{--ni:#3FC6F0}.abas button[data-rota="plano"]{--ni:#FF7A6B}.abas button[data-rota="cartoes"]{--ni:#FFC23D}.abas button[data-rota="tutora"]{--ni:#2FD08A}.abas button[data-rota="progresso"]{--ni:#FFC23D}
+.abas button.ativa svg.ni{filter:drop-shadow(0 3px 0 rgba(0,0,0,.3)) drop-shadow(0 0 9px color-mix(in srgb,var(--ni) 70%,transparent))}
+
+/* ícones pequenos com cor */
+.ic-chama .p{fill:url(#gFogo)!important;fill-opacity:1!important}
+.ic.fogo{color:#FF8A3D}
+.ic-estrela.on .p,.estrelas .ic.on .p,summary .ic-estrela.on .p{fill:url(#gOuro)!important;fill-opacity:1!important}
+.ic-estrela.on{color:#F5A623}
+.ic-trofeu .p{fill:url(#gOuro);fill-opacity:1}
+.trofeu-g .ic{color:#F5A623}
+.ic-cadeado{color:#B9C8E2}
+.ic-cadeado rect{fill:url(#gAco);fill-opacity:.9}
+.ic-aberto rect{fill:url(#gOuro);fill-opacity:.95}
+.ic-aberto{color:#FFC23D}
+.ic-calendario{fill:none}
+.ic.cal rect{fill:url(#gCoral);fill-opacity:.35}
+.ic-engrenagem circle{fill:url(#gAqua);fill-opacity:.7}
+.rk{box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent)}
+.rk .ic .p{fill-opacity:1}
+.rk::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;pointer-events:none}
+.rk{position:relative;overflow:hidden}
+
+/* abas da lição com ícones */
+.sub button{display:inline-flex;align-items:center;gap:7px}
+.sub button .ic{width:1.25em;height:1.25em;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.sub button[data-a="dialogo"]{--t:#3FC6F0}.sub button[data-a="vocab"]{--t:#FFC23D}.sub button[data-a="gramatica"]{--t:#C79BFF}.sub button[data-a="exercicios"]{--t:#FF7A6B}
+.sub button .ic{color:var(--t)}
+.sub button .ic .p{fill:var(--t);fill-opacity:.3}
+.sub button.ativa{background:var(--t);border-color:var(--t);color:#0B1530}
+.sub button.ativa .ic{color:#0B1530}
+.sub button.ativa .ic .p{fill:#fff;fill-opacity:.55}
+.sub button.ativa .ic{transform:scale(1.15) rotate(-6deg)}
+
+@media (prefers-reduced-motion:no-preference){
+  /* entrada do menu: cada ícone pula em sequência */
+  .abas button svg.ni{animation:ni-entra .7s cubic-bezier(.3,1.7,.5,1) both}
+  .abas button:nth-of-type(2) svg.ni{animation-delay:.08s}.abas button:nth-of-type(3) svg.ni{animation-delay:.16s}
+  .abas button:nth-of-type(4) svg.ni{animation-delay:.24s}.abas button:nth-of-type(5) svg.ni{animation-delay:.32s}
+  @keyframes ni-entra{0%{transform:translateY(18px) scale(.3) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+  .abas button.ativa svg.ni{animation:ni-ativa 3.2s ease-in-out infinite}
+  @keyframes ni-ativa{0%{transform:scale(1) translateY(0)}6%{transform:scale(1.28,.82) translateY(2px)}14%{transform:scale(.9,1.15) translateY(-7px)}22%{transform:scale(1.12) translateY(0)}28%,100%{transform:scale(1.12) translateY(0)}}
+  .abas button:hover:not(.ativa) svg.ni{animation:balanca .6s ease-in-out}
+
+  /* Lições: a página vira e a estrela brilha */
+  .ativa .ni .folha,.abas button:hover .ni .folha{animation:folha 3.2s ease-in-out infinite}
+  @keyframes folha{0%,30%{opacity:0;transform:scaleX(1)}34%{opacity:.95;transform:scaleX(1)}52%{opacity:.95;transform:scaleX(-1)}58%,100%{opacity:0;transform:scaleX(-1)}}
+  .ativa .ni .brilho{animation:cintila 3.2s ease-in-out .9s infinite}
+  @keyframes cintila{0%,40%{opacity:0;transform:scale(0) rotate(0)}55%{opacity:1;transform:scale(1.3) rotate(90deg)}75%,100%{opacity:0;transform:scale(0) rotate(180deg)}}
+  /* Plano: argolas pulam e o visto se desenha */
+  .ativa .ni .visto,.abas button:hover .ni .visto{animation:visto 3.2s ease-out infinite}
+  @keyframes visto{0%,8%{stroke-dashoffset:1}30%,100%{stroke-dashoffset:0}}
+  .ativa .ni .anel{animation:anel 3.2s ease-in-out infinite}
+  .ativa .ni .a2{animation-delay:.12s}
+  @keyframes anel{0%,40%,100%{transform:none}46%{transform:translateY(-2.5px) scaleY(1.1)}54%{transform:none}}
+  /* Cartões: a carta da frente se ergue e vira */
+  .ativa .ni .c-frente,.abas button:hover .ni .c-frente{animation:carta 3.2s cubic-bezier(.4,0,.2,1) infinite}
+  @keyframes carta{0%,30%{transform:none}42%{transform:translate(-1.5px,-3px) rotate(-14deg)}58%{transform:translate(-1px,-2px) rotate(-10deg)}70%,100%{transform:none}}
+  .ativa .ni .c-tras{animation:carta-tras 3.2s ease-in-out infinite}
+  @keyframes carta-tras{0%,30%,70%,100%{transform:rotate(10deg)}45%{transform:rotate(18deg) translateX(1px)}}
+  /* Tutora: três pontinhos digitando */
+  .ativa .ni .pt,.abas button:hover .ni .pt{animation:digita 1.3s ease-in-out infinite}
+  .ni .p2{animation-delay:.15s!important}.ni .p3{animation-delay:.3s!important}
+  @keyframes digita{0%,60%,100%{transform:translateY(0);opacity:.75}30%{transform:translateY(-2.4px);opacity:1}}
+  /* Progresso: a taça balança e solta faíscas */
+  .ativa .ni .taca,.abas button:hover .ni .taca{animation:taca 3.2s ease-in-out infinite}
+  @keyframes taca{0%,30%,100%{transform:none}38%{transform:rotate(-9deg)}46%{transform:rotate(7deg)}54%{transform:rotate(-3deg)}60%{transform:none}}
+  .ativa .ni .faisca{animation:cintila 3.2s ease-in-out .5s infinite}
+  .ativa .ni .f2{animation-delay:1.1s}
+
+  /* ícones pequenos */
+  .ic-estrela.on{animation:est-pisca 3.5s ease-in-out infinite;transform-origin:center}
+  .est .ic.on:nth-child(2){animation-delay:.25s}.est .ic.on:nth-child(3){animation-delay:.5s}
+  @keyframes est-pisca{0%,80%,100%{transform:none;filter:none}88%{transform:scale(1.3) rotate(18deg);filter:drop-shadow(0 0 4px #FFC23D)}}
+  .ic-trofeu{animation:taca 4s ease-in-out infinite;transform-origin:50% 100%}
+  .trofeu-g .ic{filter:drop-shadow(0 0 14px rgba(255,194,61,.55))}
+  .ic-cadeado{transform-origin:50% 30%}
+  .licao.bloq:hover .ic-cadeado,.chip.bloq:hover .ic-cadeado,.nivel.trancado .selo:hover .ic-cadeado{animation:tranca .5s ease-in-out}
+  @keyframes tranca{20%{transform:rotate(-16deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
+  .ic-aberto path{animation:abre .8s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:0 100%}
+  @keyframes abre{0%{transform:translateY(3px)}100%{transform:none}}
+  .ic-engrenagem{animation:gira 8s linear infinite}
+  details[open] > summary .ic-engrenagem{animation-duration:2s}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .ic.cal{animation:balanca 3s ease-in-out infinite}
+  .rk::after{animation:rk-brilho 4s ease-in-out infinite}
+  @keyframes rk-brilho{0%,70%{background-position:150% 0}100%{background-position:-60% 0}}
+  .rk .ic{animation:rk-flutua 3s ease-in-out infinite}
+  @keyframes rk-flutua{50%{transform:translateY(-1.5px) scale(1.06)}}
+  .som .ic-som .w{animation:onda 2.4s ease-in-out infinite}
+  .som .ic-som .w2{animation-delay:.2s}
+  .ic-seta.dir{animation:seta-vai 2s ease-in-out infinite}
+  @keyframes seta-vai{0%,60%,100%{transform:none}75%{transform:translateX(4px)}}
+
+  /* abas da lição */
+  .sub button.ativa{animation:none}
+  .sub button.ativa .ic{animation:sub-ic 2.6s ease-in-out infinite}
+  @keyframes sub-ic{0%,100%{transform:scale(1.15) rotate(-6deg)}50%{transform:scale(1.22) rotate(6deg) translateY(-1px)}}
+  .sub button:hover .ic{transform:scale(1.25) rotate(-10deg)}
+  .ic-dialogo .b2{animation:bolha-2 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:0 100%}
+  @keyframes bolha-2{0%,40%,100%{transform:none}55%{transform:translate(1px,-1.5px)}}
+  .ic-exercicios .dardo{transform-box:view-box;transform-origin:12px 12px}
+  .sub button.ativa .ic-exercicios .dardo{animation:dardo 2.6s cubic-bezier(.3,1.6,.5,1) infinite}
+  @keyframes dardo{0%,20%{transform:translate(5px,-5px);opacity:0}35%{transform:none;opacity:1}100%{transform:none}}
+}
+
+/* ================= CADASTRO 2: senha, Google e confirmação de e-mail ================= */
+.bt-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;padding:10px 18px;border-radius:999px;background:#fff;color:#1F1F1F;border:1px solid #747775;font:600 1rem/1.2 var(--texto,inherit);box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .15s,box-shadow .2s,background .2s}
+.bt-google:hover{background:#F2F6FC;box-shadow:0 4px 14px -4px rgba(66,133,244,.55)}
+.bt-google:active{transform:scale(.97)}
+.bt-google:disabled{opacity:.85;cursor:progress}
+.bt-google .g-logo{width:22px;height:22px;flex:none}
+.bt-google.carregando .g-logo{animation:gira 1s linear infinite}
+.bt-google:focus-visible{outline:3px solid #8AB4F8;outline-offset:3px}
+
+.e-senha-caixa{position:relative;display:block}
+.e-senha-caixa input{width:100%;padding-right:50px}
+.olho{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--brume)}
+.olho:hover,.olho.on{color:var(--c)}
+.olho svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.olho .risco{transition:stroke-dashoffset .25s;stroke-dasharray:23;stroke-dashoffset:0}
+.olho.on .risco{stroke-dashoffset:23}
+.olho:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+
+.forca{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:-4px 2px 0;align-items:center}
+.forca i{height:6px;border-radius:3px;background:var(--trilho);transition:background .3s,transform .3s}
+.forca span{grid-column:1/-1;font-size:.82rem;min-height:1.1em;color:var(--brume)}
+.forca[data-n="0"] i:nth-child(1){background:#FF5A6E}
+.forca[data-n="0"] span{color:#FF8C99}
+.forca[data-n="1"] i:nth-child(-n+2){background:#FFC23D}
+.forca[data-n="1"] span{color:#FFD36B}
+.forca[data-n="2"] i{background:#2FD08A}
+.forca[data-n="2"] span{color:#5EE3A8}
+.dica-senha{font-size:.84rem;color:var(--brume);margin:-4px 2px 0;line-height:1.4}
+
+.verificar .entrar-topo p b{color:var(--craie);word-break:break-all}
+.envelope{width:110px;height:110px;margin:0 auto}
+.envelope svg{width:100%;height:100%;overflow:visible}
+.env-corpo{fill:#FFE7A3;stroke:#F0A21C;stroke-width:2.5}
+.env-aba{fill:none;stroke:#F0A21C;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.env-selo{fill:#2FD08A;stroke:#0B1530;stroke-width:2.5}
+.env-ok{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14}
+@media (prefers-reduced-motion:no-preference){
+  .envelope svg{animation:env-voa 3s ease-in-out infinite}
+  @keyframes env-voa{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+  .env-selo{transform-box:fill-box;transform-origin:center;animation:env-selo .6s cubic-bezier(.3,1.8,.5,1) .4s both}
+  @keyframes env-selo{from{transform:scale(0)}to{transform:scale(1)}}
+  .env-ok{animation:env-ok .4s ease-out .9s both}
+  @keyframes env-ok{from{stroke-dashoffset:14}to{stroke-dashoffset:0}}
+  .forca[data-n="2"] i{animation:forca-pula .4s cubic-bezier(.3,1.8,.5,1)}
+  .forca i:nth-child(2){animation-delay:.05s}.forca i:nth-child(3){animation-delay:.1s}
+  @keyframes forca-pula{50%{transform:scaleY(1.8)}}
+}
+
+/* ================= NOME EVANS EM 3D (mesmo movimento das setas) ================= */
+.marca .nome{filter:none}
+.marca .nome .l1{filter:none}
+.marca .nome .l2{filter:drop-shadow(0 2px 0 rgba(10,42,94,.7))}
+.nome3d{display:block;perspective:420px;perspective-origin:50% 40%}
+.nome3d .giro3d{position:relative;inset:auto;display:inline-block;transform-style:preserve-3d}
+.cena-nome{display:inline-flex;transform-style:preserve-3d;transform:rotateY(-14deg) rotateX(6deg);transform-origin:50% 55%}
+.lt3{position:relative;display:inline-block;transform-style:preserve-3d}
+.lt3 b,.lt3 i{font:inherit;font-style:normal;letter-spacing:inherit;display:block}
+.lt3 b{position:relative;background:linear-gradient(175deg,#FFFFFF 0%,#FFF3EE 45%,#FFC9BC 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateZ(0)}
+.lt3 i{position:absolute;inset:0;color:hsl(4 78% calc(66% - var(--z) * 4.6%));transform:translateZ(calc(var(--z) * -1.05px))}
+.lt3 i:last-child{text-shadow:0 6px 8px rgba(0,15,45,.55)}
+@media (prefers-reduced-motion:no-preference){
+  .cena-nome{animation:cena-entra 1.1s cubic-bezier(.3,1.3,.5,1) both,nome-gira 6s ease-in-out 1.1s infinite alternate}
+  /* mesmo balanço das setas, só um pouco mais suave porque a palavra é larga */
+  @keyframes nome-gira{0%{transform:rotateY(-32deg) rotateX(10deg)}50%{transform:rotateY(0deg) rotateX(-6deg)}100%{transform:rotateY(32deg) rotateX(8deg)}}
+  .lt3{animation:l1-onda 3.2s ease-in-out calc(1.5s + var(--i)*.12s) infinite}
+  .lt3 b{background-size:300% 100%;background-image:linear-gradient(100deg,#FFF3EE 0 42%,#fff 48%,#FFD0C4 52%,#FFF3EE 58% 100%);background-position:100% 0;animation:nome-luz 4s ease-in-out calc(1.6s + var(--i)*.08s) infinite}
+  @keyframes nome-luz{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+}
