@@ -887,3 +887,131 @@ a.bt3d{text-decoration:none}
 .avatar{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--c);color:var(--ink);font:800 1.4rem var(--display)}
 .conta-plano{padding:10px 12px;border-radius:12px;background:var(--nuit);font-weight:600}
 .conta-plano.premium{background:linear-gradient(135deg,#FFD25C33,#FF9F1C33);color:#FFD25C}
+
+/* =====================================================================
+   LOGO: escotilha (hublot) + nome fluido
+   ===================================================================== */
+.marca{display:inline-flex;align-items:center;gap:10px;max-width:100%;cursor:default}
+.hublot{flex:none;width:46px;height:46px;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.hb-rebites circle{fill:#7A4A0C;opacity:.75}
+.hb-agua1{fill:url(#hbAgua)}
+.hb-agua2{fill:#4FC7EE;opacity:.7}
+.hb-peixe{fill:#FF7F5C;opacity:0}
+.hb-bolhas circle{fill:none;stroke:#E6FAFF;stroke-width:.7;opacity:0}
+.hb-e{font:800 17px var(--display);fill:#fff;stroke:#0A2A5E;stroke-width:2.6;paint-order:stroke;stroke-linejoin:round}
+.hb-brilho{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.55}
+.marca .mt{display:grid;grid-template-columns:auto auto;align-items:end;column-gap:7px;line-height:1;position:relative}
+.marca .m1{font:800 1.34rem/1.05 var(--display);font-stretch:82%;letter-spacing:-.01em;
+  background:linear-gradient(100deg,#EEF2FF 0%,#EEF2FF 35%,#A8ECFF 45%,#FFE08A 52%,#EEF2FF 62%,#EEF2FF 100%);background-size:300% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.marca .m2{display:inline-flex;font:600 .95rem/1 var(--display);font-stretch:95%;padding-bottom:2px}
+.marca .m2 .lt{display:inline-block;background:linear-gradient(180deg,#9FE9FF,#FFD25C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.marca .ondinha{grid-column:1/-1;width:100%;height:7px;margin-top:4px;overflow:hidden}
+.marca .ondinha path{fill:none;stroke-width:2.4;stroke-linecap:round}
+.topo h1:has(.marca){overflow:visible}
+
+@media (prefers-reduced-motion:no-preference){
+  .hublot{animation:hb-entra .9s cubic-bezier(.3,1.5,.5,1) both}
+  @keyframes hb-entra{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+  .hb-rebites{transform-origin:24px 24px;transform-box:view-box;animation:hb-gira 30s linear infinite}
+  @keyframes hb-gira{to{transform:rotate(360deg)}}
+  .hb-onda1{animation:hb-mar 2.6s linear infinite}
+  .hb-onda2{animation:hb-mar 4s linear infinite reverse}
+  @keyframes hb-mar{from{transform:translateX(0)}to{transform:translateX(-24px)}}
+  .hb-e{transform-box:fill-box;transform-origin:center;animation:hb-boia 3s ease-in-out infinite}
+  @keyframes hb-boia{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-1.6px) rotate(4deg)}}
+  .hb-peixe{animation:hb-nada 9s ease-in-out 1.5s infinite}
+  @keyframes hb-nada{0%{opacity:0;transform:translate(46px,38px) scale(-1,1)}6%{opacity:1}40%{opacity:1;transform:translate(-6px,35px) scale(-1,1)}46%,100%{opacity:0;transform:translate(-14px,35px) scale(-1,1)}}
+  .hb-bolhas circle{animation:hb-bolha 3.2s ease-in infinite}
+  .hb-bolhas circle:nth-child(2){animation-delay:1.1s}
+  .hb-bolhas circle:nth-child(3){animation-delay:2.1s}
+  @keyframes hb-bolha{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}80%{opacity:.7}100%{opacity:0;transform:translateY(-22px)}}
+  .hb-brilho{animation:hb-reflexo 5s ease-in-out infinite}
+  @keyframes hb-reflexo{0%,100%{opacity:.25}50%{opacity:.7}}
+  .marca .m1{animation:m1-surge .9s cubic-bezier(.2,1.2,.4,1) .15s both,m1-brilho 7s ease-in-out 1.2s infinite}
+  @keyframes m1-surge{0%{clip-path:inset(100% 0 0 0);transform:translateY(10px)}100%{clip-path:inset(-20% 0 -20% 0);transform:none}}
+  @keyframes m1-brilho{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+  .marca .m2 .lt{animation:lt-surge .5s cubic-bezier(.3,1.6,.5,1) calc(.55s + var(--i)*.05s) both,lt-onda 3.2s ease-in-out calc(1.5s + var(--i)*.12s) infinite}
+  @keyframes lt-surge{0%{opacity:0;transform:translateY(12px) scale(.6)}100%{opacity:1;transform:none}}
+  @keyframes lt-onda{0%,100%{transform:translateY(0)}25%{transform:translateY(-2.5px) rotate(-3deg)}50%{transform:translateY(0)}}
+  .marca .ondinha path{animation:onda-corre 3s linear infinite,onda-desenha 1.2s ease-out .4s both}
+  @keyframes onda-corre{from{transform:translateX(0)}to{transform:translateX(-30px)}}
+  @keyframes onda-desenha{from{stroke-dasharray:0 260}to{stroke-dasharray:260 0}}
+  .marca:hover .hb-onda1{animation-duration:1.2s}
+  .marca:hover .hb-e{animation:hb-pulo .6s cubic-bezier(.3,1.7,.5,1)}
+  @keyframes hb-pulo{40%{transform:translateY(-5px) scale(1.1)}}
+  .marca:hover .m2 .lt{animation:lt-onda .7s ease-in-out calc(var(--i)*.05s)}
+}
+
+/* =====================================================================
+   LOGO 2: só os nomes — EVANGELISTA com água + Français cursivo
+   ===================================================================== */
+.marca{display:inline-flex;align-items:flex-end;gap:0;max-width:100%;cursor:default;position:relative;padding-right:6px}
+.marca .ev{width:clamp(150px,46vw,206px);height:auto;overflow:visible;filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 2px 0 #0A2A5E) drop-shadow(0 4px 10px rgba(0,30,80,.45))}
+.ev-txt,.ev-contorno{font-family:var(--display);font-weight:800;font-size:38px;font-stretch:78%;letter-spacing:0}
+.ev-contorno{fill:none;stroke:rgba(255,255,255,.9);stroke-width:.7;paint-order:stroke}
+.ev-bolhas circle{fill:none;stroke:#fff;stroke-width:.6;opacity:0}
+.fr-script{position:relative;display:inline-flex;margin:0 0 -7px -10px;transform:rotate(-7deg);transform-origin:left bottom;font:700 clamp(1.25rem,5.4vw,1.6rem)/1 "Dancing",cursive;white-space:nowrap}
+.fr-script .lt{display:inline-block;background:linear-gradient(170deg,#FFF1BF 0%,#FFD25C 40%,#FF9F1C 75%,#FF7A45 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #0A2A5E) drop-shadow(0 0 6px rgba(255,190,60,.35));padding:0 .02em}
+.brilho-estrela{position:absolute;right:-12px;top:-8px;width:12px;height:12px;fill:#FFF3B0;opacity:0}
+
+@media (prefers-reduced-motion:no-preference){
+  /* abertura: a água sobe dentro das letras */
+  .ev-nivel{animation:ev-enche 1.6s cubic-bezier(.25,.9,.3,1) .1s both,ev-mare 6s ease-in-out 1.8s infinite}
+  @keyframes ev-enche{from{transform:translateY(30px)}to{transform:translateY(0)}}
+  @keyframes ev-mare{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .ev-onda1{animation:ev-mar 2.4s linear infinite}
+  .ev-onda2{animation:ev-mar 3.8s linear infinite reverse}
+  @keyframes ev-mar{from{transform:translateX(0)}to{transform:translateX(40px)}}
+  .ev-bolhas circle{animation:ev-bolha 3.4s ease-in calc(1.4s + var(--k)*.55s) infinite}
+  @keyframes ev-bolha{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}85%{opacity:.6}100%{opacity:0;transform:translateY(-30px)}}
+  .ev-luz{animation:ev-reflexo 6s ease-in-out 2s infinite}
+  @keyframes ev-reflexo{0%{transform:skewX(-20deg) translateX(0)}40%,100%{transform:skewX(-20deg) translateX(330px)}}
+  .marca .ev{animation:ev-entra .8s cubic-bezier(.3,1.4,.5,1) both,ev-flutua 5s ease-in-out 1s infinite}
+  @keyframes ev-entra{from{opacity:0;transform:translateY(8px) scale(.94)}}
+  @keyframes ev-flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+  /* Français: escrito letra por letra, depois balança como onda */
+  .fr-script .lt{animation:fr-escreve .45s cubic-bezier(.3,1.6,.5,1) calc(.9s + var(--i)*.09s) both,fr-onda 3.6s ease-in-out calc(2.2s + var(--i)*.14s) infinite}
+  @keyframes fr-escreve{0%{opacity:0;transform:translateY(10px) rotate(-12deg) scale(.5)}100%{opacity:1;transform:none}}
+  @keyframes fr-onda{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-3px) rotate(-4deg)}60%{transform:translateY(1px) rotate(2deg)}}
+  .brilho-estrela{animation:estrela-pisca 3.6s ease-in-out 1.9s infinite;transform-origin:center}
+  @keyframes estrela-pisca{0%,100%{opacity:0;transform:scale(.3) rotate(0)}15%{opacity:1;transform:scale(1.2) rotate(45deg)}30%{opacity:0;transform:scale(.3) rotate(90deg)}}
+  .marca:hover .ev-onda1{animation-duration:1s}
+  .marca:hover .fr-script .lt{animation:fr-onda .8s ease-in-out calc(var(--i)*.05s)}
+}
+@media (prefers-reduced-motion:reduce){.ev-onda1 path,.ev-onda2 path{transform:none}}
+
+/* =====================================================================
+   LOGO 3: dois triângulos coral + nome em duas linhas
+   ===================================================================== */
+.marca{display:inline-flex;align-items:center;gap:10px;max-width:100%;cursor:default;padding:0}
+.marca .play{flex:none;width:42px;height:42px;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.tri-tras{fill:#D9433A;stroke:#D9433A;stroke-width:5;stroke-linejoin:round}
+.tri-frente{fill:#FF6F5E;fill-opacity:.88;stroke:#FF6F5E;stroke-opacity:.88;stroke-width:5;stroke-linejoin:round}
+.tri-brilho{fill:none;stroke:#FFD2C8;stroke-width:2.2;stroke-linecap:round;opacity:.0}
+.marca .nome{display:flex;flex-direction:column;justify-content:center;gap:1px;font:800 1.18rem/1 var(--display);font-stretch:85%;letter-spacing:.04em;color:#fff;filter:drop-shadow(0 2px 0 rgba(10,42,94,.7))}
+.marca .nome .l2{letter-spacing:.135em}
+.marca .nome .lt{display:inline-block}
+.topo h1:has(.marca){overflow:visible}
+
+@media (prefers-reduced-motion:no-preference){
+  /* abertura: os triângulos deslizam e se encaixam; as letras sobem */
+  .tri-tras{animation:tri-entra-a .6s cubic-bezier(.3,1.4,.5,1) .05s both}
+  .tri-frente{animation:tri-entra-b .7s cubic-bezier(.3,1.5,.5,1) .25s both,tri-avanca 4s cubic-bezier(.5,0,.3,1) 1.6s infinite}
+  @keyframes tri-entra-a{from{opacity:0;transform:translateX(-14px) scale(.6)}}
+  @keyframes tri-entra-b{from{opacity:0;transform:translateX(-22px) scale(.5)}}
+  /* depois: o triângulo da frente “dá play” para a frente e volta, como um pulso */
+  @keyframes tri-avanca{0%,70%,100%{transform:translateX(0)}78%{transform:translateX(4px) scale(1.06)}86%{transform:translateX(-1px)}}
+  .tri-tras,.tri-frente{transform-box:fill-box;transform-origin:left center}
+  .tri-brilho{animation:tri-reflexo 4s ease-in-out 1.6s infinite}
+  @keyframes tri-reflexo{0%,70%,100%{opacity:0}80%{opacity:.9}}
+  .marca .nome .lt{animation:lt-sobe .45s cubic-bezier(.3,1.5,.5,1) calc(.35s + var(--i)*.035s) both}
+  .marca .nome .l2 .lt{animation-delay:calc(.6s + var(--i)*.04s)}
+  @keyframes lt-sobe{from{opacity:0;transform:translateY(9px)}}
+  /* brilho coral que atravessa o nome de tempos em tempos */
+  .marca .nome .lt{background:linear-gradient(100deg,#fff 0 40%,#FFB3A6 50%,#fff 60% 100%);background-size:400% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent}
+  .marca .nome .lt{animation:lt-sobe .45s cubic-bezier(.3,1.5,.5,1) calc(.35s + var(--i)*.035s) both,lt-brilho 4s ease-in-out calc(1.6s + var(--i)*.03s) infinite}
+  .marca .nome .l2 .lt{animation:lt-sobe .45s cubic-bezier(.3,1.5,.5,1) calc(.6s + var(--i)*.04s) both,lt-brilho 4s ease-in-out calc(1.75s + var(--i)*.03s) infinite}
+  @keyframes lt-brilho{0%,68%{background-position:100% 0}88%,100%{background-position:0 0}}
+  .marca:hover .tri-frente{animation:tri-avanca .9s cubic-bezier(.5,0,.3,1)}
+}

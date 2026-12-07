@@ -227,7 +227,18 @@ $("#btIdioma").onclick = () => { S.lang = S.lang === "pt" ? "es" : "pt"; salvar(
 $("#btVoltar").onclick = () => history.back();
 document.querySelectorAll(".abas button").forEach(b => b.onclick = () => { location.hash = b.dataset.rota; });
 
-const MARCA = `<span class="marca" aria-label="Evangelista Français — Le français, station par station"><span class="rond" aria-hidden="true"><b>É</b></span><span class="mt" aria-hidden="true"><span class="m1">Evangelista</span><span class="m2">Français</span><span class="rails">${["A1","A2","B1","B2","C1","C2"].map((c, i) => `<i style="--k:${i};background:var(--${c})"></i>`).join("")}</span></span></span>`;
+const MARCA = (() => {
+  // símbolo: dois triângulos de "play" sobrepostos (avançar) · nome em duas linhas
+  const letras = (txt, cls) => [...txt].map((c, i) => `<span class="${cls}" style="--i:${i}">${c}</span>`).join("");
+  return `<span class="marca" aria-label="Evangelista Français">
+  <svg class="play" viewBox="0 0 48 48" aria-hidden="true">
+    <path class="tri-tras" d="M7 7 L29 24 L7 41 Z"/>
+    <path class="tri-frente" d="M17 5 L42 24 L17 43 Z"/>
+    <path class="tri-brilho" d="M20 11 L34 22"/>
+  </svg>
+  <span class="nome" aria-hidden="true"><span class="l1">${letras("EVANGELISTA", "lt")}</span><span class="l2">${letras("FRANÇAIS", "lt")}</span></span>
+</span>`;
+})();
 function moverIndicador() {
   const nav = $("#abas"), a = nav && nav.querySelector("button.ativa"), ind = $("#indicador");
   if (!a || !ind) return;
