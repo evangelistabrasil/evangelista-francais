@@ -1263,3 +1263,19 @@ a.bt3d{text-decoration:none}
   .lt3 b{background-size:300% 100%;background-image:linear-gradient(100deg,#FFF3EE 0 42%,#fff 48%,#FFD0C4 52%,#FFF3EE 58% 100%);background-position:100% 0;animation:nome-luz 4s ease-in-out calc(1.6s + var(--i)*.08s) infinite}
   @keyframes nome-luz{0%,55%{background-position:100% 0}100%{background-position:0 0}}
 }
+
+/* ---------- RAQUEL (IA no celular, A1–A2) ---------- */
+.sub button[data-a="raquel"]{--t:#FF5A8C}
+.rq-intro h3{display:flex;align-items:center;gap:8px}
+.rq-intro .rq-ic{width:1.4em;height:1.4em;color:#FF5A8C}
+.rq-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.rq-chips .chip{flex:none;padding:8px 14px;border-radius:999px;background:var(--tunnel);border:1px solid var(--trilho);color:var(--craie);font:inherit;font-size:.9rem}
+.rq-chips .chip.ativa{background:#FF5A8C;border-color:#FF5A8C;color:var(--ink);font-weight:700}
+.msg.ia.rq{border-color:rgba(255,90,140,.45)}
+.rq-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rq-acoes button{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:transparent;border:1px solid var(--trilho);color:var(--brume);font:inherit;font-size:.78rem}
+.rq-acoes button .ic{width:1.1em;height:1.1em}
+.rq-acoes .rq-ouvir.tocando{border-color:#FF5A8C;color:var(--craie)}
+.rq-aviso,.rq-gemma{font-size:.78rem;opacity:.8}
+.rq-gemma a{color:inherit}
+.rq-nota{margin-bottom:12px}

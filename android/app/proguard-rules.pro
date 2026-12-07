@@ -35,3 +35,12 @@
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
 -keep class androidx.work.** { *; }
 -keep class androidx.startup.** { *; }
+
+# RAQUEL (MediaPipe LLM Inference): as bibliotecas nativas chamam estas classes por reflexão
+-keep class com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+-keep class com.evangelistapsilva.evans.RaquelPlugin { *; }
+-dontwarn com.google.mediapipe.**
+-dontwarn com.google.protobuf.**
+-dontwarn com.google.auto.value.**
+-dontwarn javax.annotation.**

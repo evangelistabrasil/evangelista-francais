@@ -30,6 +30,14 @@ window.EF_CONFIG = {
   // Primeira lição paga (B1 começa na 41)
   primeiraLicaoPaga: 41,
 
+  // RAQUEL — IA dentro do celular (lições A1 e A2). O modelo fica num "release" do GitHub
+  // e o app baixa uma vez. Para trocar o modelo, mude o endereço e o tamanho.
+  raquel: {
+    modeloUrl: "https://github.com/evangelistabrasil/evangelista-francais/releases/download/raquel-modelo-1/gemma3-1b-it-int4.task",
+    tamanhoMB: 530,
+    ateLicao: 40
+  },
+
   // Link da página do app na Play Store (usado no site)
   linkPlayStore: "https://play.google.com/store/apps/details?id=com.evangelistapsilva.evans"
 };

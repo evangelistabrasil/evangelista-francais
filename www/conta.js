@@ -142,12 +142,13 @@ window.criarConta = function (ctx) {
     const pa = a.pts || {}, pb = b.pts || {};
     r.pts = (pa.cartoes || 0) >= (pb.cartoes || 0) ? pa : pb;
     r.chat = a.chat || [];
+    r.rq = a.rq || {};
     r.premium = a.premium;   // a compra é sempre conferida no Google Play, nunca na nuvem
     return r;
   }
   async function enviarNuvem() {
     if (!fb || !usuario) return;
-    const { F, db } = fb, s = Object.assign({}, S()); delete s.chat;
+    const { F, db } = fb, s = Object.assign({}, S()); delete s.chat; delete s.rq;
     try {
       await F.setDoc(F.doc(db, "alunos", usuario.uid), {
         nome: usuario.nome, email: usuario.email || "", estado: JSON.stringify(s), atualizado: Date.now(),

@@ -30,6 +30,7 @@ const fmtData = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(S.lang ==
 
 // ---------- ícones (SVG próprios, traço) ----------
 const ICONES = {
+  raquel: '<path d="M11 3.5l1.8 4.7 4.7 1.8-4.7 1.8L11 16.5l-1.8-4.7L4.5 10l4.7-1.8z" class="p"/><path class="b2" d="M18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   som: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" class="p"/><path class="w w1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="w w2" d="M18 7a7 7 0 0 1 0 10"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z" class="p"/>',
   parar: '<rect x="7" y="7" width="10" height="10" rx="2" class="p"/>',
@@ -336,13 +337,14 @@ function licao(id, aba) {
   corLinha(nivelDe(l).cor);
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
-  const abas = ["dialogo", "vocab", "gramatica", "exercicios"];
-  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${ico(a)}${t(a)}</button>`).join("")}</div><div id="conteudo"></div>`;
+  const abas = ["dialogo", "vocab", "gramatica", "exercicios", ...(RQ_OK() && window.Raquel.serve(l) ? ["raquel"] : [])];
+  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${ico(a)}${a === "raquel" ? "RAQUEL" : t(a)}</button>`).join("")}</div><div id="conteudo"></div>`;
   tela.querySelectorAll(".sub button").forEach(b => b.onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/" + b.dataset.a); });
   const c = $("#conteudo");
   if (aba === "vocab") return vocab(l, c);
   if (aba === "gramatica") { c.innerHTML = `<div class="cartao gram">${tr(l.gram)}</div>
       <div class="botoes"><button class="bt" onclick="location.replace('#licao/${l.id}/exercicios')">${t("comecar")}</button></div>`; return; }
+  if (aba === "raquel") return raquelPainel(l, c);
   if (aba === "exercicios") return exercicios(l, c);
   dialogo(l, c);
 }
@@ -794,6 +796,191 @@ function cartoes() {
   $("#nao").onclick = () => { S.leit[v[0]] = 1; salvar(); cartoes(); };
 }
 
+// ---------- RAQUEL: IA dentro do celular, lições A1 e A2 ----------
+const RQ = {
+  pt: {
+    tab: "RAQUEL", titulo: "Conheça a RAQUEL",
+    intro: "Uma professora de francês com IA que funciona dentro do seu celular, nas lições A1 e A2. Ela explica a gramática de outro jeito, corrige suas frases e conversa com você.",
+    baixarTxt: "Ela é baixada uma vez (cerca de {mb} MB, use o Wi-Fi) e depois funciona sem internet. Suas mensagens não saem do aparelho.",
+    baixar: "Baixar a RAQUEL", continuar: "Continuar o download", cancelar: "Cancelar", baixando: "Baixando a RAQUEL…",
+    ramPouca: "Seu celular tem {gb} GB de memória. A RAQUEL precisa de pelo menos 4 GB.",
+    ramJusta: "Seu celular tem {gb} GB de memória. A RAQUEL pode ficar lenta.",
+    semEspaco: "Falta espaço: libere cerca de {mb} MB no celular.",
+    pronta: "A RAQUEL foi instalada. Bonjour !", erroBaixar: "O download parou. Toque em “Continuar o download” para seguir de onde parou.",
+    explicar: "Explique de outro jeito", corrigir: "Corrija minha frase", conversar: "Vamos conversar",
+    pedeExplicar: "Explique a gramática desta lição de outro jeito, por favor.", pedeConversar: "Vamos conversar em francês!",
+    phLivre: "Pergunte sobre esta lição…", phCorrigir: "Escreva uma frase em francês…", phConversar: "Responda em francês…",
+    ola: "Bonjour ! Je suis Raquel (Olá! Eu sou a Raquel). Escolha uma opção acima ou me pergunte algo sobre a lição {id}.",
+    acordando: "A RAQUEL está acordando… (só na primeira vez demora alguns segundos)", pensando: "A RAQUEL está pensando…",
+    ocupada: "A RAQUEL ainda está respondendo. Espere um pouco.",
+    falhou: "A RAQUEL não conseguiu responder agora. Resposta offline:",
+    aviso: "A RAQUEL é uma IA e pode errar. Na dúvida, confira com a lição.", errada: "Resposta errada?",
+    limpar: "Apagar conversa", remover: "Remover a RAQUEL do celular", removerOk: "Toque de novo para remover",
+    removida: "A RAQUEL foi removida do celular.", licao: "Lição", outraLicao: "Lição para a RAQUEL",
+    offline: "Usar a tutora offline (todas as lições)", voltar: "Voltar para a RAQUEL (A1–A2)",
+    emBreve: "A RAQUEL atende as lições A1 e A2. Nos níveis B1–C2 ela chega em breve.",
+    gemma: "Modelo Gemma 3 1B, do Google, usado conforme os Termos de Uso do Gemma.",
+    ouvir: "Ouvir o francês", soAndroid: "A RAQUEL funciona no app Android do EVANS."
+  },
+  es: {
+    tab: "RAQUEL", titulo: "Conoce a RAQUEL",
+    intro: "Una profesora de francés con IA que funciona dentro de tu celular, en las lecciones A1 y A2. Explica la gramática de otra forma, corrige tus frases y conversa contigo.",
+    baixarTxt: "Se descarga una vez (unos {mb} MB, usa Wi-Fi) y después funciona sin internet. Tus mensajes no salen del dispositivo.",
+    baixar: "Descargar a RAQUEL", continuar: "Continuar la descarga", cancelar: "Cancelar", baixando: "Descargando a RAQUEL…",
+    ramPouca: "Tu celular tiene {gb} GB de memoria. RAQUEL necesita al menos 4 GB.",
+    ramJusta: "Tu celular tiene {gb} GB de memoria. RAQUEL puede ir lenta.",
+    semEspaco: "Falta espacio: libera unos {mb} MB en el celular.",
+    pronta: "RAQUEL está instalada. Bonjour !", erroBaixar: "La descarga se detuvo. Toca “Continuar la descarga” para seguir donde quedó.",
+    explicar: "Explícalo de otra forma", corrigir: "Corrige mi frase", conversar: "Vamos a conversar",
+    pedeExplicar: "Explica la gramática de esta lección de otra forma, por favor.", pedeConversar: "¡Vamos a conversar en francés!",
+    phLivre: "Pregunta sobre esta lección…", phCorrigir: "Escribe una frase en francés…", phConversar: "Responde en francés…",
+    ola: "Bonjour ! Je suis Raquel (¡Hola! Soy Raquel). Elige una opción arriba o pregúntame algo sobre la lección {id}.",
+    acordando: "RAQUEL se está despertando… (solo la primera vez tarda unos segundos)", pensando: "RAQUEL está pensando…",
+    ocupada: "RAQUEL todavía está respondiendo. Espera un poco.",
+    falhou: "RAQUEL no pudo responder ahora. Respuesta sin conexión:",
+    aviso: "RAQUEL es una IA y puede equivocarse. Si dudas, revisa la lección.", errada: "¿Respuesta incorrecta?",
+    limpar: "Borrar conversación", remover: "Quitar a RAQUEL del celular", removerOk: "Toca otra vez para quitar",
+    removida: "RAQUEL se quitó del celular.", licao: "Lección", outraLicao: "Lección para RAQUEL",
+    offline: "Usar la tutora sin conexión (todas las lecciones)", voltar: "Volver a RAQUEL (A1–A2)",
+    emBreve: "RAQUEL atiende las lecciones A1 y A2. En los niveles B1–C2 llega pronto.",
+    gemma: "Modelo Gemma 3 1B, de Google, usado según los Términos de Uso de Gemma.",
+    ouvir: "Escuchar el francés", soAndroid: "RAQUEL funciona en la app Android de EVANS."
+  }
+};
+const rq = (k, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.replace("{" + a + "}", b), (RQ[S.lang] || RQ.pt)[k]);
+const RQ_OK = () => !!(window.Raquel && window.Raquel.disponivel);
+let rqDown = null, rqAcordada = false, rqOcupada = false;
+const mb = b => Math.round(b / 1048576);
+// trechos em francês para o botão de ouvir: « … » e "frase (tradução)"
+function rqFrances(txt) {
+  const out = [];
+  txt.replace(/«\s*([^»]{2,120}?)\s*»/g, (_, a) => out.push(a));
+  txt.replace(/(^|[\n:.!?]\s*)([A-Za-zÀ-ÿ'’][^()«»\n:]{1,100}?)\s*\([^)]{2,}\)/g, (_, __, a) => out.push(a.trim()));
+  return [...new Set(out)].filter(s => /[a-zàâçéèêëîïôûùüÿœ]/i.test(s)).slice(0, 6);
+}
+function rqMsg(m, l, k) {
+  if (m.eu) return `<div class="msg eu">${esc(m.t)}</div>`;
+  const fr = m.ola ? [] : rqFrances(m.t || "");
+  return `<div class="msg ia rq">${esc(m.t)}${m.ola ? "" : `<div class="rq-acoes">${fr.length ? `<button class="rq-ouvir" data-fr="${esc(JSON.stringify(fr))}">${ico("som")}${rq("ouvir")}</button>` : ""}<button class="rq-errada" data-k="${k}">${rq("errada")}</button></div>`}</div>`;
+}
+function rqLigarMsgs(box, l, msgs) {
+  box.querySelectorAll(".rq-ouvir").forEach(b => b.onclick = async () => { pararVoz(); b.classList.add("tocando"); for (const f of JSON.parse(b.dataset.fr)) await falar(f); b.classList.remove("tocando"); });
+  box.querySelectorAll(".rq-errada").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k, resp = msgs[k] || {}, perg = k > 0 && msgs[k - 1] ? msgs[k - 1].t : "";
+    const corpo = `Lição ${l.id} (${l.fr})\n\nPergunta: ${perg}\n\nResposta da RAQUEL: ${resp.t || ""}\n\nO que está errado:\n`;
+    location.href = "mailto:evangelistaps@gmail.com?subject=" + encodeURIComponent("RAQUEL — resposta errada") + "&body=" + encodeURIComponent(corpo);
+  });
+}
+async function raquelPainel(l, c) {
+  if (!RQ_OK()) { c.innerHTML = `<div class="cartao"><p class="dica" style="margin:0">${esc(rq("soAndroid"))}</p></div>`; return; }
+  S.rq = S.rq || {};
+  const e = await window.Raquel.estado().catch(() => ({ ok: false }));
+  if (!c.isConnected) return;
+  if (!e.temModelo) return rqInstalar(l, c, e);
+  rqChat(l, c);
+}
+function rqInstalar(l, c, e) {
+  const tam = window.Raquel.tamanhoMB, ram = +e.ramGB, bloq = ram && ram < 2.8, faltaEspaco = e.espacoOk === false;
+  const barra = rqDown ? `<div class="barra"><i id="rqBarra" style="width:${rqDown.t ? rqDown.b / rqDown.t * 100 : 0}%"></i></div><p class="dica" id="rqTxt">${rqDown.t ? `${mb(rqDown.b)} / ${mb(rqDown.t)} MB` : rq("baixando")}</p>` : "";
+  c.innerHTML = `<div class="cartao rq-intro"><h3 style="margin-top:0">${ico("raquel", "rq-ic")} ${esc(rq("titulo"))}</h3>
+      <p>${esc(rq("intro"))}</p><p class="dica">${esc(rq("baixarTxt", { mb: tam }))}</p>
+      ${ram && ram < 3.3 ? `<div class="aviso">${esc(rq(bloq ? "ramPouca" : "ramJusta", { gb: e.ramGB }))}</div>` : ""}
+      ${faltaEspaco ? `<div class="aviso">${esc(rq("semEspaco", { mb: Math.round(tam * 1.2) }))}</div>` : ""}
+      ${barra}
+      <div class="botoes" style="margin:12px 0 0">${rqDown ? `<button class="bt sec" id="rqCancelar">${esc(rq("cancelar"))}</button>`
+        : `<button class="bt" id="rqBaixar" ${bloq || faltaEspaco ? "disabled" : ""}>${ico("raquel")}${esc(rq(e.parcial > 0 ? "continuar" : "baixar"))}${e.parcial > 0 ? ` (${mb(e.parcial)}/${tam} MB)` : ` (${tam} MB)`}</button>`}</div>
+      <p class="dica rq-gemma">${esc(rq("gemma"))} <a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener">ai.google.dev/gemma/terms</a></p></div>`;
+  const bt = $("#rqBaixar", c);
+  if (bt) bt.onclick = () => {
+    rqDown = { b: e.parcial || 0, t: 0 };
+    window.Raquel.baixar(p => {
+      rqDown && Object.assign(rqDown, { b: p.baixado, t: p.total });
+      const i = $("#rqBarra"), x = $("#rqTxt");
+      if (i && p.total) i.style.width = (p.baixado / p.total * 100) + "%";
+      if (x && p.total) x.textContent = `${mb(p.baixado)} / ${mb(p.total)} MB`;
+    }).then(() => { rqDown = null; avisar(rq("pronta")); if (c.isConnected) raquelPainel(l, c); },
+      () => { rqDown = null; if (c.isConnected) { avisar(rq("erroBaixar")); raquelPainel(l, c); } });
+    rqInstalar(l, c, e);
+  };
+  const cn = $("#rqCancelar", c);
+  if (cn) cn.onclick = () => window.Raquel.cancelar();
+}
+function rqChat(l, c, opcoes = {}) {
+  const msgs = S.rq[l.id] = (S.rq[l.id] || []);
+  const ola = { eu: false, ola: true, t: rq("ola", { id: l.id }) };
+  let modo = "livre";
+  c.innerHTML = `${opcoes.topo || ""}<div class="rq-chips">${["explicar", "corrigir", "conversar"].map(m => `<button class="chip" data-m="${m}">${esc(rq(m))}</button>`).join("")}</div>
+    <div class="chat" id="rqChat">${[ola, ...msgs].map((m, i) => rqMsg(m, l, i - 1)).join("")}</div>
+    <form class="entrada" id="rqForm"><input id="rqPerg" autocomplete="off" placeholder="${esc(rq("phLivre"))}"><button class="bt">${t("enviar")}</button></form>
+    <p class="dica rq-aviso">${esc(rq("aviso"))}</p>
+    <details class="cartao rq-mais"><summary>${ico("engrenagem", "eng")}RAQUEL</summary>
+      <div class="botoes" style="margin:8px 0 0"><button class="bt sec" id="rqLimpar">${esc(rq("limpar"))}</button><button class="bt nao" id="rqRemover">${esc(rq("remover"))}</button></div>
+      ${opcoes.rodape || ""}<p class="dica rq-gemma">${esc(rq("gemma"))} <a href="https://ai.google.dev/gemma/terms" target="_blank" rel="noopener">ai.google.dev/gemma/terms</a></p></details>`;
+  const box = $("#rqChat", c), inp = $("#rqPerg", c);
+  rqLigarMsgs(box, l, msgs);
+  const add = (eu, txt) => { const d = document.createElement("div"); d.className = "msg " + (eu ? "eu" : "ia rq"); d.textContent = txt; box.appendChild(d); d.scrollIntoView({ block: "end", behavior: "smooth" }); return d; };
+  const marcarModo = m => { modo = m; c.querySelectorAll(".chip").forEach(b => b.classList.toggle("ativa", b.dataset.m === m)); inp.placeholder = rq(m === "corrigir" ? "phCorrigir" : m === "conversar" ? "phConversar" : "phLivre"); };
+  async function enviar(p, m = modo) {
+    if (rqOcupada) return avisar(rq("ocupada"));
+    rqOcupada = true;
+    add(true, p);
+    const d = add(false, rq(rqAcordada ? "pensando" : "acordando"));
+    let r;
+    try {
+      r = await window.Raquel.perguntar({ licao: l, nivel: nivelDe(l).cod, modo: m, historico: msgs, pergunta: p, lang: S.lang }, parcial => { rqAcordada = true; d.textContent = parcial; });
+      rqAcordada = true;
+      if (!r) throw new Error("vazio");
+    } catch (err) {
+      console.warn("RAQUEL", err);
+      r = rq("falhou") + "\n\n" + tutoraOffline(p);
+    }
+    rqOcupada = false;
+    msgs.push({ eu: true, t: p }, { eu: false, t: r });
+    const k = msgs.length - 1;
+    S.rq[l.id] = msgs.slice(-30);
+    const ids = Object.keys(S.rq); if (ids.length > 8) delete S.rq[ids[0]];
+    salvar();
+    const novo = document.createElement("div"); novo.innerHTML = rqMsg({ eu: false, t: r }, l, k); d.replaceWith(novo.firstChild);
+    rqLigarMsgs(box, l, msgs);
+  }
+  c.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+    const m = b.dataset.m; marcarModo(m);
+    if (m === "explicar") enviar(rq("pedeExplicar"), m);
+    else if (m === "conversar") enviar(rq("pedeConversar"), m);
+    else inp.focus();
+  });
+  $("#rqForm", c).onsubmit = ev => { ev.preventDefault(); const p = inp.value.trim(); if (!p) return; inp.value = ""; enviar(p); };
+  $("#rqLimpar", c).onclick = () => { S.rq[l.id] = []; salvar(); rqChat(l, c, opcoes); };
+  $("#rqRemover", c).onclick = async ev => {
+    const b = ev.currentTarget; if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = rq("removerOk"); return; }
+    await window.Raquel.apagar(); rqAcordada = false; avisar(rq("removida")); raquelPainel(l, c);
+  };
+  if (opcoes.aoMontar) opcoes.aoMontar(c);
+}
+// aba Tutora: escolhe a lição A1/A2 em que o aluno está
+function licoesRQ() { return L.filter(l => window.Raquel.serve(l) && liberada(l) && temAcesso(l)); }
+function tutoraRaquel() {
+  const ls = licoesRQ();
+  const prox = L.find(l => !feita(l) && liberada(l));
+  const l = ls.find(x => x.id === S.rqLicao) || (prox && ls.find(x => x.id === prox.id)) || ls[ls.length - 1];
+  cabecalho(t("tutoraTit"));
+  corLinha(nivelDe(l).cor);
+  const topo = `<label class="rot" style="margin-top:0">${esc(rq("outraLicao"))}</label>
+    <select class="campo" id="rqLicao">${["A1", "A2"].map(cod => `<optgroup label="${cod}">${ls.filter(x => nivelDe(x).cod === cod).map(x => `<option value="${x.id}" ${x.id === l.id ? "selected" : ""}>${x.id}. ${esc(x.fr)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  tela.innerHTML = `<div id="rqArea"></div>`;
+  const area = $("#rqArea");
+  const montar = async () => {
+    S.rq = S.rq || {};
+    const e = await window.Raquel.estado().catch(() => ({}));
+    if (!area.isConnected) return;
+    if (!e.temModelo) { rqInstalar(l, area, e); area.insertAdjacentHTML("beforeend", `<div class="botoes"><button class="bt sec" id="rqOff">${esc(rq("offline"))}</button></div>`); }
+    else rqChat(l, area, { topo, rodape: `<div class="botoes" style="margin:8px 0 0"><button class="bt sec" id="rqOff">${esc(rq("offline"))}</button></div>` });
+    const sel = $("#rqLicao"); if (sel) sel.onchange = () => { S.rqLicao = +sel.value; salvar(); tutoraRaquel(); };
+    const off = $("#rqOff"); if (off) off.onclick = () => { S.rqOff = true; salvar(); tutora(); };
+  };
+  montar();
+}
+
 // ---------- tutora IA ----------
 const normal = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9' ]/g, " ");
 function tutoraOffline(pergunta) {
@@ -824,6 +1011,7 @@ async function perguntarIA(pergunta) {
   } catch (e) { return t("erroIA") + "\n\n" + tutoraOffline(pergunta); }
 }
 function tutora() {
+  if (RQ_OK() && !S.rqOff && licoesRQ().length) { const px = L.find(x => !feita(x) && liberada(x)); if (!px || window.Raquel.serve(px) || S.rqLicao) return tutoraRaquel(); }
   cabecalho(t("tutoraTit"));
   const msgs = S.chat.length ? S.chat : [{ eu: false, t: t("boasVindas") }];
   tela.innerHTML = `<p class="dica" style="margin:0 0 12px">${t("tutoraSub")}</p>
@@ -836,6 +1024,7 @@ function tutora() {
     <form class="entrada" id="form"><input id="perg" autocomplete="off" placeholder="${t("placeholder")}"><button class="bt">${t("enviar")}</button></form>`;
   $("#salvarCfg").onclick = () => { S.url = $("#url").value.trim(); S.modelo = $("#modelo").value.trim() || "llama3.2"; salvar(); avisar("✓"); };
   $("#limpar").onclick = () => { S.chat = []; salvar(); tutora(); };
+  if (RQ_OK() && licoesRQ().length) { tela.insertAdjacentHTML("afterbegin", `<div class="cartao rq-nota"><p class="dica" style="margin:0 0 10px">${esc(rq("emBreve"))}</p><button class="bt sec" id="rqVoltar">${ico("raquel")}${esc(rq("voltar"))}</button></div>`); $("#rqVoltar").onclick = () => { S.rqOff = false; if (!S.rqLicao) S.rqLicao = licoesRQ().slice(-1)[0].id; salvar(); tutoraRaquel(); }; }
   const chat = $("#chat");
   const add = (eu, txt) => { const d = document.createElement("div"); d.className = "msg " + (eu ? "eu" : "ia"); d.textContent = txt; chat.appendChild(d); d.scrollIntoView({ block: "end", behavior: "smooth" }); return d; };
   $("#form").onsubmit = async e => {
