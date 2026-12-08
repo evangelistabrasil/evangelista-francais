@@ -25,7 +25,7 @@ sleep 8
 RUN=$(gh run list -R "$REPO" --workflow compilar.yml --limit 1 --json databaseId -q '.[0].databaseId')
 gh run watch "$RUN" -R "$REPO" --exit-status
 
-mkdir -p loja && rm -f loja/*
+mkdir -p loja && rm -f loja/*.apk loja/*.aab
 gh run download "$RUN" -R "$REPO" -n evangelista-francais -D loja
 ls -lh loja
 
