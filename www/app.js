@@ -103,7 +103,7 @@ let S;
 try { if (!localStorage.getItem(CHAVE)) Object.values(window.EVANS_CURSOS || {}).forEach(c => { const o = c.chave !== CHAVE && JSON.parse(localStorage.getItem(c.chave) || "null"); if (o) ["lang", "rate", "sfx", "url", "modelo"].forEach(k => { if (o[k] !== undefined) padrao[k] = o[k]; }); }); } catch (e) {}
 try { S = Object.assign({}, padrao, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) { S = Object.assign({}, padrao); }
 // um Premium libera todos os cursos (no celular a compra também é conferida no Google Play ao abrir)
-try { if (!S.premium && Object.values(window.EVANS_CURSOS || {}).some(c => c.chave !== CHAVE && (JSON.parse(localStorage.getItem(c.chave) || "null") || {}).premium)) S.premium = true; } catch (e) {}
+try { if (!S.premium) Object.values(window.EVANS_CURSOS || {}).forEach(c => { const o = c.chave !== CHAVE && JSON.parse(localStorage.getItem(c.chave) || "null"); if (o && o.premium && !S.premium) { S.premium = true; S.premiumTipo = o.premiumTipo || null; S.premiumAte = o.premiumAte || null; } }); } catch (e) {}
 let Conta = null;   // contas, nuvem, compra e anúncios (conta.js)
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} if (Conta) Conta.agendarSync(); };
 const hoje = new Date().toISOString().slice(0, 10);

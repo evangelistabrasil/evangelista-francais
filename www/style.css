@@ -1301,3 +1301,6 @@ a.bt3d{text-decoration:none}
 /* slogan longo (Comunicação sem fronteiras) cabe ao lado dos botões */
 .marca .nome .l2.longo{font-size:.6rem;letter-spacing:.035em}
 @media (max-width:370px){.marca .nome .l2.longo{font-size:.54rem;letter-spacing:.02em}}
+
+/* planos Premium: aviso claro de anual × vitalício */
+.paywall .nota-planos{font-size:.8rem;line-height:1.45;opacity:.85;margin:2px 4px 6px;text-align:left}

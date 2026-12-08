@@ -37,11 +37,15 @@ window.criarConta = function (ctx) {
       e_uso: "Este e-mail já tem uma conta. Toque em “Já tenho conta”.", e_email: "E-mail inválido.", e_senhaFraca: "A senha precisa ter pelo menos 6 caracteres.",
       e_cred: "E-mail ou senha incorretos.", e_muitas: "Muitas tentativas. Espere alguns minutos.", e_rede: "Sem conexão com a internet.",
       e_recente: "Por segurança, saia e entre de novo antes de excluir a conta.", e_cancel: "Login cancelado.", e_geral: "Não foi possível concluir. Tente de novo.",
-      premiumTit: "{niv} é Premium", premiumTxt: "Os níveis B1, B2, C1 e C2 são liberados com a compra única ou assistindo a um anúncio curto por lição.",
-      verAnuncio: "Assistir anúncio e liberar esta lição", comprar: "Liberar B1 a C2 para sempre", restaurar: "Restaurar compra",
-      soApp: "Os níveis B1 a C2 estão disponíveis no app Android, com compra única ou anúncios.", abrirPlay: "Baixar na Google Play",
+      premiumTit: "{niv} é Premium", premiumTxt: "Os níveis B1, B2, C1 e C2 de todos os idiomas são liberados com o plano anual, o vitalício ou assistindo a um anúncio curto por lição.",
+      verAnuncio: "Assistir anúncio e liberar esta lição", restaurar: "Restaurar compra",
+      comprarAnual: "Plano anual: 1 ano de acesso", comprarVital: "Vitalício: acesso para sempre",
+      notaPlanos: "Anual: acesso por 12 meses, sem renovação automática — no fim, você decide se renova. Vitalício: pagamento único, acesso para sempre, inclusive aos idiomas que chegarem.",
+      soApp: "Os níveis B1 a C2 estão disponíveis no app Android, com plano anual, vitalício ou anúncios.", abrirPlay: "Baixar na Google Play",
       simAnuncio: "Simular anúncio (teste)", simCompra: "Simular compra (teste)", fechar: "Agora não",
-      anuncioOk: "Lição liberada! Bons estudos.", compraOk: "Obrigado! Todos os níveis estão liberados para sempre.",
+      anuncioOk: "Lição liberada! Bons estudos.", compraOk: "Obrigado! Os níveis B1 a C2 estão liberados.",
+      premiumAnual: "Premium anual ativo até {data}", premiumVital: "Premium vitalício: B1 a C2 liberados para sempre", passarVital: "Passar para o vitalício",
+      venceu: "Seu plano anual terminou. Renove para continuar nos níveis B1 a C2.",
       semAnuncio: "Nenhum anúncio disponível agora. Tente de novo em alguns minutos.", compraErro: "A compra não foi concluída.",
       restaurado: "Compra restaurada. Todos os níveis liberados!", nadaRestaurar: "Nenhuma compra encontrada nesta conta Google Play.",
       anuncioTeste: "Anúncio de teste", anuncioSeg: "O anúncio termina em {s}s",
@@ -74,11 +78,15 @@ window.criarConta = function (ctx) {
       e_uso: "Este correo ya tiene una cuenta. Toca “Ya tengo cuenta”.", e_email: "Correo no válido.", e_senhaFraca: "La contraseña debe tener al menos 6 caracteres.",
       e_cred: "Correo o contraseña incorrectos.", e_muitas: "Demasiados intentos. Espera unos minutos.", e_rede: "Sin conexión a internet.",
       e_recente: "Por seguridad, sal y vuelve a entrar antes de eliminar la cuenta.", e_cancel: "Acceso cancelado.", e_geral: "No se pudo completar. Inténtalo de nuevo.",
-      premiumTit: "{niv} es Premium", premiumTxt: "Los niveles B1, B2, C1 y C2 se desbloquean con la compra única o viendo un anuncio corto por lección.",
-      verAnuncio: "Ver anuncio y desbloquear esta lección", comprar: "Desbloquear B1 a C2 para siempre", restaurar: "Restaurar compra",
-      soApp: "Los niveles B1 a C2 están disponibles en la app de Android, con compra única o anuncios.", abrirPlay: "Descargar en Google Play",
+      premiumTit: "{niv} es Premium", premiumTxt: "Los niveles B1, B2, C1 y C2 de todos los idiomas se desbloquean con el plan anual, el vitalicio o viendo un anuncio corto por lección.",
+      verAnuncio: "Ver anuncio y desbloquear esta lección", restaurar: "Restaurar compra",
+      comprarAnual: "Plan anual: 1 año de acceso", comprarVital: "Vitalicio: acceso para siempre",
+      notaPlanos: "Anual: acceso durante 12 meses, sin renovación automática — al final, tú decides si renuevas. Vitalicio: pago único, acceso para siempre, incluidos los idiomas que lleguen.",
+      soApp: "Los niveles B1 a C2 están disponibles en la app de Android, con plan anual, vitalicio o anuncios.", abrirPlay: "Descargar en Google Play",
       simAnuncio: "Simular anuncio (prueba)", simCompra: "Simular compra (prueba)", fechar: "Ahora no",
-      anuncioOk: "¡Lección desbloqueada! A estudiar.", compraOk: "¡Gracias! Todos los niveles están desbloqueados para siempre.",
+      anuncioOk: "¡Lección desbloqueada! A estudiar.", compraOk: "¡Gracias! Los niveles B1 a C2 están desbloqueados.",
+      premiumAnual: "Premium anual activo hasta el {data}", premiumVital: "Premium vitalicio: B1 a C2 desbloqueados para siempre", passarVital: "Pasar al vitalicio",
+      venceu: "Tu plan anual ha terminado. Renuévalo para seguir en los niveles B1 a C2.",
       semAnuncio: "No hay anuncios disponibles ahora. Inténtalo en unos minutos.", compraErro: "La compra no se completó.",
       restaurado: "Compra restaurada. ¡Todos los niveles desbloqueados!", nadaRestaurar: "No se encontró ninguna compra en esta cuenta de Google Play.",
       anuncioTeste: "Anuncio de prueba", anuncioSeg: "El anuncio termina en {s}s",
@@ -145,7 +153,7 @@ window.criarConta = function (ctx) {
     r.pts = (pa.cartoes || 0) >= (pb.cartoes || 0) ? pa : pb;
     r.chat = a.chat || [];
     r.rq = a.rq || {};
-    r.premium = a.premium;   // a compra é sempre conferida no Google Play, nunca na nuvem
+    r.premium = a.premium; r.premiumTipo = a.premiumTipo; r.premiumAte = a.premiumAte;   // a compra é sempre conferida no Google Play, nunca na nuvem
     return r;
   }
   async function enviarNuvem() {
@@ -303,33 +311,62 @@ window.criarConta = function (ctx) {
     usuario = null; ctx.resetar(true); ctx.aoSair && ctx.aoSair();
   }
 
-  // ---------- compra única (Google Play Billing) ----------
+  // ---------- planos Premium (Google Play Billing) ----------
+  // vitalício = produto único (CFG.produtoPremium) · anual = assinatura PRÉ-PAGA de 1 ano, sem renovação automática (CFG.produtoAnual)
   const IAP = () => nativo && P.NativePurchases;
+  const ok1 = p => p && (p.purchaseState === undefined || String(p.purchaseState) === "1");
+  const umAno = d => { const x = new Date(d); x.setFullYear(x.getFullYear() + 1); return x.toISOString(); };
+  let precoAnual = "";
+  // Premium vale se for vitalício, ou anual dentro da validade (confere também sem internet)
+  function premiumAtivo() {
+    const s = S(); if (!s.premium) return false;
+    if (s.premiumTipo === "anual" && s.premiumAte && new Date(s.premiumAte) < new Date()) return false;
+    return true;
+  }
+  function gravarPlano(plano, ate, redesenhar) {
+    const s = S(), antes = JSON.stringify([!!s.premium, s.premiumTipo || null, s.premiumAte || null]);
+    s.premium = !!plano; s.premiumTipo = plano || null; s.premiumAte = plano === "anual" ? ate : null;
+    if (antes !== JSON.stringify([s.premium, s.premiumTipo, s.premiumAte])) { ctx.salvar(); if (redesenhar) ctx.rerender(); }
+  }
   async function verificarCompras() {
     if (!IAP()) return;
     try {
-      const { purchases } = await IAP().getPurchases({ productType: "inapp" });
-      const tem = (purchases || []).some(p => p.productIdentifier === CFG.produtoPremium && (p.purchaseState === undefined || String(p.purchaseState) === "1"));
-      if (!!S().premium !== tem) { S().premium = tem; ctx.salvar(); ctx.rerender(); }
+      const [a, b] = await Promise.all([
+        IAP().getPurchases({ productType: "inapp" }).catch(() => ({})),
+        IAP().getPurchases({ productType: "subs" }).catch(() => ({}))]);
+      const vital = (a.purchases || []).some(p => p.productIdentifier === CFG.produtoPremium && ok1(p));
+      const anual = (b.purchases || []).filter(p => p.productIdentifier === CFG.produtoAnual && ok1(p))
+        .sort((x, y) => new Date(y.purchaseDate) - new Date(x.purchaseDate))[0];
+      // o Google só devolve o plano anual enquanto ele está válido; a data mostrada é a da compra + 1 ano
+      const ate = anual ? (S().premiumTipo === "anual" && S().premiumAte && new Date(S().premiumAte) > new Date(anual.purchaseDate) ? S().premiumAte : umAno(anual.purchaseDate)) : null;
+      gravarPlano(vital ? "vitalicio" : anual ? "anual" : null, ate, true);
     } catch (e) { console.warn("compras", e); }
     try { const r = await IAP().getProduct({ productIdentifier: CFG.produtoPremium, productType: "inapp" }); preco = (r.product && r.product.priceString) || ""; } catch (e) {}
+    try { const r = await IAP().getProduct({ productIdentifier: CFG.produtoAnual, productType: "subs" }); precoAnual = (r.product && r.product.priceString) || ""; } catch (e) {}
   }
-  async function comprar() {
-    if (!IAP()) { if (ctx.modoTeste) { S().premium = true; ctx.salvar(); return true; } return false; }
+  async function comprar(tipo) {
+    const anual = tipo === "anual";
+    // comprar o anual de novo antes de vencer soma mais 1 ano (recarga do plano pré-pago)
+    const base = d => (premiumAtivo() && S().premiumTipo === "anual" && S().premiumAte ? S().premiumAte : d);
+    const simular = () => { gravarPlano(anual ? "anual" : "vitalicio", anual ? umAno(base(new Date())) : null); return true; };
+    if (!IAP()) return ctx.modoTeste ? simular() : false;
     try {
-      const t = await IAP().purchaseProduct({ productIdentifier: CFG.produtoPremium, productType: "inapp" });
-      if (t && (t.purchaseState === undefined || String(t.purchaseState) === "1")) { S().premium = true; ctx.salvar(); return true; }
+      const t = anual
+        ? await IAP().purchaseProduct({ productIdentifier: CFG.produtoAnual, planIdentifier: CFG.planoAnual, productType: "subs" })
+        : await IAP().purchaseProduct({ productIdentifier: CFG.produtoPremium, productType: "inapp" });
+      if (ok1(t)) { if (anual) gravarPlano("anual", umAno(base(t.purchaseDate || new Date()))); else gravarPlano("vitalicio"); return true; }
     } catch (e) { console.warn("compra", e); }
     // build de teste (sem Firebase real): o app ainda não está na Play Store, então simula a compra
-    if (ctx.modoTeste && !temFirebase) { S().premium = true; ctx.salvar(); return true; }
+    if (ctx.modoTeste && !temFirebase) return simular();
     return false;
   }
   async function restaurar() {
     if (!IAP()) return false;
     try { await IAP().restorePurchases(); } catch (e) {}
     await verificarCompras();
-    return !!S().premium;
+    return premiumAtivo();
   }
+  const dataCurta = iso => { try { return new Date(iso).toLocaleDateString(L() === "es" ? "es-ES" : "pt-BR"); } catch (e) { return ""; } };
 
   // ---------- anúncios premiados (AdMob) ----------
   let admobPronto = null;
@@ -372,7 +409,7 @@ window.criarConta = function (ctx) {
   function acesso(l) {
     if (!paga(l)) return true;
     if (!nativo && !ctx.modoTeste) return false;      // no site, B1–C2 só no app
-    return !!S().premium || porAnuncio(l);
+    return premiumAtivo() || porAnuncio(l);
   }
 
   // ---------- telas ----------
@@ -510,29 +547,31 @@ window.criarConta = function (ctx) {
     const noApp = nativo || ctx.modoTeste;
     d.innerHTML = `<div class="paywall-fundo" data-x></div><div class="paywall-caixa">
       <div class="paywall-topo">${ctx.MASCOTE("feliz")}<div><span class="tag-premium">${x("tag")}</span><h3>${x("premiumTit").replace("{niv}", nivel.cod)}</h3></div></div>
-      <p>${x(noApp ? "premiumTxt" : "soApp")}</p>
+      ${S().premium && S().premiumTipo === "anual" && !premiumAtivo() ? `<p><b>${x("venceu")}</b></p>` : ""}<p>${x(noApp ? "premiumTxt" : "soApp")}</p>
       <div class="paywall-acoes">${noApp ? `
         <button class="bt3d" id="pwAnuncio">${nativo ? "" : "🧪 "}${x(nativo ? "verAnuncio" : "simAnuncio")}</button>
-        <button class="bt3d ouro" id="pwComprar">${nativo ? "" : "🧪 "}${x(nativo ? "comprar" : "simCompra")}${preco ? ` · ${ctx.esc(preco)}` : ""}</button>
+        <button class="bt3d ouro" data-plano="anual">${nativo ? "" : "🧪 "}${x("comprarAnual")}${precoAnual ? ` · ${ctx.esc(precoAnual)}` : ""}</button>
+        <button class="bt3d ouro" data-plano="vitalicio">${nativo ? "" : "🧪 "}${x("comprarVital")}${preco ? ` · ${ctx.esc(preco)}` : ""}</button>
+        <p class="nota-planos">${x("notaPlanos")}</p>
         ${nativo ? `<button class="link" id="pwRestaurar">${x("restaurar")}</button>` : ""}` :
         `<a class="bt3d" href="${ctx.esc(CFG.linkPlayStore || "#")}" target="_blank" rel="noopener">${x("abrirPlay")}</a>`}
         <button class="link" data-x>${x("fechar")}</button></div></div>`;
     document.body.appendChild(d);
     const fechar = () => d.remove();
     d.querySelectorAll("[data-x]").forEach(b => b.onclick = fechar);
-    const bA = d.querySelector("#pwAnuncio"), bC = d.querySelector("#pwComprar"), bR = d.querySelector("#pwRestaurar");
+    const bA = d.querySelector("#pwAnuncio"), bR = d.querySelector("#pwRestaurar");
     if (bA) bA.onclick = async () => {
       bA.disabled = true;
       const ok = await verAnuncio();
       if (ok) { S().anuncio = Array.from(new Set([...(S().anuncio || []), l.id])); ctx.salvar(); fechar(); ctx.avisar(x("anuncioOk")); aoLiberar && aoLiberar(); }
       else { bA.disabled = false; ctx.avisar(x("semAnuncio")); }
     };
-    if (bC) bC.onclick = async () => {
+    d.querySelectorAll("[data-plano]").forEach(bC => bC.onclick = async () => {
       bC.disabled = true;
-      const ok = await comprar();
+      const ok = await comprar(bC.dataset.plano);
       if (ok) { fechar(); ctx.avisar(x("compraOk")); ctx.rerender(); aoLiberar && aoLiberar(); }
       else { bC.disabled = false; ctx.avisar(x("compraErro")); }
-    };
+    });
     if (bR) bR.onclick = async () => { const ok = await restaurar(); ctx.avisar(x(ok ? "restaurado" : "nadaRestaurar")); if (ok) { fechar(); aoLiberar && aoLiberar(); } };
     setTimeout(() => { const b = d.querySelector(".bt3d"); if (b) b.focus(); }, 50);
   }
@@ -542,15 +581,17 @@ window.criarConta = function (ctx) {
     const n = (S().anuncio || []).length;
     return `<div class="cartao conta-cartao"><div class="conta-topo"><span class="avatar">${ctx.esc((usuario.nome || "?").charAt(0).toUpperCase())}</span>
       <div><b>${ctx.esc(usuario.nome)}</b><div class="tr">${ctx.esc(usuario.email || "")}</div><div class="tr" style="font-size:.8rem">${x(usuario.local ? "local" : "sincronizado")}</div></div></div>
-      <div class="conta-plano ${S().premium ? "premium" : ""}">${S().premium ? "★ " + x("premiumAtivo") : x("gratis") + (n ? ` · ${n} ${x("licoesAnuncio")}` : "")}</div>
+      <div class="conta-plano ${premiumAtivo() ? "premium" : ""}">${premiumAtivo() ? "★ " + (S().premiumTipo === "anual" && S().premiumAte ? x("premiumAnual").replace("{data}", dataCurta(S().premiumAte)) : S().premiumTipo === "vitalicio" ? x("premiumVital") : x("premiumAtivo")) : x("gratis") + (n ? ` · ${n} ${x("licoesAnuncio")}` : "")}</div>
       <div class="botoes" style="margin:12px 0 0">
-        ${nativo && !S().premium ? `<button class="bt sec" id="cRestaurar">${x("restaurar")}</button>` : ""}
+        ${(nativo || ctx.modoTeste) && premiumAtivo() && S().premiumTipo === "anual" ? `<button class="bt sec" id="cVital">${x("passarVital")}${preco ? ` · ${ctx.esc(preco)}` : ""}</button>` : ""}
+        ${nativo && !premiumAtivo() ? `<button class="bt sec" id="cRestaurar">${x("restaurar")}</button>` : ""}
         ${privacidadeAnuncios ? `<button class="bt sec" id="cPriv">${x("privAnuncios")}</button>` : ""}
         <button class="bt sec" id="cSair">${x("sair")}</button><button class="bt nao" id="cExcluir">${x("excluir")}</button></div></div>`;
   }
   function ligarCartaoConta(raiz) {
     const q = s => raiz.querySelector(s);
     if (q("#cSair")) q("#cSair").onclick = () => sair();
+    if (q("#cVital")) q("#cVital").onclick = async e => { const b = e.currentTarget; b.disabled = true; const ok = await comprar("vitalicio"); ctx.avisar(x(ok ? "compraOk" : "compraErro")); if (ok) ctx.rerender(); else b.disabled = false; };
     if (q("#cRestaurar")) q("#cRestaurar").onclick = async () => { const ok = await restaurar(); ctx.avisar(x(ok ? "restaurado" : "nadaRestaurar")); };
     if (q("#cPriv")) q("#cPriv").onclick = () => { try { P.AdMob.showPrivacyOptionsForm(); } catch (e) {} };
     if (q("#cExcluir")) q("#cExcluir").onclick = async e => {
@@ -584,7 +625,7 @@ window.criarConta = function (ctx) {
   return {
     pronto, nativo, temFirebase,
     logado: () => !!usuario, usuario: () => usuario,
-    premium: () => !!S().premium, paga, acesso, porAnuncio,
+    premium: premiumAtivo, paga, acesso, porAnuncio,
     telaEntrar, abrirPaywall, cartaoConta, ligarCartaoConta,
     agendarSync, sair, tag: () => x("tag")
   };

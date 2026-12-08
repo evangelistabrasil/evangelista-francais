@@ -16,8 +16,11 @@ window.EF_CONFIG = {
   },
   firebaseVersao: "12.19.0",
 
-  // Google Play Console → Monetizar → Produtos → Produtos no app (produto único, não consumível)
+  // Google Play Console → Monetizar → Produtos → Produtos únicos (vitalício, não consumível)
   produtoPremium: "evangelista_premium_b1_c2",
+  // Google Play Console → Monetizar → Produtos → Assinaturas: plano anual PRÉ-PAGO (sem renovação automática)
+  produtoAnual: "evans_premium_anual",
+  planoAnual: "anual-prepago",
 
   // AdMob → Apps → Blocos de anúncios → "Premiado" (rewarded).
   // O ID abaixo é o bloco de TESTE oficial do Google. Troque pelo seu antes de publicar
