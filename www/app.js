@@ -803,7 +803,7 @@ const RQ = {
     intro: "Uma professora de francês com IA que funciona dentro do seu celular, nas lições A1 e A2. Ela explica a gramática de outro jeito, corrige suas frases e conversa com você.",
     baixarTxt: "Ela é baixada uma vez (cerca de {mb} MB, use o Wi-Fi) e depois funciona sem internet. Suas mensagens não saem do aparelho.",
     baixar: "Baixar a RAQUEL", continuar: "Continuar o download", cancelar: "Cancelar", baixando: "Baixando a RAQUEL…",
-    ramPouca: "Seu celular tem {gb} GB de memória. A RAQUEL precisa de pelo menos 4 GB.",
+    ramPouca: "Seu celular tem {gb} GB de memória. A RAQUEL precisa de um celular com 6 GB de memória ou mais.",
     ramJusta: "Seu celular tem {gb} GB de memória. A RAQUEL pode ficar lenta.",
     semEspaco: "Falta espaço: libere cerca de {mb} MB no celular.",
     pronta: "A RAQUEL foi instalada. Bonjour !", erroBaixar: "O download parou. Toque em “Continuar o download” para seguir de onde parou.",
@@ -819,7 +819,7 @@ const RQ = {
     removida: "A RAQUEL foi removida do celular.", licao: "Lição", outraLicao: "Lição para a RAQUEL",
     offline: "Usar a tutora offline (todas as lições)", voltar: "Voltar para a RAQUEL (A1–A2)",
     emBreve: "A RAQUEL atende as lições A1 e A2. Nos níveis B1–C2 ela chega em breve.",
-    gemma: "Modelo Gemma 3 1B, do Google, usado conforme os Termos de Uso do Gemma.",
+    gemma: "Modelo Gemma 3n E2B, do Google, usado conforme os Termos de Uso do Gemma.",
     ouvir: "Ouvir o francês", soAndroid: "A RAQUEL funciona no app Android do EVANS."
   },
   es: {
@@ -827,7 +827,7 @@ const RQ = {
     intro: "Una profesora de francés con IA que funciona dentro de tu celular, en las lecciones A1 y A2. Explica la gramática de otra forma, corrige tus frases y conversa contigo.",
     baixarTxt: "Se descarga una vez (unos {mb} MB, usa Wi-Fi) y después funciona sin internet. Tus mensajes no salen del dispositivo.",
     baixar: "Descargar a RAQUEL", continuar: "Continuar la descarga", cancelar: "Cancelar", baixando: "Descargando a RAQUEL…",
-    ramPouca: "Tu celular tiene {gb} GB de memoria. RAQUEL necesita al menos 4 GB.",
+    ramPouca: "Tu celular tiene {gb} GB de memoria. RAQUEL necesita un celular con 6 GB de memoria o más.",
     ramJusta: "Tu celular tiene {gb} GB de memoria. RAQUEL puede ir lenta.",
     semEspaco: "Falta espacio: libera unos {mb} MB en el celular.",
     pronta: "RAQUEL está instalada. Bonjour !", erroBaixar: "La descarga se detuvo. Toca “Continuar la descarga” para seguir donde quedó.",
@@ -843,7 +843,7 @@ const RQ = {
     removida: "RAQUEL se quitó del celular.", licao: "Lección", outraLicao: "Lección para RAQUEL",
     offline: "Usar la tutora sin conexión (todas las lecciones)", voltar: "Volver a RAQUEL (A1–A2)",
     emBreve: "RAQUEL atiende las lecciones A1 y A2. En los niveles B1–C2 llega pronto.",
-    gemma: "Modelo Gemma 3 1B, de Google, usado según los Términos de Uso de Gemma.",
+    gemma: "Modelo Gemma 3n E2B, de Google, usado según los Términos de Uso de Gemma.",
     ouvir: "Escuchar el francés", soAndroid: "RAQUEL funciona en la app Android de EVANS."
   }
 };
@@ -880,11 +880,11 @@ async function raquelPainel(l, c) {
   rqChat(l, c);
 }
 function rqInstalar(l, c, e) {
-  const tam = window.Raquel.tamanhoMB, ram = +e.ramGB, bloq = ram && ram < 2.8, faltaEspaco = e.espacoOk === false;
+  const tam = window.Raquel.tamanhoMB, ram = +e.ramGB, bloq = e.ramBloq, faltaEspaco = e.espacoOk === false;
   const barra = rqDown ? `<div class="barra"><i id="rqBarra" style="width:${rqDown.t ? rqDown.b / rqDown.t * 100 : 0}%"></i></div><p class="dica" id="rqTxt">${rqDown.t ? `${mb(rqDown.b)} / ${mb(rqDown.t)} MB` : rq("baixando")}</p>` : "";
   c.innerHTML = `<div class="cartao rq-intro"><h3 style="margin-top:0">${ico("raquel", "rq-ic")} ${esc(rq("titulo"))}</h3>
       <p>${esc(rq("intro"))}</p><p class="dica">${esc(rq("baixarTxt", { mb: tam }))}</p>
-      ${ram && ram < 3.3 ? `<div class="aviso">${esc(rq(bloq ? "ramPouca" : "ramJusta", { gb: e.ramGB }))}</div>` : ""}
+      ${e.ramOk === false ? `<div class="aviso">${esc(rq(bloq ? "ramPouca" : "ramJusta", { gb: e.ramGB }))}</div>` : ""}
       ${faltaEspaco ? `<div class="aviso">${esc(rq("semEspaco", { mb: Math.round(tam * 1.2) }))}</div>` : ""}
       ${barra}
       <div class="botoes" style="margin:12px 0 0">${rqDown ? `<button class="bt sec" id="rqCancelar">${esc(rq("cancelar"))}</button>`

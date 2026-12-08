@@ -33,8 +33,16 @@ window.EF_CONFIG = {
   // RAQUEL — IA dentro do celular (lições A1 e A2). O modelo fica num "release" do GitHub
   // e o app baixa uma vez. Para trocar o modelo, mude o endereço e o tamanho.
   raquel: {
-    modeloUrl: "https://github.com/evangelistabrasil/evangelista-francais/releases/download/raquel-modelo-1/gemma3-1b-it-int4.task",
-    tamanhoMB: 530,
+    nome: "Gemma 3n E2B",
+    arquivo: "gemma-3n-E2B-it-int4.task",
+    partes: [
+      "https://github.com/evangelistabrasil/evangelista-francais/releases/download/raquel-modelo-2/gemma-3n-E2B-it-int4.task.parte1",
+      "https://github.com/evangelistabrasil/evangelista-francais/releases/download/raquel-modelo-2/gemma-3n-E2B-it-int4.task.parte2"
+    ],
+    parteBytes: 1992294400,
+    bytes: 3136226711,
+    ramMinGB: 5.3,   // abaixo disso avisa que pode ficar lenta
+    ramBloqGB: 3.5,  // abaixo disso não deixa baixar
     ateLicao: 40
   },
 

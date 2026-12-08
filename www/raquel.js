@@ -7,7 +7,12 @@ const cap = window.Capacitor;
 const P = cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Raquel;
 const CFG = (window.EF_CONFIG && window.EF_CONFIG.raquel) || {};
 const MAX_LICAO = CFG.ateLicao || 40;          // A1 = 1–20, A2 = 21–40
-const RAM_MIN = 3.3 * 1024 ** 3;                // celulares de "4 GB" mostram ~3,6 GB
+const ARQ = CFG.arquivo || "gemma3-1b-it-int4.task";
+const URLS = CFG.partes || (CFG.modeloUrl ? [CFG.modeloUrl] : []);
+const TOTAL = CFG.bytes || 0;
+const TAM_MB = TOTAL ? Math.round(TOTAL / 1048576) : (CFG.tamanhoMB || 530);
+// "6 GB" no anúncio do celular aparece como ~5,5 GB para o app
+const RAM_OK = (CFG.ramMinGB || 3.3) * 1024 ** 3, RAM_BLOQ = (CFG.ramBloqGB || 2.8) * 1024 ** 3;
 
 // ---------- erros clássicos de quem fala português/espanhol ----------
 // Conferidos à mão: quando a frase do aluno tem um destes padrões, a correção vai pronta
@@ -134,22 +139,22 @@ let prog = null;
 const Raquel = {
   disponivel: !!P,
   serve: l => !!l && l.id <= MAX_LICAO,
-  modeloUrl: CFG.modeloUrl || "",
-  tamanhoMB: CFG.tamanhoMB || 530,
+  tamanhoMB: TAM_MB,
+  nomeModelo: CFG.nome || "Gemma 3 1B",
   conferir,
   async estado() {
     if (!P) return { ok: false };
-    const e = await P.estado();
-    return Object.assign(e, { ramOk: e.ram >= RAM_MIN, ramGB: (e.ram / 1024 ** 3).toFixed(1), espacoOk: e.livre + e.parcial > (CFG.tamanhoMB || 530) * 1.15 * 1024 ** 2 });
+    const e = await P.estado({ arquivo: ARQ });
+    return Object.assign(e, { ramOk: e.ram >= RAM_OK, ramBloq: e.ram < RAM_BLOQ, ramGB: (e.ram / 1024 ** 3).toFixed(1), espacoOk: e.livre + e.parcial > TAM_MB * 1.1 * 1048576 });
   },
   async baixar(onProg) {
     await ligarOuvintes();
     prog = onProg;
-    try { return await P.baixar({ url: CFG.modeloUrl }); } finally { prog = null; }
+    try { return await P.baixar({ arquivo: ARQ, urls: URLS, parte: CFG.parteBytes || 0, total: TOTAL }); } finally { prog = null; }
   },
   cancelar: () => P && P.cancelarDownload(),
-  apagar: () => P && P.apagar(),
-  carregar: () => P.carregar(),
+  apagar: () => P && P.apagar({ arquivo: ARQ }),
+  carregar: () => P.carregar({ arquivo: ARQ }),
   async perguntar(dados, onPedaco) {
     await ligarOuvintes();
     const temp = dados.modo === "conversar" ? 0.5 : 0.2;
@@ -162,7 +167,7 @@ const Raquel = {
         if (!bloqueado && onPedaco) onPedaco(arrumar(texto));
       } };
       try {
-        const r = await P.gerar({ id, prompt: montarPrompt(Object.assign({}, dados, { insistir })), temperatura: insistir ? 0.1 : temp });
+        const r = await P.gerar({ arquivo: ARQ, id, prompt: montarPrompt(Object.assign({}, dados, { insistir })), temperatura: insistir ? 0.1 : temp });
         return arrumar(r.texto || texto);
       } finally { atual = null; }
     };
