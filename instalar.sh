@@ -3,7 +3,7 @@
 # Cria a chave de assinatura, o repositório no GitHub, os segredos e liga o GitHub Pages.
 set -euo pipefail
 cd "$(dirname "$0")"
-REPO="evangelistabrasil/evangelista-francais"
+REPO="evangelistabrasil/evans-languages"
 CHAVES="$HOME/.evangelista-francais"
 
 command -v gh >/dev/null || { echo "Instale o GitHub CLI: sudo apt install gh  e depois: gh auth login"; exit 1; }
@@ -42,4 +42,4 @@ keytool -exportcert -alias francaishps -keystore "$CHAVES/francais.jks" -storepa
   | sha1sum | awk '{print toupper($1)}' | sed 's/../&:/g;s/:$//'
 echo
 echo "✓ Pronto! Agora publique a primeira versão:  bash atualizar.sh 1.0.0 \"Primeira versão\""
-echo "  Site: https://evangelistabrasil.github.io/evangelista-francais/"
+echo "  Site: https://evangelistabrasil.github.io/evans-languages/"

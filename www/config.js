@@ -36,8 +36,8 @@ window.EF_CONFIG = {
     nome: "Gemma 3n E2B",
     arquivo: "gemma-3n-E2B-it-int4.task",
     partes: [
-      "https://github.com/evangelistabrasil/evangelista-francais/releases/download/raquel-modelo-2/gemma-3n-E2B-it-int4.task.parte1",
-      "https://github.com/evangelistabrasil/evangelista-francais/releases/download/raquel-modelo-2/gemma-3n-E2B-it-int4.task.parte2"
+      "https://github.com/evangelistabrasil/evans-languages/releases/download/raquel-modelo-2/gemma-3n-E2B-it-int4.task.parte1",
+      "https://github.com/evangelistabrasil/evans-languages/releases/download/raquel-modelo-2/gemma-3n-E2B-it-int4.task.parte2"
     ],
     parteBytes: 1992294400,
     bytes: 3136226711,

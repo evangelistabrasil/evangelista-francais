@@ -5,7 +5,7 @@
 #      baixa os arquivos para ./loja → envia ao Teste fechado da Play (se ENVIAR=1)
 set -euo pipefail
 cd "$(dirname "$0")"
-REPO="evangelistabrasil/evangelista-francais"
+REPO="evangelistabrasil/evans-languages"
 PACOTE="com.evangelistapsilva.evans"
 V="${1:?Informe a versão, ex.: bash atualizar.sh 1.0.1 \"notas\"}"
 NOTAS="${2:-Melhorias}"

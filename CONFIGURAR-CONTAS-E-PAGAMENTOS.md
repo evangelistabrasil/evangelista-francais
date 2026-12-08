@@ -54,7 +54,7 @@ O código já está pronto. Faltam só as configurações que **dependem das sua
 5. **Conteúdo do app**:
    - *Anúncios*: marque **Sim, meu app contém anúncios**.
    - *Segurança dos dados*: declare **Informações pessoais (nome, e-mail)**, **Atividade no app (progresso)**, **Identificadores do dispositivo (anúncios)** e **Histórico de compras**; dados criptografados em trânsito; o usuário **pode pedir a exclusão** (link: a sua página `privacidade.html`).
-   - *Exclusão de conta*: informe o link `https://evangelistabrasil.github.io/evangelista-francais/privacidade.html` (seção 6).
+   - *Exclusão de conta*: informe o link `https://evangelistabrasil.github.io/evans-languages/privacidade.html` (seção 6).
 
 ---
 
