@@ -1,11 +1,6 @@
-<<<<<<< ours
-// EVANS — RAQUEL: tutora de francês com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
+// Evans Languages — RAQUEL: tutora de francês e inglês com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
 // O modelo é baixado uma vez e depois funciona sem internet. Nada sai do aparelho.
 // A IA só ocupa a RAM enquanto o chat está aberto: Raquel.carregar() ao abrir, Raquel.descarregar() ao fechar.
-=======
-// Evans Languages — RAQUEL: tutora de francês e inglês com IA dentro do celular, só para A1 e A2.
-// O modelo é baixado uma vez (~530 MB) e depois funciona sem internet. Nada sai do aparelho.
->>>>>>> theirs
 // Made by Evangelista P. Silva
 (() => {
 "use strict";
