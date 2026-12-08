@@ -14,6 +14,11 @@ service cloud.firestore {
         && (!('estado' in request.resource.data) || (request.resource.data.estado is string && request.resource.data.estado.size() < 500000))
         && (!('estado_en' in request.resource.data) || (request.resource.data.estado_en is string && request.resource.data.estado_en.size() < 500000));
     }
+    // direito ao Premium, gravado só pela função verificarCompra (confere a compra no Google Play)
+    match /direitos/{uid} {
+      allow read: if dono(uid);
+      allow write: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }

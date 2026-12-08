@@ -21,6 +21,10 @@ window.EF_CONFIG = {
   // Google Play Console → Monetizar → Produtos → Assinaturas: plano anual PRÉ-PAGO (sem renovação automática)
   produtoAnual: "evans_premium_anual",
   planoAnual: "anual-prepago",
+  // Função do Firebase que confere a compra no Google Play e libera o Premium também no site.
+  // Só ligue (true) depois de publicar a função (precisa do plano Blaze).
+  servidorPremium: false,
+  verificarCompraUrl: "https://southamerica-east1-curso-de-frances-evans.cloudfunctions.net/verificarCompra",
 
   // AdMob → Apps → Evans Languages → bloco "Premiado - liberar licao" (rewarded).
   // Enquanto o app está em teste fechado, "anunciosDeTeste: true" mostra anúncios de TESTE

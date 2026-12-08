@@ -328,18 +328,44 @@ window.criarConta = function (ctx) {
     s.premium = !!plano; s.premiumTipo = plano || null; s.premiumAte = plano === "anual" ? ate : null;
     if (antes !== JSON.stringify([s.premium, s.premiumTipo, s.premiumAte])) { ctx.salvar(); if (redesenhar) ctx.rerender(); }
   }
+  // ---------- Premium no servidor (vale também no site) ----------
+  // O app manda o comprovante da compra para a função verificarCompra, que confere no Google Play
+  // e grava /direitos/{uid}. O site lê esse documento: quem comprou no app estuda B1–C2 no site também.
+  let direitoServidor = null;              // { tipo: "vitalicio" | "anual", ate }
+  const direitoValido = d => !!d && (d.tipo === "vitalicio" || (d.tipo === "anual" && !!d.ate && new Date(d.ate) > new Date()));
+  async function registrarNoServidor(tipo, token) {
+    if (!CFG.servidorPremium || !CFG.verificarCompraUrl || !fb || !token) return;
+    const u = fb.auth.currentUser; if (!u) return;
+    try {
+      const r = await fetch(CFG.verificarCompraUrl, { method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + await u.getIdToken() },
+        body: JSON.stringify({ data: { tipo, token } }) });
+      const j = await r.json().catch(() => ({}));
+      if (j && j.result) direitoServidor = j.result;
+    } catch (e) { console.warn("servidor", e); }
+  }
+  async function lerDireito() {
+    if (!CFG.servidorPremium || !fb || !usuario) { direitoServidor = null; return; }
+    try {
+      const snap = await fb.F.getDoc(fb.F.doc(fb.db, "direitos", usuario.uid));
+      direitoServidor = snap.exists() ? snap.data() : null;
+    } catch (e) { direitoServidor = null; }
+  }
+
   async function verificarCompras() {
     if (!IAP()) return;
     try {
       const [a, b] = await Promise.all([
         IAP().getPurchases({ productType: "inapp" }).catch(() => ({})),
         IAP().getPurchases({ productType: "subs" }).catch(() => ({}))]);
-      const vital = (a.purchases || []).some(p => p.productIdentifier === CFG.produtoPremium && ok1(p));
+      const vitalTx = (a.purchases || []).find(p => p.productIdentifier === CFG.produtoPremium && ok1(p)), vital = !!vitalTx;
       const anual = (b.purchases || []).filter(p => p.productIdentifier === CFG.produtoAnual && ok1(p))
         .sort((x, y) => new Date(y.purchaseDate) - new Date(x.purchaseDate))[0];
       // o Google só devolve o plano anual enquanto ele está válido; a data mostrada é a da compra + 1 ano
       const ate = anual ? (S().premiumTipo === "anual" && S().premiumAte && new Date(S().premiumAte) > new Date(anual.purchaseDate) ? S().premiumAte : umAno(anual.purchaseDate)) : null;
       gravarPlano(vital ? "vitalicio" : anual ? "anual" : null, ate, true);
+      if (vitalTx) registrarNoServidor("vitalicio", vitalTx.purchaseToken);
+      else if (anual) registrarNoServidor("anual", anual.purchaseToken);
     } catch (e) { console.warn("compras", e); }
     try { const r = await IAP().getProduct({ productIdentifier: CFG.produtoPremium, productType: "inapp" }); preco = (r.product && r.product.priceString) || ""; } catch (e) {}
     try { const r = await IAP().getProduct({ productIdentifier: CFG.produtoAnual, productType: "subs" }); precoAnual = (r.product && r.product.priceString) || ""; } catch (e) {}
@@ -354,7 +380,11 @@ window.criarConta = function (ctx) {
       const t = anual
         ? await IAP().purchaseProduct({ productIdentifier: CFG.produtoAnual, planIdentifier: CFG.planoAnual, productType: "subs" })
         : await IAP().purchaseProduct({ productIdentifier: CFG.produtoPremium, productType: "inapp" });
-      if (ok1(t)) { if (anual) gravarPlano("anual", umAno(base(t.purchaseDate || new Date()))); else gravarPlano("vitalicio"); return true; }
+      if (ok1(t)) {
+        if (anual) gravarPlano("anual", umAno(base(t.purchaseDate || new Date()))); else gravarPlano("vitalicio");
+        registrarNoServidor(anual ? "anual" : "vitalicio", t.purchaseToken);
+        return true;
+      }
     } catch (e) { console.warn("compra", e); }
     // build de teste (sem Firebase real): o app ainda não está na Play Store, então simula a compra
     if (ctx.modoTeste && !temFirebase) return simular();
@@ -408,7 +438,7 @@ window.criarConta = function (ctx) {
   const porAnuncio = l => (S().anuncio || []).includes(l.id);
   function acesso(l) {
     if (!paga(l)) return true;
-    if (!nativo && !ctx.modoTeste) return false;      // no site, B1–C2 só no app
+    if (!nativo && !ctx.modoTeste) return direitoValido(direitoServidor);   // no site: só com compra conferida pelo servidor
     return premiumAtivo() || porAnuncio(l);
   }
 
@@ -576,12 +606,17 @@ window.criarConta = function (ctx) {
     setTimeout(() => { const b = d.querySelector(".bt3d"); if (b) b.focus(); }, 50);
   }
 
+  // no app vale a compra conferida no Google Play; no site, o direito gravado pelo servidor
+  const noApp = () => nativo || ctx.modoTeste;
+  const premiumGeral = () => noApp() ? premiumAtivo() : direitoValido(direitoServidor);
   function cartaoConta() {
     if (!usuario) return "";
     const n = (S().anuncio || []).length;
+    const tipoP = noApp() ? S().premiumTipo : direitoServidor && direitoServidor.tipo;
+    const ateP = noApp() ? S().premiumAte : direitoServidor && direitoServidor.ate;
     return `<div class="cartao conta-cartao"><div class="conta-topo"><span class="avatar">${ctx.esc((usuario.nome || "?").charAt(0).toUpperCase())}</span>
       <div><b>${ctx.esc(usuario.nome)}</b><div class="tr">${ctx.esc(usuario.email || "")}</div><div class="tr" style="font-size:.8rem">${x(usuario.local ? "local" : "sincronizado")}</div></div></div>
-      <div class="conta-plano ${premiumAtivo() ? "premium" : ""}">${premiumAtivo() ? "★ " + (S().premiumTipo === "anual" && S().premiumAte ? x("premiumAnual").replace("{data}", dataCurta(S().premiumAte)) : S().premiumTipo === "vitalicio" ? x("premiumVital") : x("premiumAtivo")) : x("gratis") + (n ? ` · ${n} ${x("licoesAnuncio")}` : "")}</div>
+      <div class="conta-plano ${premiumGeral() ? "premium" : ""}">${premiumGeral() ? "★ " + (tipoP === "anual" && ateP ? x("premiumAnual").replace("{data}", dataCurta(ateP)) : tipoP === "vitalicio" ? x("premiumVital") : x("premiumAtivo")) : x("gratis") + (n ? ` · ${n} ${x("licoesAnuncio")}` : "")}</div>
       <div class="botoes" style="margin:12px 0 0">
         ${(nativo || ctx.modoTeste) && premiumAtivo() && S().premiumTipo === "anual" ? `<button class="bt sec" id="cVital">${x("passarVital")}${preco ? ` · ${ctx.esc(preco)}` : ""}</button>` : ""}
         ${nativo && !premiumAtivo() ? `<button class="bt sec" id="cRestaurar">${x("restaurar")}</button>` : ""}
@@ -613,7 +648,7 @@ window.criarConta = function (ctx) {
         let primeira = true;
         fb.A.onAuthStateChanged(fb.auth, async u => {
           if (u && precisaConfirmar(u)) { pendente = u; usuario = null; if (!primeira) ctx.rerender(); }
-          else if (u) { pendente = null; usuario = { uid: u.uid, nome: (usuario && usuario.uid === u.uid && usuario.nome) || nomeDe(u), email: u.email || "" }; await puxarNuvem(); if (!primeira) ctx.aoEntrar && ctx.aoEntrar(); }
+          else if (u) { pendente = null; usuario = { uid: u.uid, nome: (usuario && usuario.uid === u.uid && usuario.nome) || nomeDe(u), email: u.email || "" }; await puxarNuvem(); await lerDireito(); if (!primeira) ctx.aoEntrar && ctx.aoEntrar(); }
           else { usuario = null; if (!pendente || !pendente.local) pendente = null; }
           if (primeira) { primeira = false; res(); }
         });
@@ -625,7 +660,7 @@ window.criarConta = function (ctx) {
   return {
     pronto, nativo, temFirebase,
     logado: () => !!usuario, usuario: () => usuario,
-    premium: premiumAtivo, paga, acesso, porAnuncio,
+    premium: premiumGeral, paga, acesso, porAnuncio,
     telaEntrar, abrirPaywall, cartaoConta, ligarCartaoConta,
     agendarSync, sair, tag: () => x("tag")
   };
