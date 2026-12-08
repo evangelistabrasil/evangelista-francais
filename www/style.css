@@ -1279,3 +1279,25 @@ a.bt3d{text-decoration:none}
 .rq-aviso,.rq-gemma{font-size:.78rem;opacity:.8}
 .rq-gemma a{color:inherit}
 .rq-nota{margin-bottom:12px}
+
+/* ---------- escolha do curso (francês / inglês) ---------- */
+.idioma.curso{padding:7px 11px;margin-right:6px;letter-spacing:.02em}
+.idioma.curso:active{transform:none}
+.curso-fundo{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(6,12,34,.72);backdrop-filter:blur(6px)}
+.curso-caixa{width:100%;max-width:420px;background:var(--tunnel);border:1px solid var(--trilho);border-radius:var(--r-l);padding:22px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.curso-caixa h2{margin:0 0 6px;font-size:1.3rem}
+.curso-caixa p{margin:0 0 16px;color:var(--brume);font-size:.92rem;line-height:1.45}
+.curso-ops{display:grid;gap:10px;margin-bottom:14px}
+.curso-op{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:var(--r-m);background:var(--quai);border:2px solid transparent;color:var(--craie);font:inherit;text-align:left;cursor:pointer}
+.curso-op:hover,.curso-op:focus-visible{border-color:var(--c)}
+.curso-op.ativa{border-color:var(--ok)}
+.curso-op .band{font-size:2rem;line-height:1}
+.curso-op .nm{flex:1;display:grid;gap:2px}
+.curso-op .nm b{font-size:1.08rem}
+.curso-op .nm small{color:var(--brume);font-size:.82rem}
+.curso-op .marc{width:1.4em;height:1.4em;color:var(--ok)}
+.curso-caixa .bt{width:100%}
+
+/* slogan longo (Comunicação sem fronteiras) cabe ao lado dos botões */
+.marca .nome .l2.longo{font-size:.6rem;letter-spacing:.035em}
+@media (max-width:370px){.marca .nome .l2.longo{font-size:.54rem;letter-spacing:.02em}}

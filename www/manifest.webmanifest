@@ -1,7 +1,7 @@
 {
-  "name": "EVANS — Curso de Francês",
+  "name": "Evans Languages — Comunicação sem fronteiras",
   "short_name": "EVANS",
-  "description": "Curso completo de francês do A1 ao C2 com áudio, exercícios, flashcards e IA tutora. Made by Evangelista P. Silva.",
+  "description": "Comunicação sem fronteiras. Curso de francês e inglês do A1 ao C2 com áudio, exercícios, flashcards e IA tutora. Made by Evangelista P. Silva.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

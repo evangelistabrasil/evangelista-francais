@@ -115,13 +115,15 @@ window.criarConta = function (ctx) {
   }
   const nomeDe = u => u.displayName || (u.email ? u.email.split("@")[0] : "Aluno");
 
+  // cada curso guarda o progresso num campo próprio do documento do aluno
+  const CAMPO = () => (window.EVANS_CURSO && window.EVANS_CURSO !== "fr" ? "estado_" + window.EVANS_CURSO : "estado");
   async function puxarNuvem() {
     if (!fb || !usuario) return;
     const { F, db } = fb, ref = F.doc(db, "alunos", usuario.uid);
     try {
       const snap = await F.getDoc(ref);
       const d = snap.exists() ? snap.data() : null;
-      if (d && d.estado) ctx.setS(mesclar(S(), JSON.parse(d.estado)));
+      if (d && d[CAMPO()]) ctx.setS(mesclar(S(), JSON.parse(d[CAMPO()])));
       enviarNuvem();
     } catch (e) { console.warn("nuvem", e); }
   }
@@ -151,7 +153,7 @@ window.criarConta = function (ctx) {
     const { F, db } = fb, s = Object.assign({}, S()); delete s.chat; delete s.rq;
     try {
       await F.setDoc(F.doc(db, "alunos", usuario.uid), {
-        nome: usuario.nome, email: usuario.email || "", estado: JSON.stringify(s), atualizado: Date.now(),
+        nome: usuario.nome, email: usuario.email || "", [CAMPO()]: JSON.stringify(s), atualizado: Date.now(),
         premiumNoAparelho: !!s.premium, licoesPorAnuncio: (s.anuncio || []).length, idioma: s.lang || "pt"
       }, { merge: true });
     } catch (e) { console.warn("nuvem", e); }
@@ -454,7 +456,7 @@ window.criarConta = function (ctx) {
           <div class="entrar-links">${c ? "" : `<button class="link" id="eReset" type="button">${x("esqueci")}</button>`}<button class="link" id="eTroca" type="button">${x(c ? "jaTenho" : "naoTenho")}</button></div>
         </div>
         ${temFirebase ? "" : `<p class="aviso teste entrar-demo">${x("demo")}</p>`}
-        <p class="rodape"><span class="ass">EVANS — Curso de Francês</span><br>Made by Evangelista P. Silva<br><a href="privacidade.html" style="color:inherit">${L() === "es" ? "Privacidad" : "Privacidade"}</a></p>
+        <p class="rodape"><span class="ass">Evans Languages</span><br>Made by Evangelista P. Silva<br><a href="privacidade.html" style="color:inherit">${L() === "es" ? "Privacidad" : "Privacidade"}</a></p>
       </div>`;
       const q = s => alvo.querySelector(s);
       const erro = m => { const e = q("#eErro"); e.textContent = m; e.hidden = !m; };

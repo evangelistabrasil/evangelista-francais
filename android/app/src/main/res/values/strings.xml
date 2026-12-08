@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">EVANS</string>
-    <string name="title_activity_main">EVANS — Curso de Francês</string>
+    <string name="app_name">Evans Languages</string>
+    <string name="title_activity_main">Evans Languages</string>
     <string name="package_name">com.evangelistapsilva.evans</string>
     <string name="custom_url_scheme">com.evangelistapsilva.evans</string>
 </resources>

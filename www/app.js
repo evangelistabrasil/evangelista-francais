@@ -1,6 +1,7 @@
-// Evangelista Français — curso de francês A1 ao C2 · Made by Evangelista P. Silva
+// Evans Languages — francês e inglês, do A1 ao C2 · Made by Evangelista P. Silva
 (() => {
 "use strict";
+const IDI = window.EVANS || { cod: "fr", chave: "francais-hps-v1", voz: "fr-FR", vozRe: /^fr/i, vozPref: /fr[-_]FR/i, trocar: s => s };   // curso escolhido (idioma.js)
 const L = window.LICOES.sort((a, b) => a.id - b.id);
 const $ = (s, r = document) => r.querySelector(s);
 const tela = $("#tela");
@@ -62,6 +63,8 @@ const rankIcoN = (i, cls = "") => `<span class="rk rk${i} ${cls}">${ico(RANK_ICO
 
 // ---------- pontos ----------
 const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [3500, "🥈", "Argent"], [9000, "🥇", "Or"], [16000, "💎", "Diamant"], [23000, "👑", "Maître"]];
+if (IDI.niveis) NIVEIS.forEach((n, i) => { n.nome = IDI.niveis[i]; });
+if (IDI.ranks) RANKS.forEach((r, i) => { r[2] = IDI.ranks[i]; });
 function pontos() {
   let t = 0;
   L.forEach(l => { const p = S.prog[l.id]; if (!p) return; t += p.melhor || 0; if (p.feita) t += 50; if ((p.melhor || 0) >= 90) t += 30; if (p.noPrazo) t += 25; });
@@ -93,10 +96,14 @@ function statusPlano() {
 }
 
 // ---------- armazenamento ----------
-const CHAVE = "francais-hps-v1";
+const CHAVE = IDI.chave || "francais-hps-v1";   // cada curso guarda o seu progresso
 const padrao = { lang: (navigator.language || "pt").startsWith("es") ? "es" : "pt", prog: {}, visto: {}, leit: {}, rate: 0.9, url: "", modelo: "llama3.2", chat: [], dias: [], plano: null, pts: { cartoes: 0, dia: "", hoje: 0 } };
 let S;
+// curso novo: aproveita as preferências (idioma da interface, voz) do outro curso
+try { if (!localStorage.getItem(CHAVE)) Object.values(window.EVANS_CURSOS || {}).forEach(c => { const o = c.chave !== CHAVE && JSON.parse(localStorage.getItem(c.chave) || "null"); if (o) ["lang", "rate", "sfx", "url", "modelo"].forEach(k => { if (o[k] !== undefined) padrao[k] = o[k]; }); }); } catch (e) {}
 try { S = Object.assign({}, padrao, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) { S = Object.assign({}, padrao); }
+// um Premium libera todos os cursos (no celular a compra também é conferida no Google Play ao abrir)
+try { if (!S.premium && Object.values(window.EVANS_CURSOS || {}).some(c => c.chave !== CHAVE && (JSON.parse(localStorage.getItem(c.chave) || "null") || {}).premium)) S.premium = true; } catch (e) {}
 let Conta = null;   // contas, nuvem, compra e anúncios (conta.js)
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} if (Conta) Conta.agendarSync(); };
 const hoje = new Date().toISOString().slice(0, 10);
@@ -190,6 +197,13 @@ const T = {
     sobre: "Contenido original. Audio generado con la voz francesa de tu dispositivo."
   }
 };
+// textos da escolha do curso e adaptação ao idioma estudado (inglês etc.)
+Object.assign(T.pt, { cursoTit: "Qual idioma você quer aprender?", cursoSub: "Você pode trocar quando quiser no botão da bandeira, lá em cima. O progresso de cada idioma fica guardado.", cursoLicoes: "lições", cursoBotao: "Trocar de idioma", fecharCurso: "Fechar" });
+Object.assign(T.es, { cursoTit: "¿Qué idioma quieres aprender?", cursoSub: "Puedes cambiarlo cuando quieras con el botón de la bandera, arriba. El progreso de cada idioma queda guardado.", cursoLicoes: "lecciones", cursoBotao: "Cambiar de idioma", fecharCurso: "Cerrar" });
+["pt", "es"].forEach(lg => {
+  Object.keys(T[lg]).forEach(k => { T[lg][k] = IDI.trocar(T[lg][k]); });
+  if (IDI.textos && IDI.textos[lg]) Object.assign(T[lg], IDI.textos[lg]);
+});
 const t = k => (T[S.lang] && T[S.lang][k]) || T.pt[k] || k;
 const tr = o => o[S.lang] || o.pt;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -200,20 +214,20 @@ const capTTS = () => window.Capacitor && window.Capacitor.Plugins && window.Capa
 let vozFr = null, falando = 0;
 function carregarVozes() {
   if (!("speechSynthesis" in window)) return;
-  const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang));
-  vozFr = v.find(x => /fr[-_]FR/i.test(x.lang) && /google|natural|premium/i.test(x.name)) || v.find(x => /fr[-_]FR/i.test(x.lang)) || v[0] || null;
+  const v = speechSynthesis.getVoices().filter(x => IDI.vozRe.test(x.lang));
+  vozFr = v.find(x => IDI.vozPref.test(x.lang) && /google|natural|premium/i.test(x.name)) || v.find(x => IDI.vozPref.test(x.lang)) || v[0] || null;
 }
 if ("speechSynthesis" in window) { carregarVozes(); speechSynthesis.onvoiceschanged = carregarVozes; }
 const limparFala = s => s.replace(/\([^)]*\)/g, "").replace(/\s*\/\s*/g, ", ").replace(/___/g, "…").trim();
 function falar(txt) {
   const texto = limparFala(txt), id = ++falando;
   const p = capTTS();
-  if (p) return p.speak({ text: texto, lang: "fr-FR", rate: S.rate, pitch: 1, volume: 1, category: "playback" }).catch(() => {});
+  if (p) return p.speak({ text: texto, lang: IDI.voz, rate: S.rate, pitch: 1, volume: 1, category: "playback" }).catch(() => {});
   if (!("speechSynthesis" in window)) { avisar(t("semVoz")); return Promise.resolve(); }
   speechSynthesis.cancel();
   return new Promise(res => {
     const u = new SpeechSynthesisUtterance(texto);
-    u.lang = "fr-FR"; u.rate = S.rate; if (vozFr) u.voice = vozFr;
+    u.lang = IDI.voz; u.rate = S.rate; if (vozFr) u.voice = vozFr;
     u.onend = u.onerror = () => res(id);
     speechSynthesis.speak(u);
     setTimeout(res, 15000);
@@ -226,10 +240,27 @@ function avisar(m) { const d = document.createElement("div"); d.className = "car
 function aplicarIdioma() {
   document.documentElement.lang = S.lang === "es" ? "es" : "pt-BR";
   $("#btIdioma").textContent = S.lang.toUpperCase();
+  const bc = $("#btCurso"); if (bc) { bc.textContent = (IDI.bandeira || "") + " " + IDI.cod.toUpperCase(); bc.setAttribute("aria-label", t("cursoBotao")); }
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
 }
 $("#btIdioma").onclick = () => { S.lang = S.lang === "pt" ? "es" : "pt"; salvar(); aplicarIdioma(); rotear(); };
 $("#btVoltar").onclick = () => history.back();
+// ---------- escolha do curso (francês / inglês) ----------
+function escolherCurso(primeira) {
+  const CS = window.EVANS_CURSOS; if (!CS || document.querySelector(".curso-fundo")) return;
+  const d = document.createElement("div"); d.className = "curso-fundo";
+  d.innerHTML = `<div class="curso-caixa" role="dialog" aria-modal="true" aria-labelledby="cursoTit">
+    <h2 id="cursoTit">${esc(t("cursoTit"))}</h2><p>${esc(t("cursoSub"))}</p>
+    <div class="curso-ops">${Object.values(CS).map(c => `<button class="curso-op ${!primeira && c.cod === IDI.cod ? "ativa" : ""}" data-c="${c.cod}"><span class="band" aria-hidden="true">${c.bandeira}</span><span class="nm"><b>${esc(c.nome[S.lang] || c.nome.pt)}</b><small>A1 → C2 · 120 ${esc(t("cursoLicoes"))}</small></span>${!primeira && c.cod === IDI.cod ? ico("ok", "marc") : ""}</button>`).join("")}</div>
+    ${primeira ? "" : `<button class="bt sec" id="cursoFechar">${esc(t("fecharCurso"))}</button>`}</div>`;
+  document.body.appendChild(d);
+  const fechar = () => d.remove();
+  d.querySelectorAll(".curso-op").forEach(b => b.onclick = () => { if (!window.evansTrocarCurso(b.dataset.c)) fechar(); });
+  const f = d.querySelector("#cursoFechar"); if (f) f.onclick = fechar;
+  if (!primeira) d.onclick = e => { if (e.target === d) fechar(); };
+  const a = d.querySelector(".curso-op"); if (a) a.focus();
+}
+{ const bc = $("#btCurso"); if (bc) bc.onclick = () => escolherCurso(false); }
 document.querySelectorAll(".abas button").forEach(b => b.onclick = () => { location.hash = b.dataset.rota; });
 
 // giro da logo: uma volta por vez, sem reiniciar a abertura
@@ -247,13 +278,13 @@ const MARCA = () => {
   const letras = (txt, cls) => [...txt].map((c, i) => `<span class="${cls}" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
   // cada letra de EVANS: face da frente + 8 camadas para trás (espessura 3D, como as setas)
   const letras3d = txt => [...txt].map((c, i) => `<span class="lt3" style="--i:${i}"><b>${c}</b>${Array.from({ length: 8 }, (_, z) => `<i style="--z:${z + 1}">${c}</i>`).join("")}</span>`).join("");
-  const sub = S.lang === "es" ? "Curso de Francés" : "Curso de Francês";
+  const sub = S.lang === "es" ? "Comunicación sin fronteras" : "Comunicação sem fronteiras";
   return `<span class="marca" aria-label="EVANS — ${sub}">
   <span class="play3d" aria-hidden="true"><span class="giro3d"><span class="cena3d">
     <span class="pr tras">${Array.from({ length: 11 }, (_, z) => `<i style="--z:${z}"></i>`).join("")}</span>
     <span class="pr frente">${Array.from({ length: 11 }, (_, z) => `<i style="--z:${z}"></i>`).join("")}</span>
   </span></span><span class="sombra3d"></span></span>
-  <span class="nome" aria-hidden="true"><span class="l1 nome3d"><span class="giro3d"><span class="cena-nome">${letras3d("EVANS")}</span></span></span><span class="l2">${letras(sub, "lt")}</span></span>
+  <span class="nome" aria-hidden="true"><span class="l1 nome3d"><span class="giro3d"><span class="cena-nome">${letras3d("EVANS")}</span></span></span><span class="l2${sub.length > 18 ? " longo" : ""}">${letras(sub, "lt")}</span></span>
 </span>`;
 };
 function moverIndicador() {
@@ -271,12 +302,13 @@ function cabecalho(titulo, voltar) {
   moverIndicador();
   window.scrollTo(0, 0);
 }
-const rodape = () => `<footer class="rodape"><span class="ass">EVANS — Curso de Francês</span><span>Made by Evangelista P. Silva</span><span>${esc(t("sobre"))}</span><span class="direitos">© ${new Date().getFullYear()} Evangelista P. Silva. ${S.lang === "es" ? "Todos los derechos reservados." : "Todos os direitos reservados."}</span><a href="privacidade.html">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></footer>`;
+const rodape = () => `<footer class="rodape"><span class="ass">Evans Languages</span><span>Made by Evangelista P. Silva</span><span>${esc(t("sobre"))}</span><span class="direitos">© ${new Date().getFullYear()} Evangelista P. Silva. ${S.lang === "es" ? "Todos los derechos reservados." : "Todos os direitos reservados."}</span><a href="privacidade.html">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></footer>`;
 const estrelas = n => { const k = n >= 90 ? 3 : n >= 70 ? 2 : n >= 50 ? 1 : 0; return `<span class="est" aria-label="${k}/3">${[0, 1, 2].map(i => ico("estrela", i < k ? "on" : "")).join("")}</span>`; };
 
 // ---------- tela inicial ----------
 function inicio() {
   cabecalho();
+  if (window.EVANS_ESCOLHER) setTimeout(() => escolherCurso(true), 50);
   const total = L.filter(feita).length;
   const prox = (S.plano && statusPlano().proxId && L.find(l => l.id === statusPlano().proxId && liberada(l))) || L.find(l => !feita(l) && liberada(l));
   const nProx = prox ? nivelDe(prox) : NIVEIS[NIVEIS.length - 1];
@@ -847,6 +879,10 @@ const RQ = {
     ouvir: "Escuchar el francés", soAndroid: "RAQUEL funciona en la app Android de EVANS."
   }
 };
+["pt", "es"].forEach(lg => {
+  Object.keys(RQ[lg]).forEach(k => { RQ[lg][k] = IDI.trocar(RQ[lg][k]); });
+  if (IDI.textosRQ && IDI.textosRQ[lg]) Object.assign(RQ[lg], IDI.textosRQ[lg]);
+});
 const rq = (k, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.replace("{" + a + "}", b), (RQ[S.lang] || RQ.pt)[k]);
 const RQ_OK = () => !!(window.Raquel && window.Raquel.disponivel);
 let rqDown = null, rqAcordada = false, rqOcupada = false;
@@ -984,7 +1020,7 @@ function tutoraRaquel() {
 // ---------- tutora IA ----------
 const normal = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9' ]/g, " ");
 function tutoraOffline(pergunta) {
-  const pal = normal(pergunta).split(/\s+/).filter(w => w.length > 2 && !["como", "que", "diz", "dice", "se", "significa", "para", "uma", "una", "the", "est", "por", "favor", "em", "en", "frances", "palavra", "palabra", "quer", "dizer", "traduz", "traduzir", "traducir"].includes(w));
+  const pal = normal(pergunta).split(/\s+/).filter(w => w.length > 2 && !["como", "que", "diz", "dice", "se", "significa", "para", "uma", "una", "the", "est", "por", "favor", "em", "en", "frances", "ingles", "palavra", "palabra", "quer", "dizer", "traduz", "traduzir", "traducir"].includes(w));
   const achou = [];
   L.forEach(l => l.voc.forEach(v => {
     const alvo = normal(v.join(" "));
@@ -997,9 +1033,9 @@ function tutoraOffline(pergunta) {
 }
 async function perguntarIA(pergunta) {
   if (!S.url) return tutoraOffline(pergunta);
-  const sistema = S.lang === "es"
+  const sistema = IDI.trocar(S.lang === "es"
     ? "Eres una profesora de francés amable para hispanohablantes de todos los niveles, de principiante a maestría (A1–C2). Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
-    : "Você é uma professora de francês simpática para falantes de português de todos os níveis, do iniciante ao domínio (A1–C2). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.";
+    : "Você é uma professora de francês simpática para falantes de português de todos os níveis, do iniciante ao domínio (A1–C2). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.");
   const msgs = [{ role: "system", content: sistema }, ...S.chat.slice(-10).map(m => ({ role: m.eu ? "user" : "assistant", content: m.t }))];
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);
@@ -1064,7 +1100,7 @@ function progresso() {
   if (Conta) Conta.ligarCartaoConta(tela);
   $("#sfx").onchange = e => { S.sfx = e.target.checked; salvar(); if (S.sfx) som("certo"); };
   $("#rate").oninput = e => { S.rate = +e.target.value; $("#rv").textContent = S.rate.toFixed(1); salvar(); };
-  $("#testar").onclick = () => falar("Bonjour ! Je m'appelle Raquel. J'adore le français.");
+  $("#testar").onclick = () => falar(IDI.teste || "Bonjour ! Je m'appelle Raquel. J'adore le français.");
   $("#zerar").onclick = e => { if (e.target.dataset.ok !== "1") { e.target.dataset.ok = "1"; e.target.textContent = t("certeza"); return; } { const { lang, url, modelo, rate } = S; S = Object.assign({}, padrao, { lang, url, modelo, rate, dias: [hoje], pts: { cartoes: 0, dia: "", hoje: 0 } }); salvar(); progresso(); } };
 }
 

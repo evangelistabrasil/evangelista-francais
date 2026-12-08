@@ -1,5 +1,5 @@
 rules_version = '2';
-// Evangelista Français — regras do Firestore
+// Curso de Idiomas Evans — regras do Firestore
 // Cada aluno só pode ler e gravar o próprio documento em /alunos/{uid}.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -10,9 +10,9 @@ service cloud.firestore {
     match /alunos/{uid} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid)
-        && request.resource.data.keys().hasOnly(['nome', 'email', 'estado', 'atualizado', 'premiumNoAparelho', 'licoesPorAnuncio', 'idioma'])
-        && request.resource.data.estado is string
-        && request.resource.data.estado.size() < 500000;
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'estado', 'estado_en', 'atualizado', 'premiumNoAparelho', 'licoesPorAnuncio', 'idioma'])
+        && (!('estado' in request.resource.data) || (request.resource.data.estado is string && request.resource.data.estado.size() < 500000))
+        && (!('estado_en' in request.resource.data) || (request.resource.data.estado_en is string && request.resource.data.estado_en.size() < 500000));
     }
     match /{document=**} {
       allow read, write: if false;
