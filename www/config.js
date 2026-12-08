@@ -22,11 +22,11 @@ window.EF_CONFIG = {
   produtoAnual: "evans_premium_anual",
   planoAnual: "anual-prepago",
 
-  // AdMob → Apps → Blocos de anúncios → "Premiado" (rewarded).
-  // O ID abaixo é o bloco de TESTE oficial do Google. Troque pelo seu antes de publicar
-  // e mude "anunciosDeTeste" para false.
+  // AdMob → Apps → Evans Languages → bloco "Premiado - liberar licao" (rewarded).
+  // Enquanto o app está em teste fechado, "anunciosDeTeste: true" mostra anúncios de TESTE
+  // (nunca clique nos seus próprios anúncios reais). Mude para false só ao lançar em produção.
   admob: {
-    premiadoAndroid: "ca-app-pub-3940256099942544/5224354917",
+    premiadoAndroid: "ca-app-pub-6404729125968441/3743475208",
     anunciosDeTeste: true
   },
 

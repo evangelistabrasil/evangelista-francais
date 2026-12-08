@@ -34,10 +34,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
-        <!-- AdMob: troque pelo ID do SEU app no AdMob (este é o ID de TESTE oficial do Google) -->
+        <!-- AdMob: ID do app Evans Languages na conta AdMob do desenvolvedor -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-6404729125968441~1317069529"/>
     </application>
 
     <!-- Permissions -->
