@@ -18,14 +18,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * RAQUEL — tutora de francês que roda dentro do celular (Gemma 3 1B, MediaPipe LLM Inference).
+ * RAQUEL — tutora de francês que roda dentro do celular (Gemma 3n E2B int4, MediaPipe LLM Inference).
  * O modelo NÃO vai no APK: é baixado uma vez para a pasta interna do app e funciona offline.
+ * A IA só ocupa a RAM enquanto o chat da RAQUEL está aberto (carregar / descarregar).
+ * Made by Evangelista P. Silva
  */
 @CapacitorPlugin(name = "Raquel")
 public class RaquelPlugin extends Plugin {
 
     private static final long MINIMO_BYTES = 400L * 1024 * 1024; // um arquivo menor que isso está corrompido
+    private static final int MAX_TOKENS = 1024;                   // contexto menor = bem menos RAM
     private volatile String arquivo = "gemma3-1b-it-int4.task";
+    private volatile long ramMinLivre = 1800L * 1024 * 1024;      // RAM livre mínima para abrir o modelo
 
     private final ExecutorService ia = Executors.newSingleThreadExecutor();
     private volatile boolean baixando = false;
@@ -44,22 +48,36 @@ public class RaquelPlugin extends Plugin {
 
     private File parcial() { return new File(pasta(), arquivo + ".part"); }
 
-    /** O JS diz qual modelo usar; se mudou, fecha o modelo antigo. */
+    /** Lê número grande do JS com segurança (getLong do Capacitor pode devolver o padrão). */
+    private static long numero(PluginCall call, String nome) {
+        return call.getData().optLong(nome, 0L);
+    }
+
+    /** O JS diz qual modelo usar e quanta RAM livre exigir; se o modelo mudou, fecha o antigo. */
     private void usar(PluginCall call) {
+        long mb = numero(call, "ramMinLivreMB");
+        if (mb > 0) ramMinLivre = mb * 1024 * 1024;
         String a = call.getString("arquivo");
         if (a == null || a.isEmpty() || a.contains("/") || a.equals(arquivo)) return;
         arquivo = a;
         fechar();
     }
 
-    @PluginMethod
-    public void estado(PluginCall call) {
-        usar(call);
+    private ActivityManager.MemoryInfo memoria() {
         ActivityManager am = (ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mi);
+        return mi;
+    }
+
+    @PluginMethod
+    public void estado(PluginCall call) {
+        usar(call);
+        ActivityManager.MemoryInfo mi = memoria();
         JSObject r = new JSObject();
         r.put("ram", mi.totalMem);
+        r.put("ramLivre", mi.availMem);
+        r.put("ramMinLivre", ramMinLivre);
         r.put("temModelo", modelo().exists() && modelo().length() > MINIMO_BYTES);
         r.put("bytes", modelo().exists() ? modelo().length() : 0);
         r.put("parcial", parcial().exists() ? parcial().length() : 0);
@@ -84,8 +102,10 @@ public class RaquelPlugin extends Plugin {
         } catch (Exception ignored) { }
         if (urls.isEmpty() && call.getString("url") != null) urls.add(call.getString("url"));
         if (urls.isEmpty()) { call.reject("sem url"); return; }
-        final long parte = call.getLong("parte", 0L);
-        final long total = call.getLong("total", 0L);
+        // CORREÇÃO: antes call.getLong("parte") voltava 0 e a parte 2 nunca era baixada
+        final long parte = numero(call, "parte");
+        final long total = numero(call, "total");
+        if (urls.size() > 1 && parte <= 0) { call.reject("tamanho da parte inválido"); return; }
         if (baixando) { call.reject("já está baixando"); return; }
         baixando = true;
         cancelar = false;
@@ -96,7 +116,7 @@ public class RaquelPlugin extends Plugin {
                 if (total > 0 && feito > total) { part.delete(); feito = 0; }
                 for (int i = 0; i < urls.size(); i++) {
                     long inicio = urls.size() == 1 ? 0 : i * parte;
-                    long fimParte = (i == urls.size() - 1 || parte <= 0) ? Long.MAX_VALUE : inicio + parte;
+                    long fimParte = (i == urls.size() - 1) ? Long.MAX_VALUE : inicio + parte;
                     if (feito >= fimParte) continue;            // esta parte já veio
                     feito = baixarParte(urls.get(i), part, feito, feito - inicio, total);
                     if (fimParte != Long.MAX_VALUE && feito != fimParte) throw new Exception("parte " + (i + 1) + " incompleta");
@@ -186,6 +206,7 @@ public class RaquelPlugin extends Plugin {
         });
     }
 
+    /** Chamar quando o aluno ABRE o chat da RAQUEL. */
     @PluginMethod
     public void carregar(PluginCall call) {
         usar(call);
@@ -196,6 +217,15 @@ public class RaquelPlugin extends Plugin {
             } catch (Exception e) {
                 call.reject(String.valueOf(e.getMessage()));
             }
+        });
+    }
+
+    /** Chamar quando o aluno FECHA o chat da RAQUEL: devolve a RAM ao celular. */
+    @PluginMethod
+    public void descarregar(PluginCall call) {
+        ia.execute(() -> {
+            fechar();
+            call.resolve();
         });
     }
 
@@ -245,9 +275,15 @@ public class RaquelPlugin extends Plugin {
         if (llm != null) return;
         File m = modelo();
         if (!m.exists()) throw new Exception("modelo não baixado");
+        // Verifica a RAM livre ANTES de carregar, para avisar em vez de o Android fechar o app
+        ActivityManager.MemoryInfo mi = memoria();
+        if (mi.availMem < ramMinLivre) {
+            throw new Exception("pouca memória: " + (mi.availMem / 1048576) + " MB livres, precisa de "
+                    + (ramMinLivre / 1048576) + " MB");
+        }
         LlmInference.LlmInferenceOptions op = LlmInference.LlmInferenceOptions.builder()
                 .setModelPath(m.getAbsolutePath())
-                .setMaxTokens(1536)
+                .setMaxTokens(MAX_TOKENS)
                 .setMaxTopK(40)
                 .build();
         llm = LlmInference.createFromOptions(getContext(), op);

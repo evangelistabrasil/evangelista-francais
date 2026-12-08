@@ -1,5 +1,6 @@
-// EVANS — RAQUEL: tutora de francês com IA dentro do celular (Gemma 3 1B), só para A1 e A2.
-// O modelo é baixado uma vez (~530 MB) e depois funciona sem internet. Nada sai do aparelho.
+// EVANS — RAQUEL: tutora de francês com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
+// O modelo é baixado uma vez e depois funciona sem internet. Nada sai do aparelho.
+// A IA só ocupa a RAM enquanto o chat está aberto: Raquel.carregar() ao abrir, Raquel.descarregar() ao fechar.
 // Made by Evangelista P. Silva
 (() => {
 "use strict";
@@ -13,6 +14,8 @@ const TOTAL = CFG.bytes || 0;
 const TAM_MB = TOTAL ? Math.round(TOTAL / 1048576) : (CFG.tamanhoMB || 530);
 // "6 GB" no anúncio do celular aparece como ~5,5 GB para o app
 const RAM_OK = (CFG.ramMinGB || 3.3) * 1024 ** 3, RAM_BLOQ = (CFG.ramBloqGB || 2.8) * 1024 ** 3;
+// RAM LIVRE mínima na hora de abrir o modelo (o app avisa em vez de travar)
+const RAM_LIVRE_MB = CFG.ramLivreMinMB || 1800;
 
 // ---------- erros clássicos de quem fala português/espanhol ----------
 // Conferidos à mão: quando a frase do aluno tem um destes padrões, a correção vai pronta
@@ -144,8 +147,8 @@ const Raquel = {
   conferir,
   async estado() {
     if (!P) return { ok: false };
-    const e = await P.estado({ arquivo: ARQ });
-    return Object.assign(e, { ramOk: e.ram >= RAM_OK, ramBloq: e.ram < RAM_BLOQ, ramGB: (e.ram / 1024 ** 3).toFixed(1), espacoOk: e.livre + e.parcial > TAM_MB * 1.1 * 1048576 });
+    const e = await P.estado({ arquivo: ARQ, ramMinLivreMB: RAM_LIVRE_MB });
+    return Object.assign(e, { ramOk: e.ram >= RAM_OK, ramBloq: e.ram < RAM_BLOQ, ramGB: (e.ram / 1024 ** 3).toFixed(1), ramLivreOk: e.ramLivre >= RAM_LIVRE_MB * 1048576, ramLivreMB: Math.round(e.ramLivre / 1048576), espacoOk: e.livre + e.parcial > TAM_MB * 1.1 * 1048576 });
   },
   async baixar(onProg) {
     await ligarOuvintes();
@@ -154,7 +157,8 @@ const Raquel = {
   },
   cancelar: () => P && P.cancelarDownload(),
   apagar: () => P && P.apagar({ arquivo: ARQ }),
-  carregar: () => P.carregar({ arquivo: ARQ }),
+  carregar: () => P.carregar({ arquivo: ARQ, ramMinLivreMB: RAM_LIVRE_MB }),
+  descarregar: () => P && P.descarregar(),
   async perguntar(dados, onPedaco) {
     await ligarOuvintes();
     const temp = dados.modo === "conversar" ? 0.5 : 0.2;
@@ -167,7 +171,7 @@ const Raquel = {
         if (!bloqueado && onPedaco) onPedaco(arrumar(texto));
       } };
       try {
-        const r = await P.gerar({ arquivo: ARQ, id, prompt: montarPrompt(Object.assign({}, dados, { insistir })), temperatura: insistir ? 0.1 : temp });
+        const r = await P.gerar({ arquivo: ARQ, ramMinLivreMB: RAM_LIVRE_MB, id, prompt: montarPrompt(Object.assign({}, dados, { insistir })), temperatura: insistir ? 0.1 : temp });
         return arrumar(r.texto || texto);
       } finally { atual = null; }
     };
