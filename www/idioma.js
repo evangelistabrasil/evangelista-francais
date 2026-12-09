@@ -61,6 +61,8 @@ const CURSOS = {
 };
 
 let cod = null, guardado = false;
+// o QR code do livro escolhe o curso: ?curso=en
+try { const q = new URLSearchParams(location.search).get("curso"); if (CURSOS[q]) localStorage.setItem("evans-curso", q); } catch (e) {}
 try { cod = localStorage.getItem("evans-curso"); } catch (e) {}
 if (CURSOS[cod]) guardado = true;
 else {
