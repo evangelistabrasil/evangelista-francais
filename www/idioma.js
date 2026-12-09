@@ -1,6 +1,6 @@
 // Evans Languages — escolhe o curso (francês ou inglês) antes do app abrir.
 // Cada curso tem as suas lições, o seu progresso e a sua voz. O app recarrega ao trocar de curso.
-// Made by Evangelista P. Silva
+// Made by Evangelista PS
 (() => {
 "use strict";
 const CURSOS = {

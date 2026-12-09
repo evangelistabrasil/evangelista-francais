@@ -1,4 +1,4 @@
-// Evans Languages — francês e inglês, do A1 ao C2 · Made by Evangelista P. Silva
+// Evans Languages — francês e inglês, do A1 ao C2 · Made by Evangelista PS
 (() => {
 "use strict";
 const IDI = window.EVANS || { cod: "fr", chave: "francais-hps-v1", voz: "fr-FR", vozRe: /^fr/i, vozPref: /fr[-_]FR/i, trocar: s => s };   // curso escolhido (idioma.js)
@@ -302,7 +302,7 @@ function cabecalho(titulo, voltar) {
   moverIndicador();
   window.scrollTo(0, 0);
 }
-const rodape = () => `<footer class="rodape"><span class="ass">Evans Languages</span><span>Made by Evangelista P. Silva</span><span>${esc(t("sobre"))}</span><span class="direitos">© ${new Date().getFullYear()} Evangelista P. Silva. ${S.lang === "es" ? "Todos los derechos reservados." : "Todos os direitos reservados."}</span><a href="privacidade.html">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></footer>`;
+const rodape = () => `<footer class="rodape"><span class="ass">Evans Languages</span><span>Made by Evangelista PS</span><span>${esc(t("sobre"))}</span><span class="direitos">© ${new Date().getFullYear()} Evangelista PS. ${S.lang === "es" ? "Todos los derechos reservados." : "Todos os direitos reservados."}</span><a href="privacidade.html">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></footer>`;
 const estrelas = n => { const k = n >= 90 ? 3 : n >= 70 ? 2 : n >= 50 ? 1 : 0; return `<span class="est" aria-label="${k}/3">${[0, 1, 2].map(i => ico("estrela", i < k ? "on" : "")).join("")}</span>`; };
 
 // ---------- tela inicial ----------

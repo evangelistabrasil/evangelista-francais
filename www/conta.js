@@ -1,5 +1,5 @@
 // Evans Languages — contas (Firebase), progresso na nuvem, compra única (Google Play) e anúncios premiados (AdMob).
-// Made by Evangelista P. Silva
+// Made by Evangelista PS
 window.criarConta = function (ctx) {
   "use strict";
   const CFG = window.EF_CONFIG || {};
@@ -523,7 +523,7 @@ window.criarConta = function (ctx) {
           <div class="entrar-links">${c ? "" : `<button class="link" id="eReset" type="button">${x("esqueci")}</button>`}<button class="link" id="eTroca" type="button">${x(c ? "jaTenho" : "naoTenho")}</button></div>
         </div>
         ${temFirebase ? "" : `<p class="aviso teste entrar-demo">${x("demo")}</p>`}
-        <p class="rodape"><span class="ass">Evans Languages</span><br>Made by Evangelista P. Silva<br><a href="privacidade.html" style="color:inherit">${L() === "es" ? "Privacidad" : "Privacidade"}</a></p>
+        <p class="rodape"><span class="ass">Evans Languages</span><br>Made by Evangelista PS<br><a href="privacidade.html" style="color:inherit">${L() === "es" ? "Privacidad" : "Privacidade"}</a></p>
       </div>`;
       const q = s => alvo.querySelector(s);
       const erro = m => { const e = q("#eErro"); e.textContent = m; e.hidden = !m; };

@@ -1,7 +1,7 @@
 // Evans Languages — RAQUEL: tutora de francês e inglês com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
 // O modelo é baixado uma vez e depois funciona sem internet. Nada sai do aparelho.
 // A IA só ocupa a RAM enquanto o chat está aberto: Raquel.carregar() ao abrir, Raquel.descarregar() ao fechar.
-// Made by Evangelista P. Silva
+// Made by Evangelista PS
 (() => {
 "use strict";
 const cap = window.Capacitor;
