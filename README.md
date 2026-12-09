@@ -1,7 +1,7 @@
 # Evans Languages 🇫🇷 🇬🇧
 
 **Comunicação sem fronteiras.** Cursos **completos** de **francês e inglês**, do **A1 ao C2** (os 6 níveis do Quadro Europeu), com explicações em **português e espanhol** e a tutora de IA **RAQUEL**.
-Site: <https://evanslanguages.com> (funciona offline) + app Android na Google Play. Made by Evangelista P. Silva.
+Site: <https://evanslanguages.com> (funciona offline) + app Android na Google Play. Made by Evangelista PS.
 
 ## Começar (no terminal)
 
