@@ -36,7 +36,7 @@ GRÁTIS PARA COMEÇAR
 Os níveis A1 e A2 são totalmente grátis. Os níveis B1 a C2 podem ser liberados com uma compra única, para sempre, ou assistindo a um anúncio curto por lição.
 
 Explicações em português e em espanhol.
-Made by Evangelista P. Silva.
+Made by Evangelista PS.
 
 ---
 
@@ -70,7 +70,7 @@ GRATIS PARA EMPEZAR
 Los niveles A1 y A2 son totalmente gratuitos. Los niveles B1 a C2 se desbloquean con una compra única, para siempre, o viendo un anuncio corto por lección.
 
 Explicaciones en portugués y en español.
-Made by Evangelista P. Silva.
+Made by Evangelista PS.
 
 ---
 
