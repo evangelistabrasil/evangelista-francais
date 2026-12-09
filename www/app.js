@@ -904,7 +904,7 @@ function rqLigarMsgs(box, l, msgs) {
   box.querySelectorAll(".rq-errada").forEach(b => b.onclick = () => {
     const k = +b.dataset.k, resp = msgs[k] || {}, perg = k > 0 && msgs[k - 1] ? msgs[k - 1].t : "";
     const corpo = `Lição ${l.id} (${l.fr})\n\nPergunta: ${perg}\n\nResposta da RAQUEL: ${resp.t || ""}\n\nO que está errado:\n`;
-    location.href = "mailto:evangelistaps@gmail.com?subject=" + encodeURIComponent("RAQUEL — resposta errada") + "&body=" + encodeURIComponent(corpo);
+    location.href = "mailto:contato@evanslanguages.com?subject=" + encodeURIComponent("RAQUEL — resposta errada") + "&body=" + encodeURIComponent(corpo);
   });
 }
 async function raquelPainel(l, c) {

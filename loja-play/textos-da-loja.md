@@ -78,7 +78,7 @@ Made by Evangelista P. Silva.
 
 - **Categoria:** Educação
 - **Tags:** Idiomas, Educação
-- **E-mail de contato:** evangelistaps@gmail.com
+- **E-mail de contato:** contato@evanslanguages.com
 - **Política de privacidade:** https://evangelistabrasil.github.io/evans-languages/privacidade.html
 - **Contém anúncios:** Sim
 - **Compras no app:** Sim (compra única B1–C2)
