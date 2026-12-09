@@ -55,4 +55,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: saida/*
-          body: "Evans Languages ${{ env.VERSAO_NOME }} — Made by Evangelista P. Silva"
+          body: "Evans Languages ${{ env.VERSAO_NOME }} — Made by Evangelista PS"
