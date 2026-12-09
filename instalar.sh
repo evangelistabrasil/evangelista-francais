@@ -15,14 +15,14 @@ if [ ! -f "$CHAVES/francais.jks" ]; then
   SENHA="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 24)"
   echo "$SENHA" > "$CHAVES/senha.txt"; chmod 600 "$CHAVES/senha.txt"
   keytool -genkeypair -v -keystore "$CHAVES/francais.jks" -alias francaishps -keyalg RSA -keysize 4096 \
-    -validity 10000 -storepass "$SENHA" -keypass "$SENHA" -dname "CN=Evangelista P. Silva, C=BR"
+    -validity 10000 -storepass "$SENHA" -keypass "$SENHA" -dname "CN=Evangelista PS, C=BR"
   echo "✓ Chave criada em $CHAVES (faça backup!)"
 fi
 
 if [ ! -d .git ]; then git init -b main; fi
 if ! git rev-parse HEAD >/dev/null 2>&1; then git add . && git commit -m "Evans Languages 1.0.0"; fi
 gh repo view "$REPO" >/dev/null 2>&1 || gh repo create "$REPO" --public --source . --push \
-  --description "Evans Languages — cursos de francês e inglês do A1 ao C2. Comunicação sem fronteiras. Made by Evangelista P. Silva"
+  --description "Evans Languages — cursos de francês e inglês do A1 ao C2. Comunicação sem fronteiras. Made by Evangelista PS"
 
 base64 -w0 "$CHAVES/francais.jks" | gh secret set CHAVE_B64 -R "$REPO"
 gh secret set CHAVE_SENHA -R "$REPO" < "$CHAVES/senha.txt"
