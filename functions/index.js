@@ -1,7 +1,7 @@
 // Evans Languages — função que confere no Google Play a compra feita no app
 // e grava o direito ao Premium em /direitos/{uid} (o aluno só lê; só esta função escreve).
 // Assim o site também libera B1–C2 para quem comprou no app.
-// Made by Evangelista P. Silva
+// Made by Evangelista PS
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
