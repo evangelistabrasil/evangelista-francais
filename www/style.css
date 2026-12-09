@@ -28,7 +28,7 @@
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--nuit)}
+html{background:#0A2452}
 html,body{color:var(--craie);font:16px/1.6 var(--texto);font-weight:350;min-height:100%}
 [hidden]{display:none!important}
 b,strong{font-weight:600}
@@ -683,7 +683,7 @@ body{background:transparent}
 #fundo::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 110% -10%,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%)}
 .raios i{position:absolute;top:-15%;width:var(--w);height:110%;background:linear-gradient(180deg,rgba(170,220,255,.20),rgba(170,220,255,.06) 45%,transparent 75%);transform:skewX(-14deg);transform-origin:top;opacity:.55}
 .bolhas-fundo i{position:absolute;bottom:-30px;width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid rgba(190,230,255,.45);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.55),rgba(255,255,255,.05) 45%,transparent 60%)}
-.cardume{position:absolute;width:200px;opacity:.5}
+.cardume{position:absolute;width:200px;opacity:.5;will-change:transform}
 .cardume svg{width:100%;fill:rgba(150,200,255,.35)}
 .cardume.c1{top:18%;left:-220px}
 .cardume.c2{top:42%;left:-220px;width:140px}
@@ -691,7 +691,7 @@ body{background:transparent}
 .agua-viva{position:absolute;right:6%;top:30%;width:54px;opacity:.55}
 .agua-viva .sino{fill:rgba(176,139,255,.55);stroke:rgba(220,200,255,.7);stroke-width:1.2}
 .agua-viva .tent{fill:none;stroke:rgba(200,180,255,.55);stroke-width:1.6;stroke-linecap:round}
-.leito{position:absolute;left:0;right:0;bottom:0;height:210px}
+.leito{position:absolute;left:0;right:0;bottom:0;height:210px;will-change:transform}
 .leito svg{width:100%;height:100%;display:block}
 .leito .alga{fill:none;stroke-width:9;stroke-linecap:round;opacity:.85;transform-box:fill-box;transform-origin:50% 100%}
 .leito .coral path{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
@@ -774,7 +774,7 @@ body{background:transparent}
 
 /* fauna marinha passando ao fundo */
 .fauna{position:absolute;inset:0}
-.bicho{position:absolute;left:0;top:var(--t);width:var(--w);transform:translateX(-110%)}
+.bicho{position:absolute;left:0;top:var(--t);width:var(--w);transform:translateX(-110%);will-change:transform}
 .bicho svg{width:100%;height:auto;display:block;overflow:visible}
 .bicho.esq .flip{transform:scaleX(-1)}
 .bicho.longe{opacity:.28}
