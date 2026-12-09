@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo extra do nível C2 (lições 101–120)
+// Evans Languages — conteúdo extra do nível C2 (lições 101–120)
 {
 const MAIS = {
 101: {
@@ -557,8 +557,8 @@ const MAIS = {
     ["Je retrouve la langue comme une vieille ___.", "amie", ["amie", "ami", "amies"]]
   ],
   gram: {
-    pt: "<b>Revisão final do C2 em seis frases:</b><br>• passé antérieur: <i>Dès qu'il <u>eut fini</u>, il sortit.</i><br>• subjuntivo na relativa: <i>C'est le meilleur livre que j'<u>aie</u> lu.</i><br>• indireto livre: <i>Il partirait demain, enfin !</i><br>• concordância difícil: <i>Ils se sont <u>parlé</u>.</i><br>• parônimos: <i>une crise <u>imminente</u></i> (não <i>éminente</i>)<br>• registro formal: <i>Je me vois contraint de prendre congé.</i><br><br>🎉 <b>Félicitations !</b> Você chegou ao fim do <b>Evangelista Français</b>. O DALF C2 é o diploma mais alto de francês como língua estrangeira — e agora a língua é sua. <i>Ce n'est que le début !</i>",
-    es: "<b>Repaso final del C2 en seis frases:</b><br>• passé antérieur: <i>Dès qu'il <u>eut fini</u>, il sortit.</i><br>• subjuntivo en la relativa: <i>C'est le meilleur livre que j'<u>aie</u> lu.</i><br>• indirecto libre: <i>Il partirait demain, enfin !</i><br>• concordancia difícil: <i>Ils se sont <u>parlé</u>.</i><br>• parónimos: <i>une crise <u>imminente</u></i> (no <i>éminente</i>)<br>• registro culto: <i>Je me vois contraint de prendre congé.</i><br><br>🎉 <b>Félicitations !</b> Has llegado al final de <b>Evangelista Français</b>. El DALF C2 es el diploma más alto de francés como lengua extranjera — y ahora la lengua es tuya. <i>Ce n'est que le début !</i>"
+    pt: "<b>Revisão final do C2 em seis frases:</b><br>• passé antérieur: <i>Dès qu'il <u>eut fini</u>, il sortit.</i><br>• subjuntivo na relativa: <i>C'est le meilleur livre que j'<u>aie</u> lu.</i><br>• indireto livre: <i>Il partirait demain, enfin !</i><br>• concordância difícil: <i>Ils se sont <u>parlé</u>.</i><br>• parônimos: <i>une crise <u>imminente</u></i> (não <i>éminente</i>)<br>• registro formal: <i>Je me vois contraint de prendre congé.</i><br><br>🎉 <b>Félicitations !</b> Você chegou ao fim do <b>curso de francês do Evans Languages</b>. O DALF C2 é o diploma mais alto de francês como língua estrangeira — e agora a língua é sua. <i>Ce n'est que le début !</i>",
+    es: "<b>Repaso final del C2 en seis frases:</b><br>• passé antérieur: <i>Dès qu'il <u>eut fini</u>, il sortit.</i><br>• subjuntivo en la relativa: <i>C'est le meilleur livre que j'<u>aie</u> lu.</i><br>• indirecto libre: <i>Il partirait demain, enfin !</i><br>• concordancia difícil: <i>Ils se sont <u>parlé</u>.</i><br>• parónimos: <i>une crise <u>imminente</u></i> (no <i>éminente</i>)<br>• registro culto: <i>Je me vois contraint de prendre congé.</i><br><br>🎉 <b>Félicitations !</b> Has llegado al final del <b>curso de francés de Evans Languages</b>. El DALF C2 es el diploma más alto de francés como lengua extranjera — y ahora la lengua es tuya. <i>Ce n'est que le début !</i>"
   }
 }
 };

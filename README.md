@@ -1,14 +1,14 @@
-# EVANS — Curso de Francês 🇫🇷
+# Evans Languages 🇫🇷 🇬🇧
 
-Curso **completo** de francês, do **A1 ao C2** (os 6 níveis do Quadro Europeu) — 120 lições, explicações em **português e espanhol**.
-Site (funciona offline) + app Android. Made by Evangelista P. Silva.
+**Comunicação sem fronteiras.** Cursos **completos** de **francês e inglês**, do **A1 ao C2** (os 6 níveis do Quadro Europeu), com explicações em **português e espanhol** e a tutora de IA **RAQUEL**.
+Site: <https://evanslanguages.com> (funciona offline) + app Android na Google Play. Made by Evangelista P. Silva.
 
 ## Começar (no terminal)
 
 ```bash
 cd ~/Projetos
-unzip ~/Downloads/evangelista-francais.zip
-cd evangelista-francais
+unzip ~/Downloads/evans-languages.zip
+cd evans-languages
 bash iniciar.sh
 ```
 

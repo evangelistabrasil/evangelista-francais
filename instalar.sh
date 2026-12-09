@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EVANS — Curso de Francês: primeira instalação no GitHub (rodar UMA vez, depois do iniciar.sh)
+# Evans Languages: primeira instalação no GitHub (rodar UMA vez, depois do iniciar.sh)
 # Cria a chave de assinatura, o repositório no GitHub, os segredos e liga o GitHub Pages.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -20,9 +20,9 @@ if [ ! -f "$CHAVES/francais.jks" ]; then
 fi
 
 if [ ! -d .git ]; then git init -b main; fi
-if ! git rev-parse HEAD >/dev/null 2>&1; then git add . && git commit -m "EVANS — Curso de Francês 1.0.0"; fi
+if ! git rev-parse HEAD >/dev/null 2>&1; then git add . && git commit -m "Evans Languages 1.0.0"; fi
 gh repo view "$REPO" >/dev/null 2>&1 || gh repo create "$REPO" --public --source . --push \
-  --description "EVANS — Curso de Francês do A1 ao C2, com áudio, exercícios e cartões. Made by Evangelista P. Silva"
+  --description "Evans Languages — cursos de francês e inglês do A1 ao C2. Comunicação sem fronteiras. Made by Evangelista P. Silva"
 
 base64 -w0 "$CHAVES/francais.jks" | gh secret set CHAVE_B64 -R "$REPO"
 gh secret set CHAVE_SENHA -R "$REPO" < "$CHAVES/senha.txt"

@@ -274,7 +274,7 @@ document.addEventListener("mouseover", e => {
   });
 });
 const MARCA = () => {
-  // símbolo: dois triângulos de "play" em 3D (camadas empilhadas em profundidade) · EVANS + Curso de Francês
+  // símbolo: dois triângulos de "play" em 3D (camadas empilhadas em profundidade) · EVANS Languages
   const letras = (txt, cls) => [...txt].map((c, i) => `<span class="${cls}" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
   // cada letra de EVANS: face da frente + 8 camadas para trás (espessura 3D, como as setas)
   const letras3d = txt => [...txt].map((c, i) => `<span class="lt3" style="--i:${i}"><b>${c}</b>${Array.from({ length: 8 }, (_, z) => `<i style="--z:${z + 1}">${c}</i>`).join("")}</span>`).join("");

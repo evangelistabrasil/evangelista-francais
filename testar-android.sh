@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# EVANS — Curso de Francês: compila o app de TESTE e instala num celular virtual do laboratório.
+# Evans Languages: compila o app de TESTE e instala num celular virtual do laboratório.
 # Uso:  ./testar-android.sh            (usa o celular que já estiver ligado, ou liga o primeiro da lista)
 #       ./testar-android.sh cel05      (liga e usa o celular virtual cel05)
 #       ./testar-android.sh usb        (instala no SEU celular, ligado no cabo USB ou pareado pelo Wi-Fi)

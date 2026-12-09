@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo original, nível C2, lições 101–110
+// Evans Languages — conteúdo original, nível C2, lições 101–110
 // Formato: dlg = [personagem, francês, português, espanhol]
 //          voc = [francês, português, espanhol]
 //          ex  = [frase com ___, resposta, [opções]]

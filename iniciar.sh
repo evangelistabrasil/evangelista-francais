@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Evangelista Français — prepara o projeto no seu computador e abre no VS Code.
+# Evans Languages — prepara o projeto no seu computador e abre no VS Code.
 # Uso (dentro da pasta do projeto):  bash iniciar.sh
 # Pode rodar quantas vezes quiser: só faz o que ainda falta.
 set -euo pipefail
@@ -40,7 +40,7 @@ chmod +x iniciar.sh instalar.sh atualizar.sh android/gradlew 2>/dev/null || true
 if [ ! -d .git ]; then
   git init -q -b main
   if [ -n "$(git config user.email || true)" ]; then
-    git add . && git commit -qm "Evangelista Français 1.0.0"
+    git add . && git commit -qm "Evans Languages 1.0.0"
     ok "Repositório git local criado"
   else
     info "Git criado, mas falta seu nome e e-mail no git. Configure com git config --global user.name e user.email e rode de novo."

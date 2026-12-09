@@ -1,4 +1,4 @@
-// Evangelista Français — contas (Firebase), progresso na nuvem, compra única (Google Play) e anúncios premiados (AdMob).
+// Evans Languages — contas (Firebase), progresso na nuvem, compra única (Google Play) e anúncios premiados (AdMob).
 // Made by Evangelista P. Silva
 window.criarConta = function (ctx) {
   "use strict";

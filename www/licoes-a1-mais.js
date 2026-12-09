@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo extra do nível A1 (lições 1–20)
+// Evans Languages — conteúdo extra do nível A1 (lições 1–20)
 // Cada lição ganha: mais falas no diálogo, mais vocabulário, mais exercícios e um quadro extra de gramática/cultura.
 // Formato igual ao das lições: dlg = [personagem, fr, pt, es] · voc = [fr, pt, es] · ex = [frase com ___, resposta, [opções]]
 window.LICOES_MAIS = {

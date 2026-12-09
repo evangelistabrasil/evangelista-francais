@@ -46,13 +46,13 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
           mkdir -p ../saida
-          cp app/build/outputs/apk/release/*.apk ../saida/Evangelista-Francais.apk
-          cp app/build/outputs/bundle/release/*.aab ../saida/Evangelista-Francais-playstore.aab
+          cp app/build/outputs/apk/release/*.apk ../saida/Evans-Languages.apk
+          cp app/build/outputs/bundle/release/*.aab ../saida/Evans-Languages-playstore.aab
       - uses: actions/upload-artifact@v4
-        with: { name: evangelista-francais, path: saida/ }
+        with: { name: evans-languages, path: saida/ }
       - name: Release no GitHub
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           files: saida/*
-          body: "EVANS — Curso de Francês ${{ env.VERSAO_NOME }} — Made by Evangelista P. Silva"
+          body: "Evans Languages ${{ env.VERSAO_NOME }} — Made by Evangelista P. Silva"

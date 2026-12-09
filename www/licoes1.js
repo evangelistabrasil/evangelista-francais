@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo original, lições 1–10
+// Evans Languages — conteúdo original, lições 1–10
 // Formato: dlg = [personagem, francês, português, espanhol]
 //          voc = [francês, português, espanhol]
 //          ex  = [frase com ___, resposta, [opções]]

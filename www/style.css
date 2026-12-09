@@ -1,4 +1,4 @@
-/* Evangelista Français — « Le français, station par station »
+/* Evans Languages — « Comunicação sem fronteiras »
    Identidade: rede de metrô — cada nível é uma linha, cada lição uma estação.
    Made by Evangelista P. Silva */
 
@@ -1018,7 +1018,7 @@ a.bt3d{text-decoration:none}
   .marca:hover .tri-frente{animation:tri-avanca .9s cubic-bezier(.5,0,.3,1)}
 }
 
-/* LOGO 3b: EVANS + Curso de Francês */
+/* LOGO 3b: EVANS + Languages */
 .marca .nome{gap:2px}
 .marca .nome .l1{font-size:1.62rem;line-height:.9;letter-spacing:.16em;font-stretch:90%}
 .marca .nome .l2{font:700 .72rem/1 var(--display);letter-spacing:.11em;text-transform:uppercase;font-stretch:90%}

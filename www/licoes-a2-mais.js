@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo extra do nível A2 (lições 21–40)
+// Evans Languages — conteúdo extra do nível A2 (lições 21–40)
 {
 const MAIS = {
 21: {

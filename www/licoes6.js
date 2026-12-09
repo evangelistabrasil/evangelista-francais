@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo original, nível B1, lições 51–60
+// Evans Languages — conteúdo original, nível B1, lições 51–60
 // Formato: dlg = [personagem, francês, português, espanhol]
 //          voc = [francês, português, espanhol]
 //          ex  = [frase com ___, resposta, [opções]]

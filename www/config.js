@@ -1,4 +1,4 @@
-// EVANS — Curso de Francês: configuração de contas, pagamentos e anúncios.
+// Evans Languages: configuração de contas, pagamentos e anúncios.
 // Projeto Firebase: curso-de-frances-evans (a chave web do Firebase é pública por natureza;
 // a segurança vem das regras do Firestore e da confirmação de e-mail).
 // Preencha com os dados do SEU projeto. Veja o guia CONFIGURAR-CONTAS-E-PAGAMENTOS.md.

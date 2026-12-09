@@ -1,4 +1,4 @@
-# Página da loja — EVANS, Curso de Francês
+# Página da loja — Evans Languages
 
 Copie e cole na Play Console → **Expandir o app → Página principal da loja**.
 Imagens prontas nesta pasta: `icone-512.png` (ícone) e `destaque-1024x500.png` (imagem de destaque).
@@ -9,10 +9,10 @@ Faltam as **capturas de tela**: tire pelo menos 4 no celular (início, diálogo,
 ## Português (pt-BR) — idioma padrão
 
 **Nome do app** (máx. 30)
-EVANS — Curso de Francês
+Evans Languages
 
 **Descrição curta** (máx. 80)
-Aprenda francês do A1 ao C2 com diálogos em áudio, exercícios e cartões.
+Aprenda francês e inglês do A1 ao C2 com áudio, exercícios, cartões e IA.
 
 **Descrição completa** (máx. 4000)
 Aprenda francês de verdade, do zero até o nível avançado, com explicações em português.
@@ -43,10 +43,10 @@ Made by Evangelista P. Silva.
 ## Español (es-ES / es-419)
 
 **Nombre** (máx. 30)
-EVANS — Curso de Francés
+Evans Languages
 
 **Descripción breve** (máx. 80)
-Aprende francés del A1 al C2 con diálogos en audio, ejercicios y tarjetas.
+Aprende francés e inglés del A1 al C2 con audio, ejercicios, tarjetas e IA.
 
 **Descripción completa**
 Aprende francés de verdad, desde cero hasta el nivel avanzado, con explicaciones en español.

@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo original, lições 11–20
+// Evans Languages — conteúdo original, lições 11–20
 window.LICOES = window.LICOES || [];
 window.LICOES.push(
 {

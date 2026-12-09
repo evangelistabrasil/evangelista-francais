@@ -1,5 +1,5 @@
 rules_version = '2';
-// Curso de Idiomas Evans — regras do Firestore
+// Evans Languages — regras do Firestore
 // Cada aluno só pode ler e gravar o próprio documento em /alunos/{uid}.
 service cloud.firestore {
   match /databases/{database}/documents {

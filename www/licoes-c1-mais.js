@@ -1,4 +1,4 @@
-// Evangelista Français — conteúdo extra do nível C1 (lições 81–100)
+// Evans Languages — conteúdo extra do nível C1 (lições 81–100)
 {
 const MAIS = {
 81: {

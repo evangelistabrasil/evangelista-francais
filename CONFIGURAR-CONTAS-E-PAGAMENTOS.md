@@ -1,4 +1,4 @@
-# Configurar contas, pagamento e anúncios — EVANS, Curso de Francês
+# Configurar contas, pagamento e anúncios — Evans Languages
 
 O código já está pronto. Faltam só as configurações que **dependem das suas contas** (Firebase, Google Play e AdMob). Enquanto elas não forem feitas, o app funciona em **modo demonstração**: as contas ficam só no aparelho, o login com Google fica desativado e, no site, o bloqueio Premium mostra botões “Simular anúncio / Simular compra”.
 
@@ -8,12 +8,12 @@ O código já está pronto. Faltam só as configurações que **dependem das sua
 
 ## 1. Firebase (contas e progresso na nuvem) — grátis
 
-1. Entre em <https://console.firebase.google.com> com a sua conta Google → **Criar projeto** → nome `evangelista-francais` (o Google Analytics pode ficar desligado).
+1. Entre em <https://console.firebase.google.com> com a sua conta Google → **Criar projeto** → nome `Evans Languages` (o ID `curso-de-frances-evans` não muda) (o Google Analytics pode ficar desligado).
 2. **Authentication → Começar → Método de login** e ative:
    - **E-mail/senha**
    - **Google** (escolha seu e-mail de suporte)
    Ainda em **Authentication**:
-   - **Modelos → Verificação de endereço de e-mail**: troque o idioma do modelo para **português**, o nome do remetente para `EVANS — Curso de Francês` e salve. É o e-mail com o link que o aluno precisa tocar para confirmar a conta (o app só libera as lições depois disso).
+   - **Modelos → Verificação de endereço de e-mail**: troque o idioma do modelo para **português**, o nome do remetente para `Evans Languages` e salve. É o e-mail com o link que o aluno precisa tocar para confirmar a conta (o app só libera as lições depois disso).
    - Faça o mesmo no modelo **Redefinição de senha**.
    - **Configurações → Política de senha**: tamanho mínimo **6**, sem exigir tipos de caractere (o aluno pode usar símbolos à vontade). Modo **Exigir**.
    - **Configurações → Ações do usuário**: deixe **Proteção contra enumeração de e-mail** ligada.
