@@ -33,6 +33,6 @@ ls -lh loja
 # a partir da segunda, rode com:  ENVIAR=1 bash atualizar.sh 1.0.1 "notas"
 # Se o seu ~/enviar_play.py usa outros argumentos, ajuste a linha abaixo.
 if [ "${ENVIAR:-0}" = 1 ]; then
-  python3 "$HOME/enviar_play.py" "$PACOTE" "loja/Evans-Languages-playstore.aab" "$NOTAS"
+  python3 "$HOME/enviar_play.py" --app "$PACOTE" --aab "loja/Evans-Languages-playstore.aab" --faixa alpha --notas "$NOTAS"
 fi
 echo "✓ v$V publicada."
