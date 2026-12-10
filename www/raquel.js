@@ -1,4 +1,4 @@
-// Evans Languages — RAQUEL: tutora de francês e inglês com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
+// Evans Languages — RAQUEL: tutora de francês, inglês e espanhol com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
 // O modelo é baixado uma vez e depois funciona sem internet. Nada sai do aparelho.
 // A IA só ocupa a RAM enquanto o chat está aberto: Raquel.carregar() ao abrir, Raquel.descarregar() ao fechar.
 // Made by Evangelista PS
@@ -13,7 +13,7 @@ const URLS = CFG.partes || (CFG.modeloUrl ? [CFG.modeloUrl] : []);
 const TOTAL = CFG.bytes || 0;
 const TAM_MB = TOTAL ? Math.round(TOTAL / 1048576) : (CFG.tamanhoMB || 530);
 // "6 GB" no anúncio do celular aparece como ~5,5 GB para o app
-const CURSO = window.EVANS_CURSO || "fr";   // francês ou inglês (idioma.js)
+const CURSO = window.EVANS_CURSO || "fr";   // francês, inglês ou espanhol (idioma.js)
 const RAM_OK = (CFG.ramMinGB || 3.3) * 1024 ** 3, RAM_BLOQ = (CFG.ramBloqGB || 2.8) * 1024 ** 3;
 // RAM LIVRE mínima na hora de abrir o modelo (o app avisa em vez de travar)
 const RAM_LIVRE_MB = CFG.ramLivreMinMB || 1800;
@@ -96,7 +96,34 @@ const ERROS_EN = [
   [/\b(i|he|she) (am|is) born\b|\b(i'm|he's|she's) born\b/i, "Nascer vai no passado: « I was born in 2000 ».", "Nacer va en pasado: « I was born in 2000 »."],
   [/\bit's (\d+|ten|twenty) (years|months|days) that\b/i, "Para “faz X anos que”, use: « I have lived here for 10 years ».", "Para “hace X años que”, usa: « I have lived here for 10 years »."]
 ];
-const LISTA_ERROS = CURSO === "en" ? ERROS_EN : ERROS;
+// erros clássicos de quem fala português aprendendo espanhol
+const ERROS_ES = [
+  [/\b(estoy|está|estás|estamos|están) (embarazado|embarazada)\b/i,
+    "Falso amigo! « Embarazada » significa grávida. Para vergonha, diga « estoy avergonzado/a » ou « me da vergüenza ».", "¡Falso amigo! « Embarazada » significa grávida. Para vergüenza, di « estoy avergonzado/a »."],
+  [/\bme gusta(n)? de\b/i,
+    "Com gustar não se usa “de”: « Me gusta el fútbol », « Me gusta bailar ».", "Con gustar no se usa “de”: « Me gusta el fútbol »."],
+  [/\bme gusta (los|las|unos|unas) \w+s\b/i,
+    "Com coisas no plural, o verbo vai no plural: « Me gustan los deportes ».", "Con cosas en plural, el verbo va en plural: « Me gustan los deportes »."],
+  [/\b(voy|vas|va|vamos|vais|van) (estudiar|trabajar|comer|hacer|ver|viajar|salir|ir|comprar|hablar|llamar|visitar|vivir|jugar|leer|escribir)\b/i,
+    "Futuro com ir precisa de “a”: « Voy a estudiar » (nunca « voy estudiar »).", "El futuro con ir necesita “a”: « Voy a estudiar »."],
+  [/\b(habían|hubieron|habrán) (muchos|muchas|dos|tres|problemas|personas|gente)\b/i,
+    "Haver (existir) fica sempre no singular: « Había muchas personas », « Hubo problemas ».", "Haber (existir) va siempre en singular: « Había muchas personas »."],
+  [/\b(la|una) (viaje|mensaje|paisaje|lenguaje|garaje)\b/i,
+    "Palavras em -aje são masculinas em espanhol: « el viaje », « el mensaje ».", "Las palabras en -aje son masculinas: « el viaje », « el mensaje »."],
+  [/\b(el|un) (leche|sal|nariz|sangre)\b/i,
+    "Gênero diferente do português: « la leche », « la sal », « la nariz », « la sangre ».", "Género distinto del portugués: « la leche », « la sal »."],
+  [/\b(la|una) (árbol|arbol|color|dolor|puente)\b/i,
+    "Gênero diferente do português: « el árbol », « el color », « el dolor », « el puente ».", "Género distinto del portugués: « el árbol », « el color »."],
+  [/\b(cuando|si) (llegaré|tendré|podré|haré|iré|estaré|seré|vendré|llegarás|tendrás|podrás)\b/i,
+    "Depois de « cuando » use o subjuntivo e depois de « si », o presente: « cuando llegue », « si puedo ». O futuro do subjuntivo do português não existe no espanhol atual.", "Tras « cuando » usa subjuntivo y tras « si », presente: « cuando llegue », « si puedo »."],
+  [/\bmuy (calor|frío|frio|hambre|sed|sueño|miedo|dinero|gente|trabajo)\b/i,
+    "Antes de substantivo use « mucho/mucha »: « hace mucho calor », « tengo mucha hambre ».", "Delante de sustantivo usa « mucho/mucha »: « hace mucho calor »."],
+  [/\b(me|te|se|nos) fiqu\w*|\bfic(o|ou|ar|amos)\b/i,
+    "“Ficar” não existe em espanhol: use « quedarse » (permanecer: « me quedo en casa ») ou « ponerse » (emoção: « me puse contento »).", "“Ficar” no existe en español: usa « quedarse » o « ponerse »."],
+  [/\b(lo|el) (mio|mía|mia|tuyo|suyo)\b.*\b(casa|familia)\b|\bla mi\b|\bel mi\b|\blos mis\b/i,
+    "Antes do substantivo, o possessivo não leva artigo: « mi casa », « mis padres » (nunca « la mi casa »).", "Delante del sustantivo, el posesivo va sin artículo: « mi casa »."]
+];
+const LISTA_ERROS = CURSO === "en" ? ERROS_EN : CURSO === "es" ? ERROS_ES : ERROS;
 LISTA_ERROS.forEach(e => { e[0] = new RegExp(e[0].source.replace(/\\b/g, B), "iu"); });
 const conferir = (frase, lang) => LISTA_ERROS.filter(
 e => e[0].test(frase)).map(e => lang === "es" ? e[2] : e[1]).slice(0, 2);
@@ -157,8 +184,34 @@ const MODOS_EN = {
       "« Thank you » significa « gracias ». Para agradecer mucho, di « Thank you very much! » (¡Muchas gracias!)."]
   }
 };
-const MODOS_CURSO = CURSO === "en" ? MODOS_EN : MODOS;
-const NOME_IDIOMA = CURSO === "en" ? { pt: "inglês", es: "inglés" } : { pt: "francês", es: "francés" };
+const MODOS_ES = {
+  explicar: {
+    pt: ["Explique a regra desta lição de outro jeito, com palavras simples, e dê 2 exemplos novos em espanhol.",
+      "Em espanhol, « ser » é para características e « estar » para estados e lugares. Exemplos: « Soy brasileño » (Sou brasileiro) e « Estoy cansado » (Estou cansado)."],
+    es: ["Explique a regra desta lição de outro jeito, com palavras simples, e dê 2 exemplos novos em espanhol.",
+      "Em espanhol, « ser » é para características e « estar » para estados e lugares. Exemplos: « Soy brasileño » (Sou brasileiro) e « Estoy cansado » (Estou cansado)."]
+  },
+  corrigir: {
+    pt: ["Corrija a frase em espanhol do aluno. Se estiver certa, elogie. Se estiver errada, escreva « Correto: » com a frase certa e explique o erro em 1 frase.",
+      "Quase! Correto: « Me gusta el fútbol » (Eu gosto de futebol). Em espanhol, com gustar não se usa « de »."],
+    es: ["Corrija a frase em espanhol do aluno. Se estiver certa, elogie. Se estiver errada, escreva « Correto: » com a frase certa e explique o erro em 1 frase.",
+      "Quase! Correto: « Me gusta el fútbol » (Eu gosto de futebol). Em espanhol, com gustar não se usa « de »."]
+  },
+  conversar: {
+    pt: ["Converse com o aluno em espanhol bem simples sobre o tema da lição. Faça só UMA pergunta curta, com a tradução em português entre parênteses. Se ele errar, corrija com gentileza.",
+      "¡Muy bien! (Muito bem!) Y tú, ¿tienes hermanos? (E você, tem irmãos?)"],
+    es: ["Converse com o aluno em espanhol bem simples sobre o tema da lição. Faça só UMA pergunta curta, com a tradução em português entre parênteses. Se ele errar, corrija com gentileza.",
+      "¡Muy bien! (Muito bem!) Y tú, ¿tienes hermanos? (E você, tem irmãos?)"]
+  },
+  livre: {
+    pt: ["Responda à pergunta do aluno sobre espanhol.",
+      "« Gracias » quer dizer « obrigado ». Para agradecer muito, diga « ¡Muchas gracias! » (Muito obrigado!)."],
+    es: ["Responda à pergunta do aluno sobre espanhol.",
+      "« Gracias » quer dizer « obrigado ». Para agradecer muito, diga « ¡Muchas gracias! » (Muito obrigado!)."]
+  }
+};
+const MODOS_CURSO = CURSO === "en" ? MODOS_EN : CURSO === "es" ? MODOS_ES : MODOS;
+const NOME_IDIOMA = CURSO === "en" ? { pt: "inglês", es: "inglés" } : CURSO === "es" ? { pt: "espanhol", es: "español" } : { pt: "francês", es: "francés" };
 
 
 function montarPrompt({ licao: l, nivel, modo, historico, pergunta, lang, insistir }) {

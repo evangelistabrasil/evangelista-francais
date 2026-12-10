@@ -10,9 +10,10 @@ service cloud.firestore {
     match /alunos/{uid} {
       allow read, delete: if dono(uid);
       allow create, update: if dono(uid)
-        && request.resource.data.keys().hasOnly(['nome', 'email', 'estado', 'estado_en', 'atualizado', 'premiumNoAparelho', 'licoesPorAnuncio', 'idioma'])
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'estado', 'estado_en', 'estado_es', 'atualizado', 'premiumNoAparelho', 'licoesPorAnuncio', 'idioma'])
         && (!('estado' in request.resource.data) || (request.resource.data.estado is string && request.resource.data.estado.size() < 500000))
-        && (!('estado_en' in request.resource.data) || (request.resource.data.estado_en is string && request.resource.data.estado_en.size() < 500000));
+        && (!('estado_en' in request.resource.data) || (request.resource.data.estado_en is string && request.resource.data.estado_en.size() < 500000))
+        && (!('estado_es' in request.resource.data) || (request.resource.data.estado_es is string && request.resource.data.estado_es.size() < 500000));
     }
     // direito ao Premium, gravado só pela função verificarCompra (confere a compra no Google Play)
     match /direitos/{uid} {

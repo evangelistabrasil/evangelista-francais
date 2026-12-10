@@ -102,6 +102,7 @@ let S;
 // curso novo: aproveita as preferências (idioma da interface, voz) do outro curso
 try { if (!localStorage.getItem(CHAVE)) Object.values(window.EVANS_CURSOS || {}).forEach(c => { const o = c.chave !== CHAVE && JSON.parse(localStorage.getItem(c.chave) || "null"); if (o) ["lang", "rate", "sfx", "url", "modelo"].forEach(k => { if (o[k] !== undefined) padrao[k] = o[k]; }); }); } catch (e) {}
 try { S = Object.assign({}, padrao, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) { S = Object.assign({}, padrao); }
+if (IDI.soPt) S.lang = "pt";   // curso de espanhol: interface e explicações em português
 // um Premium libera todos os cursos (no celular a compra também é conferida no Google Play ao abrir)
 try { if (!S.premium) Object.values(window.EVANS_CURSOS || {}).forEach(c => { const o = c.chave !== CHAVE && JSON.parse(localStorage.getItem(c.chave) || "null"); if (o && o.premium && !S.premium) { S.premium = true; S.premiumTipo = o.premiumTipo || null; S.premiumAte = o.premiumAte || null; } }); } catch (e) {}
 let Conta = null;   // contas, nuvem, compra e anúncios (conta.js)
@@ -240,10 +241,11 @@ function avisar(m) { const d = document.createElement("div"); d.className = "car
 function aplicarIdioma() {
   document.documentElement.lang = S.lang === "es" ? "es" : "pt-BR";
   $("#btIdioma").textContent = S.lang.toUpperCase();
+  $("#btIdioma").style.display = IDI.soPt ? "none" : "";
   const bc = $("#btCurso"); if (bc) { bc.textContent = (IDI.bandeira || "") + " " + IDI.cod.toUpperCase(); bc.setAttribute("aria-label", t("cursoBotao")); }
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
 }
-$("#btIdioma").onclick = () => { S.lang = S.lang === "pt" ? "es" : "pt"; salvar(); aplicarIdioma(); rotear(); };
+$("#btIdioma").onclick = () => { if (IDI.soPt) return; S.lang = S.lang === "pt" ? "es" : "pt"; salvar(); aplicarIdioma(); rotear(); };
 $("#btVoltar").onclick = () => history.back();
 // ---------- escolha do curso (francês / inglês) ----------
 function escolherCurso(primeira) {
