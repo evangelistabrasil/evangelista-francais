@@ -120,7 +120,7 @@ const T = {
     avisoNivel: "🔒 Conclua as lições do {ant} para desbloquear o {niv}.", bloqueada: "🔒 Lição bloqueada. Conclua todas as lições do {ant} para desbloquear o {niv}.", faltam: "faltam",
     verificar: "Verificar", continuar: "Continuar", respCerta: "Resposta correta:", acentos: "Atenção aos acentos:", seguidas: "seguidas!",
     elogios: ["Excelente!", "Muito bem!", "Perfeito!", "Isso aí!", "Incrível!", "Mandou bem!"],
-    q_lacuna: "Complete a frase", q_sentido: "O que significa", q_ouvir: "Ouça e escolha", q_pares: "Toque nos pares", q_escrever: "Escreva em francês",
+    q_lacuna: "Complete a frase", q_sentido: "O que significa", q_ouvir: "Ouça e escolha", q_pares: "Toque nos pares", q_escrever: "Escreva em francês", naoSei: "Não sei — ver a resposta", tambem: "Também se diz:",
     q_traduzir: "O que significa esta frase?", q_montar: "Monte a frase em francês", q_ditado: "Ouça e monte a frase",
     digite: "Digite aqui…", licaoOk: "Lição concluída!", quaseLa: "Quase lá!", precisao: "Precisão", tempo: "Tempo", voltarMapa: "Voltar ao mapa",
     sons: "Efeitos sonoros", revisao: "Revisão", modoTeste: "Modo teste: todas as lições estão liberadas.", comecarAqui: "Começar", continuarAqui: "Continuar", lentamente: "Mais devagar",
@@ -162,7 +162,7 @@ const T = {
     avisoNivel: "🔒 Completa las lecciones del {ant} para desbloquear el {niv}.", bloqueada: "🔒 Lección bloqueada. Completa todas las lecciones del {ant} para desbloquear el {niv}.", faltam: "faltan",
     verificar: "Comprobar", continuar: "Continuar", respCerta: "Respuesta correcta:", acentos: "Ojo con los acentos:", seguidas: "seguidas!",
     elogios: ["¡Excelente!", "¡Muy bien!", "¡Perfecto!", "¡Eso es!", "¡Increíble!", "¡Genial!"],
-    q_lacuna: "Completa la frase", q_sentido: "¿Qué significa", q_ouvir: "Escucha y elige", q_pares: "Toca los pares", q_escrever: "Escribe en francés",
+    q_lacuna: "Completa la frase", q_sentido: "¿Qué significa", q_ouvir: "Escucha y elige", q_pares: "Toca los pares", q_escrever: "Escribe en francés", naoSei: "No lo sé — ver la respuesta", tambem: "También se dice:",
     q_traduzir: "¿Qué significa esta frase?", q_montar: "Forma la frase en francés", q_ditado: "Escucha y forma la frase",
     digite: "Escribe aquí…", licaoOk: "¡Lección completada!", quaseLa: "¡Casi!", precisao: "Precisión", tempo: "Tiempo", voltarMapa: "Volver al mapa",
     sons: "Efectos de sonido", revisao: "Repaso", modoTeste: "Modo prueba: todas las lecciones están desbloqueadas.", comecarAqui: "Empezar", continuarAqui: "Continuar", lentamente: "Más despacio",
@@ -632,7 +632,12 @@ function montarQuiz(l) {
   q.push({ tipo: "pares", pares: tira(4).map(v => [v[0], v[idx]]) });
   if (grande) q.push({ tipo: "pares", pares: tira(4).map(v => [v[0], v[idx]]) });
   vs.slice(p).filter(v => !/[→/…(]/.test(v[0]) && v[0].split(" ").length <= 3).slice(0, grande ? 2 : 1)
-    .forEach(v => q.push({ tipo: "escrever", texto: v[idx], certa: v[0], falar: v[0] }));
+    .forEach(v => {
+      // mais de uma palavra pode ter a mesma tradução (ex.: "nome" = name / first name): todas valem
+      const alvo = semAcento(v[idx]);
+      const aceitas = unicos([v[0], ...L.flatMap(x => x.voc).filter(x => semAcento(x[idx]) === alvo).flatMap(x => x[0].split(" / "))]);
+      q.push({ tipo: "escrever", texto: v[idx], certa: v[0], aceitas, falar: v[0] });
+    });
   const ds = embaralhar(l.dlg);
   ds.slice(0, 2).forEach(d => q.push({ tipo: "traduzir", texto: d[1], certa: trd(d), ops: embaralhar(unicos([trd(d), ...embaralhar(l.dlg.filter(x => x !== d)).map(trd)]).slice(0, 3)), falar: d[1] }));
   const todas = unicos(blocosDe(l.dlg.map(d => d[1]).join(" ")));
@@ -662,7 +667,7 @@ function contar(el, ate, ms = 900) {
 
 function exercicios(l, c) {
   const fila = montarQuiz(l), total = fila.length, inicioT = Date.now();
-  let feitas = 0, acertos = 0, combo = 0, melhorCombo = 0, resposta = null;
+  let feitas = 0, acertos = 0, combo = 0, melhorCombo = 0, resposta = null, naoSei = false;
   c.innerHTML = `<div class="quiz" id="quiz" role="dialog" aria-label="${esc(t("exercicios"))}">
     <div class="q-topo"><button class="q-fechar" id="qFechar" aria-label="${esc(t("voltarMapa"))}">${ico("x")}</button>
       <div class="q-barra"><i id="qBarra"></i></div><span class="q-combo" id="qCombo" hidden>${ico("chama", "fogo")}<b>0</b></span></div>
@@ -675,12 +680,15 @@ function exercicios(l, c) {
   const atualizarBarra = () => { $("#qBarra").style.width = (feitas / total * 100) + "%"; };
 
   const proxima = () => {
-    resposta = null; atualizarBarra(); Peixe.retomar();
+    resposta = null; naoSei = false; atualizarBarra(); Peixe.retomar();
     if (!fila.length) return fim();
     const p = fila[0];
-    pe.className = "q-pe"; pe.innerHTML = `<button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button>`;
+    // "Não sei": nas questões de escrever ou montar, o aluno pode ver a resposta (conta como erro e volta na revisão)
+    const comNaoSei = ["escrever", "montar", "ditado"].includes(p.tipo);
+    pe.className = "q-pe"; pe.innerHTML = `${comNaoSei ? `<button class="q-naosei" id="qNaoSei">${t("naoSei")}</button>` : ""}<button class="bt3d" id="qVerificar" disabled>${t("verificar")}</button>`;
     const bt = $("#qVerificar");
     bt.onclick = () => verificar(p);
+    if (comNaoSei) $("#qNaoSei").onclick = () => { resposta = ""; naoSei = true; verificar(p); };
     podeVerificarRef = on => { bt.disabled = !on; };
     const tit = t("q_" + p.tipo) + (p.tipo === "sentido" ? ` « ${esc(p.texto)} » ?` : "");
     const rev = p.revisao ? `<span class="q-rev">${ico("refazer")}${t("revisao")}</span>` : "";
@@ -734,8 +742,14 @@ function exercicios(l, c) {
   const verificar = p => {
     if (resposta === null || pe.classList.contains("certo") || pe.classList.contains("errado")) return;
     let ok, nota = "";
-    if (p.tipo === "pares") ok = resposta === "__ok__";
-    else if (p.tipo === "escrever") { ok = semAcento(resposta) === semAcento(p.certa); if (ok && comAcento(resposta) !== comAcento(p.certa)) nota = `${t("acentos")} <b>${esc(p.certa)}</b>`; }
+    if (naoSei) ok = false;
+    else if (p.tipo === "pares") ok = resposta === "__ok__";
+    else if (p.tipo === "escrever") {
+      const certa = (p.aceitas || [p.certa]).find(c => semAcento(resposta) === semAcento(c));
+      ok = !!certa;
+      if (ok && comAcento(resposta) !== comAcento(certa)) nota = `${t("acentos")} <b>${esc(certa)}</b>`;
+      else if (ok && semAcento(certa) !== semAcento(p.certa)) nota = `${t("tambem")} <b>${esc(p.certa)}</b>`;
+    }
     else if (p.tipo === "montar" || p.tipo === "ditado") ok = normTxt(resposta) === normTxt(p.certa);
     else ok = resposta === p.certa;
     fila.shift();
@@ -753,7 +767,7 @@ function exercicios(l, c) {
     const elogio = t("elogios")[Math.floor(Math.random() * t("elogios").length)];
     pe.className = "q-pe " + (ok ? "certo" : "errado");
     pe.innerHTML = `<div class="q-feed"><span class="q-selo">${ico(ok ? "ok" : "x")}</span><div><b>${ok ? elogio : t("respCerta")}</b>
-      ${ok ? (marco ? `<p class="q-marco">${ico("chama", "fogo")}${combo} ${t("seguidas")}</p>` : (nota ? `<p>${nota}</p>` : "")) : `<p>${esc(p.tipo === "pares" ? p.pares.map(x => x.join(" = ")).join(" · ") : p.certa)}</p>`}</div></div>
+      ${ok ? (marco ? `<p class="q-marco">${ico("chama", "fogo")}${combo} ${t("seguidas")}</p>` : (nota ? `<p>${nota}</p>` : "")) : `<p>${esc(p.tipo === "pares" ? p.pares.map(x => x.join(" = ")).join(" · ") : (p.aceitas || [p.certa]).join(" / "))}</p>`}</div></div>
       <button class="bt3d" id="qCont">${t("continuar")}</button>`;
     feitas = Math.min(feitas, total); atualizarBarra();
     Peixe.reagir(ok);
