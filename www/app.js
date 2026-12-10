@@ -651,6 +651,31 @@ function montarOceano() {
 // ---------- exercícios (estilo Duolingo) ----------
 const normTxt = s => String(s).toLowerCase().replace(/ß/g, "ss").replace(/[’`]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 const semAcento = s => normTxt(s);
+// formas contraídas e completas valem igual (What's = What is, geht's = geht es, pra = para, num = em um…)
+const CONTRACOES = {
+  en: [[/^can'?t$|^cannot$/, ["cannot", "can not"]], [/^won't$/, ["will not"]], [/^shan't$/, ["shall not"]], [/^(\w+)n't$/, ["$1 not"]],
+    [/^let's$/, ["let us"]], [/^(\w+)'m$/, ["$1 am"]], [/^(\w+)'re$/, ["$1 are"]], [/^(\w+)'ve$/, ["$1 have"]],
+    [/^(\w+)'ll$/, ["$1 will"]], [/^(\w+)'d$/, ["$1 would", "$1 had"]], [/^(\w+)'s$/, ["$1 is", "$1 has"]]],
+  de: [[/^(\w+)'s$/, ["$1 es"]], [/^ins$/, ["in das"]], [/^im$/, ["in dem"]], [/^ans$/, ["an das"]], [/^am$/, ["an dem"]],
+    [/^zum$/, ["zu dem"]], [/^zur$/, ["zu der"]], [/^vom$/, ["von dem"]], [/^beim$/, ["bei dem"]]],
+  fr: [[/^t'es$/, ["tu es"]], [/^t'as$/, ["tu as"]], [/^y'a$/, ["il y a"]], [/^j'suis$/, ["je suis"]]],
+  pt: [[/^pra$/, ["para", "para a"]], [/^pro$/, ["para o"]], [/^pras$/, ["para as"]], [/^pros$/, ["para os"]], [/^ta$/, ["esta"]], [/^to$/, ["estou"]],
+    [/^tava$/, ["estava"]], [/^ce$/, ["voce"]], [/^ne$/, ["nao e"]], [/^num$/, ["em um"]], [/^numa$/, ["em uma"]], [/^nuns$/, ["em uns"]],
+    [/^numas$/, ["em umas"]], [/^dum$/, ["de um"]], [/^duma$/, ["de uma"]], [/^duns$/, ["de uns"]], [/^dumas$/, ["de umas"]]],
+  es: [[/^pa'?$/, ["para"]]]
+};
+function formas(s) {
+  const regras = CONTRACOES[IDI.cod] || [];
+  let res = [""];
+  for (const w of normTxt(s).split(" ").filter(Boolean)) {
+    const ops = [w];
+    for (const [re, exp] of regras) if (re.test(w)) { exp.forEach(e => ops.push(w.replace(re, e))); break; }
+    res = res.flatMap(r => ops.map(o => (r ? r + " " : "") + o));
+    if (res.length > 256) res = res.slice(0, 256);
+  }
+  return res;
+}
+const mesmaFrase = (a, b) => { const A = new Set(formas(a)); return formas(b).some(x => A.has(x)); };
 const comAcento = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\([^)]*\)/g, "").replace(/[.,!?;:«»"“”„…]/g, " ").replace(/\s+/g, " ").trim();
 const blocosDe = s => String(s).replace(/[«»"“”„]/g, "").split(/\s+/).map(w => w.replace(/[.,!?;:…]+$/g, "")).filter(w => w && /[\p{L}\p{N}]/u.test(w));
 const unicos = a => [...new Set(a)];
@@ -781,10 +806,11 @@ function exercicios(l, c) {
     if (naoSei) ok = false;
     else if (p.tipo === "pares") ok = resposta === "__ok__";
     else if (p.tipo === "escrever") {
-      const certa = (p.aceitas || [p.certa]).find(c => semAcento(resposta) === semAcento(c));
+      const lista = p.aceitas || [p.certa];
+      const certa = lista.find(c => semAcento(resposta) === semAcento(c)) || lista.find(c => mesmaFrase(resposta, c));
       ok = !!certa;
-      if (ok && comAcento(resposta) !== comAcento(certa)) nota = `${t("acentos")} <b>${esc(certa)}</b>`;
-      else if (ok && semAcento(certa) !== semAcento(p.certa)) nota = `${t("tambem")} <b>${esc(p.certa)}</b>`;
+      if (ok && semAcento(resposta) === semAcento(certa) && comAcento(resposta) !== comAcento(certa)) nota = `${t("acentos")} <b>${esc(certa)}</b>`;
+      else if (ok && semAcento(resposta) !== semAcento(p.certa)) nota = `${t("tambem")} <b>${esc(p.certa)}</b>`;
     }
     else if (p.tipo === "montar" || p.tipo === "ditado") ok = normTxt(resposta) === normTxt(p.certa);
     else ok = resposta === p.certa;
