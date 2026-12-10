@@ -1,16 +1,18 @@
-// Evans Languages — escolhe o curso (francês, inglês ou espanhol) antes do app abrir.
+// Evans Languages — escolhe o curso (português, francês, espanhol, alemão ou inglês) antes do app abrir.
 // Cada curso tem as suas lições, o seu progresso e a sua voz. O app recarrega ao trocar de curso.
 // Made by Evangelista PS
 (() => {
 "use strict";
-const CURSOS = {
+const TODOS = {
   fr: {
-    cod: "fr", bandeira: "🇫🇷", nome: { pt: "Francês", es: "Francés" }, min: { pt: "francês", es: "francés" },
+    cod: "fr", bandeira: "🇫🇷", nome: { pt: "Francês", es: "Francés", fr: "Français", de: "Französisch", en: "French" }, min: { pt: "francês", es: "francés", fr: "français", de: "Französisch", en: "French" },
+    ola: "Bonjour !", bravo: "Félicitations !", souRaquel: "Je suis Raquel", exemplo: "être", exames: { A2: "DELF A2", B1: "DELF B1", B2: "DELF B2", C1: "DALF C1", C2: "DALF C2" },
     voz: "fr-FR", vozRe: /^fr/i, vozPref: /fr[-_]FR/i, chave: "francais-hps-v1",
     teste: "Bonjour ! Je m'appelle Raquel. J'adore le français."
   },
   en: {
-    cod: "en", bandeira: "🇬🇧", nome: { pt: "Inglês", es: "Inglés" }, min: { pt: "inglês", es: "inglés" },
+    cod: "en", bandeira: "🇬🇧", nome: { pt: "Inglês", es: "Inglés", fr: "Anglais", de: "Englisch", en: "English" }, min: { pt: "inglês", es: "inglés", fr: "anglais", de: "Englisch", en: "English" },
+    ola: "Hello!", bravo: "Congratulations!", souRaquel: "I'm Raquel", exemplo: "to be", exames: { A2: "A2 Key", B1: "B1 Preliminary", B2: "B2 First", C1: "C1 Advanced", C2: "C2 Proficiency" },
     voz: "en-US", vozRe: /^en/i, vozPref: /en[-_]US/i, chave: "evans-en-v1",
     teste: "Hello! My name is Raquel. I love the English language.",
     niveis: ["Beginner", "Elementary", "Intermediate", "Upper-Intermediate", "Advanced", "Proficiency"],
@@ -59,9 +61,9 @@ const CURSOS = {
     }
   },
   es: {
-    cod: "es", bandeira: "🇪🇸", nome: { pt: "Espanhol", es: "Español" }, min: { pt: "espanhol", es: "español" },
+    cod: "es", bandeira: "🇪🇸", nome: { pt: "Espanhol", es: "Español", fr: "Espagnol", de: "Spanisch", en: "Spanish" }, min: { pt: "espanhol", es: "español", fr: "espagnol", de: "Spanisch", en: "Spanish" },
+    ola: "¡Hola!", bravo: "¡Enhorabuena!", souRaquel: "Soy Raquel", exemplo: "ser / estar", exames: { A2: "DELE A2", B1: "DELE B1", B2: "DELE B2", C1: "DELE C1", C2: "DELE C2" },
     voz: "es-ES", vozRe: /^es/i, vozPref: /es[-_]ES/i, chave: "evans-es-v1",
-    soPt: true,   // curso para quem fala português: explicações e interface só em português
     teste: "¡Hola! Me llamo Raquel. Me encanta el español.",
     niveis: ["Principiante", "Elemental", "Intermedio", "Intermedio alto", "Avanzado", "Maestría"],
     ranks: ["Principiante", "Bronce", "Plata", "Oro", "Diamante", "Maestro"],
@@ -88,8 +90,73 @@ const CURSOS = {
         ola: "¡Hola! Soy Raquel (Olá! Eu sou a Raquel). Escolha uma opção acima ou me pergunte algo sobre a lição {id}."
       }
     }
+  },
+  de: {
+    cod: "de", bandeira: "🇩🇪", nome: { pt: "Alemão", es: "Alemán", fr: "Allemand", de: "Deutsch", en: "German" }, min: { pt: "alemão", es: "alemán", fr: "allemand", de: "Deutsch", en: "German" },
+    ola: "Hallo!", bravo: "Herzlichen Glückwunsch!", souRaquel: "Ich bin Raquel", exemplo: "der, die, das", exames: { A2: "Goethe-Zertifikat A2", B1: "Goethe-Zertifikat B1", B2: "Goethe-Zertifikat B2", C1: "Goethe-Zertifikat C1", C2: "Goethe-Zertifikat C2" },
+    voz: "de-DE", vozRe: /^de/i, vozPref: /de[-_]DE/i, chave: "evans-de-v1",
+    teste: "Hallo! Ich heiße Raquel. Ich liebe die deutsche Sprache.",
+    niveis: ["Anfänger", "Grundstufe", "Mittelstufe", "Obere Mittelstufe", "Fortgeschritten", "Meisterschaft"],
+    ranks: ["Anfänger", "Bronze", "Silber", "Gold", "Diamant", "Meister"],
+    textos: {
+      pt: {
+        ola: "Hallo!", sub: "Curso completo de alemão, do A1 ao C2 — 120 lições com áudio.",
+        nivel_B1: "Intermediário — subordinadas, passiva e opinião",
+        nivel_B2: "Avançado — Konjunktiv, nuances e alemão autêntico",
+        nivel_C1: "Autônomo — estilo, registros e o Goethe C1",
+        nivel_C2: "Domínio — precisão, nuance e o Goethe C2",
+        fimCurso: "Você chegou ao fim da linha C2. Herzlichen Glückwunsch!",
+        parabensA2: "🏆 Você concluiu o A2! Você está pronto(a) para o Goethe-Zertifikat A2. Agora, o B1!",
+        parabensB1: "🎓 Você concluiu o B1! Você é um(a) usuário(a) independente — pronto(a) para o Goethe-Zertifikat B1. Agora, o B2!",
+        parabensB2: "🎓 Você concluiu o B2! Você pode estudar e trabalhar em alemão — pronto(a) para o Goethe-Zertifikat B2. Agora, o C1!",
+        parabensC1: "👑 Você concluiu o C1! Você é um(a) usuário(a) experiente do alemão — pronto(a) para o Goethe-Zertifikat C1. Agora, o C2!",
+        parabensC2: "🏆 Você concluiu o curso completo, do A1 ao C2! Você domina o alemão com precisão e nuance — pronto(a) para o Goethe-Zertifikat C2. Herzlichen Glückwunsch!",
+        boasVindas: "Hallo! Sou sua tutora. Pergunte, por exemplo: “como se diz obrigado?” ou “explique der, die, das”.",
+        sobre: "Conteúdo original. Áudio gerado pela voz em alemão do seu aparelho."
+      }
+    },
+    textosRQ: {
+      pt: {
+        pronta: "A RAQUEL foi instalada. Hallo!",
+        ola: "Hallo! Ich bin Raquel (Olá! Eu sou a Raquel). Escolha uma opção acima ou me pergunte algo sobre a lição {id}."
+      }
+    }
+  },
+  pt: {
+    cod: "pt", bandeira: "🇧🇷", nome: { pt: "Português", es: "Portugués", fr: "Portugais", de: "Portugiesisch", en: "Portuguese" }, min: { pt: "português", es: "portugués", fr: "portugais", de: "Portugiesisch", en: "Portuguese" },
+    ola: "Oi!", bravo: "Parabéns!", souRaquel: "Eu sou a Raquel", exemplo: "gostar de", exames: { B1: "Celpe-Bras (Intermediário)", B2: "Celpe-Bras (Intermediário Superior)", C1: "Celpe-Bras (Avançado)", C2: "Celpe-Bras (Avançado Superior)" },
+    voz: "pt-BR", vozRe: /^pt/i, vozPref: /pt[-_]BR/i, chave: "evans-pt-v1",
+    teste: "Oi! Eu me chamo Raquel. Eu adoro a língua portuguesa.",
+    niveis: ["Iniciante", "Básico", "Intermediário", "Intermediário superior", "Avançado", "Avançado superior"],
+    ranks: ["Iniciante", "Bronze", "Prata", "Ouro", "Diamante", "Mestre"],
+    textos: {
+      es: {
+        ola: "Oi!", sub: "Curso completo de portugués de Brasil, del A1 al C2 — 120 lecciones con audio.",
+        nivel_B1: "Intermedio — subjuntivo, futuro de subjuntivo e infinitivo personal",
+        nivel_B2: "Avanzado — matices, falsos amigos y portugués auténtico",
+        nivel_C1: "Autónomo — estilo, registros y el Celpe-Bras Avançado",
+        nivel_C2: "Maestría — precisión, matiz y el Celpe-Bras Avançado Superior",
+        fimCurso: "Has llegado al final de la línea C2. Parabéns!",
+        parabensA2: "🏆 ¡Has terminado el A2! Ya te defiendes en el día a día en Brasil. ¡Ahora, el B1!",
+        parabensB1: "🎓 ¡Has terminado el B1! Eres un(a) usuario(a) independiente — nivel aproximado del Celpe-Bras Intermediário. ¡Ahora, el B2!",
+        parabensB2: "🎓 ¡Has terminado el B2! Puedes estudiar y trabajar en portugués — nivel aproximado del Celpe-Bras Intermediário Superior. ¡Ahora, el C1!",
+        parabensC1: "👑 ¡Has terminado el C1! Eres un(a) usuario(a) competente — nivel aproximado del Celpe-Bras Avançado. ¡Ahora, el C2!",
+        parabensC2: "🏆 ¡Has terminado el curso completo, del A1 al C2! Dominas el portugués de Brasil con precisión y matiz — nivel aproximado del Celpe-Bras Avançado Superior. Parabéns!",
+        boasVindas: "Oi! Soy tu tutora. Pregunta, por ejemplo: «¿cómo se dice gracias?» o «explica gostar de».",
+        sobre: "Contenido original. Audio generado con la voz en portugués de tu dispositivo."
+      }
+    },
+    textosRQ: {
+      es: {
+        pronta: "RAQUEL está instalada. Oi!",
+        ola: "Oi! Eu sou a Raquel (¡Hola! Soy Raquel). Elige una opción arriba o pregúntame algo sobre la lección {id}."
+      }
+    }
   }
 };
+// ordem dos cursos no seletor
+const CURSOS = {};
+["pt", "fr", "es", "de", "en"].forEach(k => { CURSOS[k] = TODOS[k]; });
 
 let cod = null, guardado = false;
 // o QR code do livro escolhe o curso: ?curso=en
@@ -105,29 +172,51 @@ else {
 }
 const C = CURSOS[cod];
 
-// troca "francês" pelo nome do idioma do curso nos textos que não têm versão própria
-const ROTULOS = [["francês", "min", "pt"], ["Francês", "nome", "pt"], ["francés", "min", "es"], ["Francés", "nome", "es"]];
-C.trocar = s => cod === "fr" || typeof s !== "string" ? s : ROTULOS.reduce((r, [de, campo, lg]) => r.split(de).join(C[campo][lg]), s);
+// troca "francês" pelo nome do idioma do curso nos textos-base (que falam do curso de francês), em todas as línguas
+const BASE = TODOS.fr;
+const ROTULOS = [];
+Object.keys(BASE.nome).forEach(lg => { ROTULOS.push([BASE.min[lg], C.min[lg]]); if (BASE.nome[lg] !== BASE.min[lg]) ROTULOS.push([BASE.nome[lg], C.nome[lg]]); });
+const elidir = s => s.replace(/\b(de|le|Le) (anglais|allemand|espagnol)\b/g, (m, a, b) => (a === "de" ? "d'" : a === "Le" ? "L'" : "l'") + b);
+C.elidir = s => typeof s === "string" ? elidir(s) : s;
+C.trocar = s => cod === "fr" || typeof s !== "string" ? s : elidir(ROTULOS.reduce((r, [de, para]) => r.split(de).join(para), s));
 
-if (cod === "en") {
-  const en = (window.LICOES_EN || []).slice();
-  en.forEach(l => { l.fr = l.en; });   // o app lê o texto da língua estudada no campo "fr"
-  window.LICOES = en;
-}
-
-if (cod === "es") {
-  // o curso de espanhol tem explicações só em português: completa os campos que o app lê no modo ES
-  const es = (window.LICOES_ES || []).slice();
-  es.forEach(l => {
-    l.fr = l.tit;   // o app lê o texto da língua estudada no campo "fr"
-    l.es = l.pt;
-    l.dlg.forEach(d => { d[3] = d[2]; });
-    l.voc.forEach(v => { v[2] = v[1]; });
-    l.gram.es = l.gram.pt;
+// explicações de cada lição por língua: l.X = { pt: { t: tema, d: [diálogo], v: [vocabulário], g: gramática }, es: {…}, en: {…} }
+// O app lê a texto da língua estudada no campo "fr" e as explicações em l.X.
+const LG = window.EVANS_LINGUAS || {};
+const RESERVA = LG.RESERVA || ["en", "es", "pt", "fr", "de"];
+function montar(lista, linguas) {
+  lista.forEach(l => {
+    l.X = {};
+    linguas.forEach(([lg, temaCampo, iD, iV]) => {
+      l.X[lg] = { t: l[temaCampo] || "", d: l.dlg.map(d => d[iD] || ""), v: l.voc.map(v => v[iV] || ""), g: (l.gram && l.gram[lg]) || "" };
+    });
   });
-  window.LICOES = es;
+  return lista;
 }
-if (C.soPt && C.textos && C.textos.pt) { C.textos.es = C.textos.pt; C.textosRQ.es = C.textosRQ.pt; }
+let lista;
+if (cod === "fr") lista = montar((window.LICOES || []).slice(), [["pt", "pt", 2, 1], ["es", "es", 3, 2]]);
+if (cod === "en") { lista = montar((window.LICOES_EN || []).slice(), [["pt", "pt", 2, 1], ["es", "es", 3, 2]]); lista.forEach(l => { l.fr = l.en; }); }
+if (cod === "es") { lista = montar((window.LICOES_ES || []).slice(), [["pt", "pt", 2, 1]]); lista.forEach(l => { l.fr = l.tit; }); }
+if (cod === "de") { lista = montar((window.LICOES_DE || []).slice(), [["pt", "pt", 2, 1]]); lista.forEach(l => { l.fr = l.tit; }); }
+if (cod === "pt") { lista = montar((window.LICOES_PT || []).slice(), [["es", "es", 2, 1]]); lista.forEach(l => { l.fr = l.tit; }); }
+lista.sort((x, y) => x.id - y.id);
+// traduções das explicações para outras línguas: window.EVANS_TRAD.push({ curso: "fr", lingua: "en", licoes: { 1: { t, d, v, g }, … } })
+(window.EVANS_TRAD || []).forEach(p => {
+  if (!p || p.curso !== cod || !p.licoes) return;
+  lista.forEach(l => { const x = p.licoes[l.id]; if (x) l.X[p.lingua] = Object.assign({ t: "", d: [], v: [], g: "" }, x); });
+});
+window.LICOES = lista;
+
+// ordem de línguas para as explicações: a do aluno primeiro, depois as de reserva
+const ordem = lang => [lang, ...RESERVA.filter(x => x !== lang)];
+const pega = (l, lang, f) => { for (const g of ordem(lang)) { const x = l && l.X && l.X[g]; const r = x && f(x); if (r) return r; } return ""; };
+C.linguaDe = (l, lang) => ordem(lang).find(g => l && l.X && l.X[g] && l.X[g].g) || lang;   // língua das explicações desta lição
+C.tema = (l, lang) => pega(l, lang, x => x.t);
+C.dlgTr = (l, i, lang) => pega(l, lang, x => x.d && x.d[i]);
+C.vocTr = (l, i, lang) => pega(l, lang, x => x.v && x.v[i]);
+C.gram = (l, lang) => pega(l, lang, x => x.g);
+// línguas da interface que fazem sentido neste curso (não aparece a própria língua estudada)
+C.linguas = Object.keys(LG.LINGUAS || { pt: 1, es: 1 }).filter(x => x !== cod);
 
 window.EVANS_CURSO = cod;
 window.EVANS = C;

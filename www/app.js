@@ -26,7 +26,7 @@ const irLicao = l => {
 // ---------- datas ----------
 const dataStr = d => d.toISOString().slice(0, 10);
 const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return dataStr(d); };
-const fmtData = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(S.lang === "es" ? "es-ES" : "pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const fmtData = iso => new Date(iso + "T12:00:00Z").toLocaleDateString(LOCALE(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 
 // ---------- ícones (SVG próprios, traço) ----------
@@ -77,7 +77,7 @@ function sequencia() {
   while (set.has(d)) { n++; d = somaDias(d, -1); }
   return n;
 }
-const fmtPts = n => n.toLocaleString(S.lang === "es" ? "es-ES" : "pt-BR");
+const fmtPts = n => n.toLocaleString(LOCALE());
 
 // ---------- plano de estudo ----------
 const RITMOS = [[2, "leve"], [3, "normal"], [5, "intenso"], [7, "maximo"]];
@@ -97,12 +97,18 @@ function statusPlano() {
 
 // ---------- armazenamento ----------
 const CHAVE = IDI.chave || "francais-hps-v1";   // cada curso guarda o seu progresso
-const padrao = { lang: (navigator.language || "pt").startsWith("es") ? "es" : "pt", prog: {}, visto: {}, leit: {}, rate: 0.9, url: "", modelo: "llama3.2", chat: [], dias: [], plano: null, pts: { cartoes: 0, dia: "", hoje: 0 } };
+const LGS = window.EVANS_LINGUAS;
+const padrao = { lang: LGS.linguaInicial(), prog: {}, visto: {}, leit: {}, rate: 0.9, url: "", modelo: "llama3.2", chat: [], dias: [], plano: null, pts: { cartoes: 0, dia: "", hoje: 0 } };
 let S;
 // curso novo: aproveita as preferências (idioma da interface, voz) do outro curso
 try { if (!localStorage.getItem(CHAVE)) Object.values(window.EVANS_CURSOS || {}).forEach(c => { const o = c.chave !== CHAVE && JSON.parse(localStorage.getItem(c.chave) || "null"); if (o) ["lang", "rate", "sfx", "url", "modelo"].forEach(k => { if (o[k] !== undefined) padrao[k] = o[k]; }); }); } catch (e) {}
 try { S = Object.assign({}, padrao, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) { S = Object.assign({}, padrao); }
-if (IDI.soPt) S.lang = "pt";   // curso de espanhol: interface e explicações em português
+// a língua do app vale para todos os cursos; a própria língua estudada não serve de língua do app
+try { const g = localStorage.getItem("evans-lingua"); if (LGS.LINGUAS[g]) S.lang = g; } catch (e) {}
+if (!LGS.LINGUAS[S.lang] || S.lang === IDI.cod) {
+  let g = null; try { g = localStorage.getItem("evans-lingua"); } catch (e) {}
+  S.lang = [g, LGS.linguaInicial(), "en", "es", "pt"].find(x => LGS.LINGUAS[x] && x !== IDI.cod);
+}
 // um Premium libera todos os cursos (no celular a compra também é conferida no Google Play ao abrir)
 try { if (!S.premium) Object.values(window.EVANS_CURSOS || {}).forEach(c => { const o = c.chave !== CHAVE && JSON.parse(localStorage.getItem(c.chave) || "null"); if (o && o.premium && !S.premium) { S.premium = true; S.premiumTipo = o.premiumTipo || null; S.premiumAte = o.premiumAte || null; } }); } catch (e) {}
 let Conta = null;   // contas, nuvem, compra e anúncios (conta.js)
@@ -201,12 +207,23 @@ const T = {
 // textos da escolha do curso e adaptação ao idioma estudado (inglês etc.)
 Object.assign(T.pt, { cursoTit: "Qual idioma você quer aprender?", cursoSub: "Você pode trocar quando quiser no botão da bandeira, lá em cima. O progresso de cada idioma fica guardado.", cursoLicoes: "lições", cursoBotao: "Trocar de idioma", fecharCurso: "Fechar" });
 Object.assign(T.es, { cursoTit: "¿Qué idioma quieres aprender?", cursoSub: "Puedes cambiarlo cuando quieras con el botón de la bandera, arriba. El progreso de cada idioma queda guardado.", cursoLicoes: "lecciones", cursoBotao: "Cambiar de idioma", fecharCurso: "Cerrar" });
-["pt", "es"].forEach(lg => {
+// francês, alemão e inglês vêm de linguas.js; textos que dependem do curso vêm do próprio curso ou dos modelos
+Object.assign(T, { en: LGS.T.en, fr: LGS.T.fr, de: LGS.T.de });
+const DADOS_CURSO = lg => Object.assign({ curso: IDI.min[lg], ola: IDI.ola, bravo: IDI.bravo, exemplo: IDI.exemplo, souRaquel: IDI.souRaquel }, IDI.exames || {});
+const USA_MODELO = lg => !(IDI.textos && IDI.textos[lg]) && !(IDI.cod === "fr" && (lg === "pt" || lg === "es"));
+Object.keys(LGS.LINGUAS).forEach(lg => {
   Object.keys(T[lg]).forEach(k => { T[lg][k] = IDI.trocar(T[lg][k]); });
+  Object.assign(T[lg], LGS.T_NOVOS[lg]);   // estes não falam do curso: entram depois da troca do nome
   if (IDI.textos && IDI.textos[lg]) Object.assign(T[lg], IDI.textos[lg]);
+  else if (USA_MODELO(lg)) { const d = DADOS_CURSO(lg); Object.entries(LGS.GEN[lg]).forEach(([k, v]) => { if (!/^rq/.test(k)) T[lg][k] = IDI.elidir(LGS.preencher(v, d)); }); T[lg].ola = IDI.ola; }
 });
-const t = k => (T[S.lang] && T[S.lang][k]) || T.pt[k] || k;
-const tr = o => o[S.lang] || o.pt;
+const t = k => (T[S.lang] && T[S.lang][k]) || T.en[k] || T.pt[k] || k;
+const LOCALE = () => LGS.LOCALE[S.lang] || "pt-BR";
+// explicações da lição na língua do aluno (ou na de reserva, enquanto a tradução não chega)
+const tema = l => IDI.tema(l, S.lang);
+const gramDe = l => IDI.gram(l, S.lang);
+const dlgTr = (l, i) => IDI.dlgTr(l, i, S.lang);
+const vocTr = (l, i) => IDI.vocTr(l, i, S.lang);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -239,13 +256,31 @@ function avisar(m) { const d = document.createElement("div"); d.className = "car
 
 // ---------- cabeçalho, abas, idioma ----------
 function aplicarIdioma() {
-  document.documentElement.lang = S.lang === "es" ? "es" : "pt-BR";
+  document.documentElement.lang = S.lang === "pt" ? "pt-BR" : S.lang;
   $("#btIdioma").textContent = S.lang.toUpperCase();
-  $("#btIdioma").style.display = IDI.soPt ? "none" : "";
+  $("#btIdioma").setAttribute("aria-label", t("linguaBotao"));
   const bc = $("#btCurso"); if (bc) { bc.textContent = (IDI.bandeira || "") + " " + IDI.cod.toUpperCase(); bc.setAttribute("aria-label", t("cursoBotao")); }
   document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
 }
-$("#btIdioma").onclick = () => { if (IDI.soPt) return; S.lang = S.lang === "pt" ? "es" : "pt"; salvar(); aplicarIdioma(); rotear(); };
+$("#btIdioma").onclick = () => escolherLingua();
+// escolha da língua do app (menus e explicações): português, espanhol, francês, alemão ou inglês
+function escolherLingua() {
+  if (document.querySelector(".curso-fundo")) return;
+  const d = document.createElement("div"); d.className = "curso-fundo";
+  d.innerHTML = `<div class="curso-caixa" role="dialog" aria-modal="true" aria-labelledby="linguaTit">
+    <h2 id="linguaTit">${esc(t("linguaTit"))}</h2><p>${esc(t("linguaSub"))}</p>
+    <div class="curso-ops">${IDI.linguas.map(lg => `<button class="curso-op ${lg === S.lang ? "ativa" : ""}" data-l="${lg}" lang="${lg}"><span class="band" aria-hidden="true">${lg.toUpperCase()}</span><span class="nm"><b>${esc(LGS.LINGUAS[lg])}</b></span>${lg === S.lang ? ico("ok", "marc") : ""}</button>`).join("")}</div>
+    <button class="bt sec" id="linguaFechar">${esc(t("fecharCurso"))}</button></div>`;
+  document.body.appendChild(d);
+  const fechar = () => d.remove();
+  d.querySelectorAll(".curso-op").forEach(b => b.onclick = () => {
+    S.lang = b.dataset.l; try { localStorage.setItem("evans-lingua", S.lang); } catch (e) {}
+    salvar(); fechar(); aplicarIdioma(); rotear();
+  });
+  d.querySelector("#linguaFechar").onclick = fechar;
+  d.onclick = e => { if (e.target === d) fechar(); };
+  const a = d.querySelector(".curso-op.ativa") || d.querySelector(".curso-op"); if (a) a.focus();
+}
 $("#btVoltar").onclick = () => history.back();
 // ---------- escolha do curso (francês / inglês) ----------
 function escolherCurso(primeira) {
@@ -280,7 +315,7 @@ const MARCA = () => {
   const letras = (txt, cls) => [...txt].map((c, i) => `<span class="${cls}" style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
   // cada letra de EVANS: face da frente + 8 camadas para trás (espessura 3D, como as setas)
   const letras3d = txt => [...txt].map((c, i) => `<span class="lt3" style="--i:${i}"><b>${c}</b>${Array.from({ length: 8 }, (_, z) => `<i style="--z:${z + 1}">${c}</i>`).join("")}</span>`).join("");
-  const sub = S.lang === "es" ? "Comunicación sin fronteras" : "Comunicação sem fronteiras";
+  const sub = t("slogan");
   return `<span class="marca" aria-label="EVANS — ${sub}">
   <span class="play3d" aria-hidden="true"><span class="giro3d"><span class="cena3d">
     <span class="pr tras">${Array.from({ length: 11 }, (_, z) => `<i style="--z:${z}"></i>`).join("")}</span>
@@ -304,7 +339,7 @@ function cabecalho(titulo, voltar) {
   moverIndicador();
   window.scrollTo(0, 0);
 }
-const rodape = () => `<footer class="rodape"><span class="ass">Evans Languages</span><span>Made by Evangelista PS</span><span>${esc(t("sobre"))}</span><span class="direitos">© ${new Date().getFullYear()} Evangelista PS. ${S.lang === "es" ? "Todos los derechos reservados." : "Todos os direitos reservados."}</span><a href="privacidade.html">${S.lang === "es" ? "Privacidad" : "Privacidade"}</a></footer>`;
+const rodape = () => `<footer class="rodape"><span class="ass">Evans Languages</span><span>Made by Evangelista PS</span><span>${esc(t("sobre"))}</span><span class="direitos">© ${new Date().getFullYear()} Evangelista PS. ${esc(t("direitos"))}</span><a href="privacidade.html">${esc(t("privacidade"))}</a></footer>`;
 const estrelas = n => { const k = n >= 90 ? 3 : n >= 70 ? 2 : n >= 50 ? 1 : 0; return `<span class="est" aria-label="${k}/3">${[0, 1, 2].map(i => ico("estrela", i < k ? "on" : "")).join("")}</span>`; };
 
 // ---------- tela inicial ----------
@@ -323,7 +358,7 @@ function inicio() {
       <div class="ola">${t("ola")}</div>
       ${prox ? `<div class="rotulo"><span class="roundel p">${nProx.cod}</span>${esc(t("proxEstacao"))}</div>
       <h2 class="station">${esc(prox.fr)}</h2>
-      <p class="station-tr">${esc(t("licaoN"))} ${prox.id}: ${esc(tr(prox))}</p>
+      <p class="station-tr">${esc(t("licaoN"))} ${prox.id}: ${esc(tema(prox))}</p>
       <div class="acoes"><button class="bt" id="btMeta" data-id="${prox.id}">${esc(t("comecarLicao"))}${ico("seta", "dir")}</button><span class="estado">${estado}</span></div>`
       : `<div class="trofeu-g">${ico("trofeu")}</div><p class="station-tr">${esc(t("fimCurso"))}</p>`}
       <div class="percurso" aria-hidden="true">${NIVEIS.map(n => { const ls = doNivel(n); return `<span style="--cor:${n.cor}"><i style="width:${ls.length ? ls.filter(feita).length / ls.length * 100 : 0}%"></i></span>`; }).join("")}</div>
@@ -333,7 +368,7 @@ function inicio() {
     const p = S.prog[l.id], bloq = !liberada(l), atual = prox && prox.id === l.id, prem = !bloq && !temAcesso(l);
     return `<button class="licao ${p && p.feita ? "feita" : ""} ${bloq ? "bloq" : ""} ${prem ? "premium" : ""} ${atual ? "atual" : ""}" data-id="${l.id}" ${atual ? 'aria-current="step"' : ""}>
         <span class="num" aria-hidden="true"></span>
-        <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}${bloq ? ico("cadeado", "mini") : prem ? `<span class="tag-premium mini">★</span>` : ""}</span><span class="tr">${esc(tr(l))}</span></span>
+        <span class="info"><span class="fr"><span class="n">${l.id}</span>${esc(l.fr)}${bloq ? ico("cadeado", "mini") : prem ? `<span class="tag-premium mini">★</span>` : ""}</span><span class="tr">${esc(tema(l))}</span></span>
         <span class="estrelas">${p ? estrelas(p.melhor || 0) : ""}</span>${atual ? `<span class="balao">${t(S.visto[l.id] ? "continuarAqui" : "comecarAqui")}</span>` : ""}</button>`;
   };
   const secao = n => {
@@ -358,7 +393,7 @@ function metaHoje() {
   const l = L.find(x => x.id === st.proxId), dp = dataPlanejada(l.id), ehHoje = dp <= hoje;
   const est = st.dif > 0 ? `${t("adiantado")} (+${st.dif})` : st.dif < 0 ? `${t("atrasado")}: ${-st.dif} ${t("licoesTxt")}` : t("emDia");
   return `<div class="cartao meta ${st.dif < 0 ? "atras" : ""}"><div class="contador">${t(ehHoje ? "hojeMeta" : "proximaMeta")}${ehHoje ? "" : " · " + fmtData(dp)}</div>
-    <div style="margin:6px 0 10px"><b>${l.id}. ${esc(l.fr)}</b> <span class="tr">— ${esc(tr(l))}</span></div>
+    <div style="margin:6px 0 10px"><b>${l.id}. ${esc(l.fr)}</b> <span class="tr">— ${esc(tema(l))}</span></div>
     <div class="botoes" style="margin:0;align-items:center"><button class="bt" id="btMeta" data-id="${l.id}">${t("estudarAgora")}${ico("seta", "dir")}</button><span class="tr" style="font-size:.85rem">${est}</span></div></div>`;
 }
 
@@ -372,11 +407,11 @@ function licao(id, aba) {
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
   const abas = ["dialogo", "vocab", "gramatica", "exercicios", ...(RQ_OK() && window.Raquel.serve(l) ? ["raquel"] : [])];
-  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${ico(a)}${a === "raquel" ? "RAQUEL" : t(a)}</button>`).join("")}</div><div id="conteudo"></div>`;
+  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${ico(a)}${a === "raquel" ? "RAQUEL" : t(a)}</button>`).join("")}</div>${IDI.linguaDe(l, S.lang) !== S.lang && aba !== "raquel" ? `<p class="dica aviso-lingua" style="margin:0 0 10px">${esc(t("expOutra").replace("{lingua}", LGS.NOMES[S.lang][IDI.linguaDe(l, S.lang)]))}</p>` : ""}<div id="conteudo"></div>`;
   tela.querySelectorAll(".sub button").forEach(b => b.onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/" + b.dataset.a); });
   const c = $("#conteudo");
   if (aba === "vocab") return vocab(l, c);
-  if (aba === "gramatica") { c.innerHTML = `<div class="cartao gram">${tr(l.gram)}</div>
+  if (aba === "gramatica") { c.innerHTML = `<div class="cartao gram">${gramDe(l)}</div>
       <div class="botoes"><button class="bt" onclick="location.replace('#licao/${l.id}/exercicios')">${t("comecar")}</button></div>`; return; }
   if (aba === "raquel") return raquelPainel(l, c);
   if (aba === "exercicios") return exercicios(l, c);
@@ -389,7 +424,7 @@ function dialogo(l, c) {
   c.innerHTML = `<div class="botoes"><button class="bt" id="tudo">${rotTudo(false)}</button>
       <button class="bt sec" id="trad">${t(mostrarTrad ? "esconderTrad" : "mostrarTrad")}</button></div>
     <div class="cartao conversa">${l.dlg.map((d, i) => `<div class="fala lado${pessoas.indexOf(d[0]) % 2}" style="--i:${i}"><span class="quem"><span class="av" style="--h:${(pessoas.indexOf(d[0]) * 137) % 360}">${esc(d[0].replace(/^(M\.|Mme|Mlle)\s*/, "").charAt(0))}</span>${esc(d[0])}</span>
-      <div class="txt"><div>${esc(d[1])}</div><div class="trad" ${mostrarTrad ? "" : "hidden"}>${esc(S.lang === "es" ? d[3] : d[2])}</div></div>
+      <div class="txt"><div>${esc(d[1])}</div><div class="trad" ${mostrarTrad ? "" : "hidden"}>${esc(dlgTr(l, i))}</div></div>
       <button class="som" data-i="${i}" aria-label="ouvir">${ico("som")}</button></div>`).join("")}</div>`;
   const sons = [...c.querySelectorAll(".som")];
   const marcar = i => sons.forEach((s, j) => s.classList.toggle("tocando", j === i));
@@ -406,7 +441,7 @@ function dialogo(l, c) {
 }
 
 function vocab(l, c) {
-  c.innerHTML = `<div class="voc">${l.voc.map((v, i) => `<div class="item"><div><b>${esc(v[0])}</b><div class="tr">${esc(S.lang === "es" ? v[2] : v[1])}</div></div>
+  c.innerHTML = `<div class="voc">${l.voc.map((v, i) => `<div class="item"><div><b>${esc(v[0])}</b><div class="tr">${esc(vocTr(l, i))}</div></div>
     <button class="som" data-i="${i}" aria-label="ouvir">${ico("som")}</button></div>`).join("")}</div>`;
   c.querySelectorAll(".som").forEach(b => b.onclick = async () => { b.classList.add("tocando"); await falar(l.voc[b.dataset.i][0]); b.classList.remove("tocando"); });
 }
@@ -614,33 +649,34 @@ function montarOceano() {
 }
 
 // ---------- exercícios (estilo Duolingo) ----------
-const normTxt = s => String(s).toLowerCase().replace(/[’`]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+const normTxt = s => String(s).toLowerCase().replace(/ß/g, "ss").replace(/[’`]/g, "'").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\([^)]*\)/g, "").replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 const semAcento = s => normTxt(s);
-const comAcento = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\([^)]*\)/g, "").replace(/[.,!?;:«»"“”…]/g, " ").replace(/\s+/g, " ").trim();
-const blocosDe = s => String(s).replace(/[«»"“”]/g, "").split(/\s+/).map(w => w.replace(/[.,!?;:…]+$/g, "")).filter(w => w && /[\p{L}\p{N}]/u.test(w));
+const comAcento = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/\([^)]*\)/g, "").replace(/[.,!?;:«»"“”„…]/g, " ").replace(/\s+/g, " ").trim();
+const blocosDe = s => String(s).replace(/[«»"“”„]/g, "").split(/\s+/).map(w => w.replace(/[.,!?;:…]+$/g, "")).filter(w => w && /[\p{L}\p{N}]/u.test(w));
 const unicos = a => [...new Set(a)];
 
 function montarQuiz(l) {
   // lições com mais conteúdo (ex.: A1 ampliado) ganham mais questões, sorteadas a cada vez
-  const idx = S.lang === "es" ? 2 : 1, trd = d => S.lang === "es" ? d[3] : d[2], q = [];
-  const grande = l.voc.length >= 16;
+  const idx = 1, trd = d => d[2], q = [];
+  const VT = x => x.voc.map((v, i) => [v[0], vocTr(x, i)]), lv = VT(l), ld = l.dlg.map((d, i) => [d[0], d[1], dlgTr(l, i)]);
+  const grande = lv.length >= 16;
   embaralhar(l.ex).slice(0, 6).forEach(e => q.push({ tipo: "lacuna", texto: e[0], certa: e[1], ops: embaralhar(e[2]), falar: e[0].replace("___", e[1]) }));
-  const vs = embaralhar(l.voc); let p = 0;
+  const vs = embaralhar(lv); let p = 0;
   const tira = n => { const r = vs.slice(p, p + n); p += n; return r; };
-  tira(3).forEach(v => q.push({ tipo: "sentido", texto: v[0], certa: v[idx], ops: embaralhar(unicos([v[idx], ...embaralhar(l.voc.filter(x => x !== v)).map(x => x[idx])]).slice(0, 4)), falar: v[0] }));
-  tira(grande ? 2 : 1).forEach(vo => q.push({ tipo: "ouvir", certa: vo[0], ops: embaralhar(unicos([vo[0], ...embaralhar(l.voc.filter(x => x !== vo)).slice(0, 2).map(x => x[0])])), falar: vo[0] }));
+  tira(3).forEach(v => q.push({ tipo: "sentido", texto: v[0], certa: v[idx], ops: embaralhar(unicos([v[idx], ...embaralhar(lv.filter(x => x !== v)).map(x => x[idx])]).slice(0, 4)), falar: v[0] }));
+  tira(grande ? 2 : 1).forEach(vo => q.push({ tipo: "ouvir", certa: vo[0], ops: embaralhar(unicos([vo[0], ...embaralhar(lv.filter(x => x !== vo)).slice(0, 2).map(x => x[0])])), falar: vo[0] }));
   q.push({ tipo: "pares", pares: tira(4).map(v => [v[0], v[idx]]) });
   if (grande) q.push({ tipo: "pares", pares: tira(4).map(v => [v[0], v[idx]]) });
   vs.slice(p).filter(v => !/[→/…(]/.test(v[0]) && v[0].split(" ").length <= 3).slice(0, grande ? 2 : 1)
     .forEach(v => {
       // mais de uma palavra pode ter a mesma tradução (ex.: "nome" = name / first name): todas valem
       const alvo = semAcento(v[idx]);
-      const aceitas = unicos([v[0], ...L.flatMap(x => x.voc).filter(x => semAcento(x[idx]) === alvo).flatMap(x => x[0].split(" / "))]);
+      const aceitas = unicos([v[0], ...L.flatMap(VT).filter(x => semAcento(x[idx]) === alvo).flatMap(x => x[0].split(" / "))]);
       q.push({ tipo: "escrever", texto: v[idx], certa: v[0], aceitas, falar: v[0] });
     });
-  const ds = embaralhar(l.dlg);
-  ds.slice(0, 2).forEach(d => q.push({ tipo: "traduzir", texto: d[1], certa: trd(d), ops: embaralhar(unicos([trd(d), ...embaralhar(l.dlg.filter(x => x !== d)).map(trd)]).slice(0, 3)), falar: d[1] }));
-  const todas = unicos(blocosDe(l.dlg.map(d => d[1]).join(" ")));
+  const ds = embaralhar(ld);
+  ds.slice(0, 2).forEach(d => q.push({ tipo: "traduzir", texto: d[1], certa: trd(d), ops: embaralhar(unicos([trd(d), ...embaralhar(ld.filter(x => x !== d)).map(trd)]).slice(0, 3)), falar: d[1] }));
+  const todas = unicos(blocosDe(ld.map(d => d[1]).join(" ")));
   ds.slice(2).filter(d => { const n = blocosDe(d[1]).length; return n >= 3 && n <= 10; }).slice(0, 3).forEach((d, k) => {
     const certas = blocosDe(d[1]);
     const distr = embaralhar(todas.filter(w => !certas.map(normTxt).includes(normTxt(w)))).slice(0, 3);
@@ -818,7 +854,7 @@ function cartoes() {
   if (!estudadas.length) { tela.innerHTML = `<div class="cartao">${t("semCartoes")}</div>${rodape()}`; return; }
   const fonte = filtroCartoes === "todas" ? estudadas : String(filtroCartoes).startsWith("nivel-") ? estudadas.filter(l => "nivel-" + nivelDe(l).cod === filtroCartoes) : estudadas.filter(l => l.id === +filtroCartoes);
   if (!fonte.length) { filtroCartoes = "todas"; return cartoes(); }
-  const deck = fonte.flatMap(l => l.voc);
+  const deck = fonte.flatMap(l => l.voc.map((v, i) => [v[0], vocTr(l, i)]));
   const nivel = v => S.leit[v[0]] || 1;
   const cont = [1, 2, 3, 4, 5].map(n => deck.filter(v => nivel(v) === n).length);
   const menor = Math.min(...deck.map(nivel));
@@ -828,7 +864,7 @@ function cartoes() {
   tela.innerHTML = `<p class="dica" style="margin:0 0 10px">${t("cartoesSub")}</p>
     <select class="campo" id="filtro"><option value="todas">${t("todas")}</option>${NIVEIS.map(n => { const ls = estudadas.filter(l => nivelDe(l) === n); return ls.length ? `<option value="nivel-${n.cod}" ${filtroCartoes === "nivel-" + n.cod ? "selected" : ""}>— ${n.cod} (${ls.length}) —</option><optgroup label="${n.cod} — ${n.nome}">${ls.map(l => `<option value="${l.id}" ${filtroCartoes == l.id ? "selected" : ""}>${l.id}. ${esc(l.fr)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>
     <div class="flash" id="flash"><div class="vira"><div class="face">${esc(v[0])}<small>${ico("som")}</small></div>
-    <div class="face verso">${esc(S.lang === "es" ? v[2] : v[1])}<small>${esc(v[0])}</small></div></div></div>
+    <div class="face verso">${esc(v[1])}<small>${esc(v[0])}</small></div></div></div>
     <div class="caixas">${cont.map((n, i) => `<span>${t("caixa")} ${i + 1}: ${n}</span>`).join("")}</div>
     <div class="botoes" style="justify-content:center"><button class="bt nao" id="nao">${ico("x")}${t("naoSabia")}</button><button class="bt ok" id="sim">${ico("ok")}${t("sabia")}</button></div>${rodape()}`;
   $("#filtro").onchange = e => { filtroCartoes = e.target.value; cartoes(); };
@@ -895,11 +931,13 @@ const RQ = {
     ouvir: "Escuchar el francés", soAndroid: "RAQUEL funciona en la app Android de EVANS."
   }
 };
-["pt", "es"].forEach(lg => {
+Object.assign(RQ, { en: LGS.RQ.en, fr: LGS.RQ.fr, de: LGS.RQ.de });
+Object.keys(LGS.LINGUAS).forEach(lg => {
   Object.keys(RQ[lg]).forEach(k => { RQ[lg][k] = IDI.trocar(RQ[lg][k]); });
   if (IDI.textosRQ && IDI.textosRQ[lg]) Object.assign(RQ[lg], IDI.textosRQ[lg]);
+  else if (USA_MODELO(lg)) { const d = DADOS_CURSO(lg); RQ[lg].pronta = IDI.elidir(LGS.preencher(LGS.GEN[lg].rqPronta, d)); RQ[lg].ola = IDI.elidir(LGS.preencher(LGS.GEN[lg].rqOla, Object.assign({}, d, { id: "{id}" }))); }
 });
-const rq = (k, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.replace("{" + a + "}", b), (RQ[S.lang] || RQ.pt)[k]);
+const rq = (k, o = {}) => Object.entries(o).reduce((s, [a, b]) => s.replace("{" + a + "}", b), ((RQ[S.lang] || RQ.en)[k] || RQ.en[k]));
 const RQ_OK = () => !!(window.Raquel && window.Raquel.disponivel);
 let rqDown = null, rqAcordada = false, rqOcupada = false;
 const mb = b => Math.round(b / 1048576);
@@ -979,12 +1017,12 @@ function rqChat(l, c, opcoes = {}) {
     const d = add(false, rq(rqAcordada ? "pensando" : "acordando"));
     let r;
     try {
-      r = await window.Raquel.perguntar({ licao: l, nivel: nivelDe(l).cod, modo: m, historico: msgs, pergunta: p, lang: S.lang }, parcial => { rqAcordada = true; d.textContent = parcial; });
+      r = await window.Raquel.perguntar({ licao: l, nivel: nivelDe(l).cod, modo: m, historico: msgs, pergunta: p, lang: S.lang, ling: IDI.linguaDe(l, S.lang) }, parcial => { rqAcordada = true; d.textContent = parcial; });
       rqAcordada = true;
       if (!r) throw new Error("vazio");
     } catch (err) {
       console.warn("RAQUEL", err);
-      r = rq("falhou") + "\n\n" + (m === "explicar" ? tr(l.gram).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim() : tutoraOffline(p));
+      r = rq("falhou") + "\n\n" + (m === "explicar" ? gramDe(l).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim() : tutoraOffline(p));
     }
     rqOcupada = false;
     msgs.push({ eu: true, t: p }, { eu: false, t: r });
@@ -1038,20 +1076,19 @@ const normal = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").rep
 function tutoraOffline(pergunta) {
   const pal = normal(pergunta).split(/\s+/).filter(w => w.length > 2 && !["como", "que", "diz", "dice", "se", "significa", "para", "uma", "una", "the", "est", "por", "favor", "em", "en", "frances", "ingles", "palavra", "palabra", "quer", "dizer", "traduz", "traduzir", "traducir"].includes(w));
   const achou = [];
-  L.forEach(l => l.voc.forEach(v => {
+  L.forEach(l => l.voc.forEach((v0, i) => {
+    const v = [v0[0], vocTr(l, i)];
     const alvo = normal(v.join(" "));
-    if (pal.some(p => alvo.split(/\s+/).includes(p))) achou.push(`• ${v[0]} = ${S.lang === "es" ? v[2] : v[1]}  (${l.id}. ${l.fr})`);
+    if (pal.some(p => alvo.split(/\s+/).includes(p))) achou.push(`• ${v[0]} = ${v[1]}  (${l.id}. ${l.fr})`);
   }));
-  const gram = L.filter(l => pal.some(p => normal(l.gram.pt).includes(" " + p + " ") && p.length > 3)).slice(0, 3);
+  const gram = L.filter(l => pal.some(p => normal(gramDe(l)).includes(" " + p + " ") && p.length > 3)).slice(0, 3);
   let r = achou.length ? t("offline") + "\n" + [...new Set(achou)].slice(0, 8).join("\n") : "";
   if (gram.length) r += (r ? "\n\n" : "") + "📖 " + gram.map(l => `${l.id}. ${l.fr} → ${t("gramatica")}`).join("\n📖 ");
   return r || t("nada");
 }
 async function perguntarIA(pergunta) {
   if (!S.url) return tutoraOffline(pergunta);
-  const sistema = IDI.trocar(S.lang === "es"
-    ? "Eres una profesora de francés amable para hispanohablantes de todos los niveles, de principiante a maestría (A1–C2). Responde en español, breve y claro, con ejemplos en francés. Si el alumno escribe en francés, contesta en francés sencillo y corrige sus errores con amabilidad."
-    : "Você é uma professora de francês simpática para falantes de português de todos os níveis, do iniciante ao domínio (A1–C2). Responda em português do Brasil, de forma curta e clara, com exemplos em francês. Se o aluno escrever em francês, responda em francês simples e corrija os erros com gentileza.");
+  const sistema = IDI.elidir(LGS.preencher(LGS.SISTEMA[S.lang] || LGS.SISTEMA.en, { lingua: IDI.min[S.lang] || IDI.min.en }));
   const msgs = [{ role: "system", content: sistema }, ...S.chat.slice(-10).map(m => ({ role: m.eu ? "user" : "assistant", content: m.t }))];
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);

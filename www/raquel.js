@@ -1,4 +1,4 @@
-// Evans Languages — RAQUEL: tutora de francês, inglês e espanhol com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
+// Evans Languages — RAQUEL: tutora de português, francês, inglês, espanhol e alemão com IA dentro do celular (Gemma 3n E2B int4), só para A1 e A2.
 // O modelo é baixado uma vez e depois funciona sem internet. Nada sai do aparelho.
 // A IA só ocupa a RAM enquanto o chat está aberto: Raquel.carregar() ao abrir, Raquel.descarregar() ao fechar.
 // Made by Evangelista PS
@@ -13,7 +13,7 @@ const URLS = CFG.partes || (CFG.modeloUrl ? [CFG.modeloUrl] : []);
 const TOTAL = CFG.bytes || 0;
 const TAM_MB = TOTAL ? Math.round(TOTAL / 1048576) : (CFG.tamanhoMB || 530);
 // "6 GB" no anúncio do celular aparece como ~5,5 GB para o app
-const CURSO = window.EVANS_CURSO || "fr";   // francês, inglês ou espanhol (idioma.js)
+const CURSO = window.EVANS_CURSO || "fr";   // português, francês, inglês, espanhol ou alemão (idioma.js)
 const RAM_OK = (CFG.ramMinGB || 3.3) * 1024 ** 3, RAM_BLOQ = (CFG.ramBloqGB || 2.8) * 1024 ** 3;
 // RAM LIVRE mínima na hora de abrir o modelo (o app avisa em vez de travar)
 const RAM_LIVRE_MB = CFG.ramLivreMinMB || 1800;
@@ -123,10 +123,60 @@ const ERROS_ES = [
   [/\b(lo|el) (mio|mía|mia|tuyo|suyo)\b.*\b(casa|familia)\b|\bla mi\b|\bel mi\b|\blos mis\b/i,
     "Antes do substantivo, o possessivo não leva artigo: « mi casa », « mis padres » (nunca « la mi casa »).", "Delante del sustantivo, el posesivo va sin artículo: « mi casa »."]
 ];
-const LISTA_ERROS = CURSO === "en" ? ERROS_EN : CURSO === "es" ? ERROS_ES : ERROS;
+// erros clássicos de quem fala português aprendendo alemão
+const ERROS_DE = [
+  [/\b(ich habe|du hast|er hat|sie hat) (\d+|zehn|zwanzig|dreißig|vierzig|fünfzig) jahre\b/i,
+    "Idade em alemão é com sein: « Ich bin 20 Jahre alt » (nunca « ich habe 20 Jahre »).", "La edad en alemán va con sein: « Ich bin 20 Jahre alt »."],
+  [/\b(ich bin|ich habe|du bist|du hast) (kalt|warm|heiß|heiss)\b/i,
+    "Para sensação de frio/calor use o dativo: « Mir ist kalt » / « Mir ist warm ».", "Para sentir frío o calor usa el dativo: « Mir ist kalt »."],
+  [/\b(habe|hast|hat|haben|habt) (?:\S+ ){0,4}(gegangen|gefahren|gekommen|geflogen|geblieben|gelaufen|angekommen|aufgestanden|eingeschlafen|gewesen|geworden|passiert)\b/i,
+    "Verbos de movimento e mudança de estado fazem o Perfekt com sein: « Ich bin gefahren », « Ich bin gekommen ».", "Los verbos de movimiento y cambio de estado forman el Perfekt con sein: « Ich bin gefahren »."],
+  [/\b(weil|dass|wenn|ob|obwohl|als) (ich|du|er|sie|es|wir|ihr) (bin|bist|ist|sind|seid|habe|hast|hat|haben|habt|kann|kannst|muss|musst|will|willst|gehe|gehst|geht|arbeite|arbeitest|arbeitet|komme|kommst|kommt|wohne|wohnst|wohnt) \w+/i,
+    "Depois de « weil, dass, wenn, ob, obwohl, als » o verbo vai para o FIM: « …, weil ich müde bin ».", "Tras « weil, dass, wenn, ob » el verbo va al FINAL: « …, weil ich müde bin »."],
+  [/^\s*(gestern|heute|morgen|dann|jetzt|danach|am \w+) (ich|du|er|sie|wir|ihr) (habe|hast|hat|haben|bin|bist|ist|sind|gehe|gehst|geht|fahre|fährst|fährt|arbeite|arbeitet|lerne|lernst|lernt)\b/i,
+    "O verbo fica sempre em 2º lugar: « Gestern habe ich… », « Morgen fahre ich… » (o sujeito vem depois do verbo).", "El verbo siempre va en 2.º lugar: « Gestern habe ich… »."],
+  [/\b(warte|wartest|wartet|warten) (\w+ )?für\b/i,
+    "« Esperar por » é « warten auf » + acusativo: « Ich warte auf den Bus ».", "« Esperar a » es « warten auf »: « Ich warte auf den Bus »."],
+  [/\b(bin|bist|ist|sind) interessiert (in|an)\b/i,
+    "Diga « Ich interessiere mich für … » (interessar-se POR).", "Di « Ich interessiere mich für … »."],
+  [/\b(mag|magst) (zu )?(schwimmen|lesen|tanzen|reisen|kochen|spielen|laufen|singen|schreiben|lernen)\b/i,
+    "Para gostar de FAZER algo use gern: « Ich schwimme gern » (e « Ich mag … » para coisas: « Ich mag Musik »).", "Para gustar de HACER algo usa gern: « Ich schwimme gern »."],
+  [/\b(glaube|glaubst|weiß|weißt|denke|denkst|hoffe|hoffst|finde|findest|sagt|sage),? das (ich|du|er|sie|es|wir|ihr|man)\b/i,
+    "Aqui a conjunção é « dass » (com ss): « Ich glaube, dass du recht hast ».", "Aquí la conjunción es « dass » (con ss): « Ich glaube, dass… »."],
+  [/\b(gehe|gehst|geht|fahre|fährst|fährt|komme|kommst|kommt) zu hause\b/i,
+    "Para casa (direção) é « nach Hause »; « zu Hause » é estar em casa: « Ich gehe nach Hause ».", "A casa (dirección) es « nach Hause »; « zu Hause » es estar en casa."],
+  [/\bich bin (\d+|zehn|zwanzig|dreißig|vierzig|fünfzig) jahre\s*$/i,
+    "Complete com « alt »: « Ich bin 20 Jahre alt » (ou só « Ich bin 20 »).", "Completa con « alt »: « Ich bin 20 Jahre alt »."]
+];
+// errores clásicos de hispanohablantes que aprenden portugués de Brasil
+const ERROS_PT = [
+  [/\bme (gosta|gostam|gusta|gustan)\b/i,
+    "Em português, quem gosta é a pessoa: « Eu gosto de música ».", "En portugués el sujeto es la persona y lleva « de »: « Eu gosto de música » (nunca « me gosta »)."],
+  [/\b(gosto|gosta|gostamos|gostam|gostei|gostou) (o|a|os|as|muito o|muito a|futebol|música|musica|praia|chocolate|café|cafe|ler|dançar|viajar|comer)\b/i,
+    "« Gostar » pede « de »: « Gosto de música », « Gosto do Brasil ».", "« Gostar » siempre lleva « de »: « Gosto de música », « Gosto do Brasil »."],
+  [/\b(muy|pero|también|tambien|después|despues|entonces|nosotros|hay|yo)\b/i,
+    "Isso é espanhol! Em português: muito, mas, também, depois, então, nós, tem/há, eu.", "¡Eso es español! En portugués: muito, mas, também, depois, então, nós, tem/há, eu."],
+  [/\b(vou|vai|vamos|vão|vao) a (estudar|comer|fazer|viajar|trabalhar|sair|ver|comprar|falar|ligar|dormir|morar|ser|ter|ir|beber|ler|escrever|jogar)\b/i,
+    "Futuro com « ir » sem « a »: « Vou estudar » (nunca « vou a estudar »).", "El futuro con « ir » va sin « a »: « Vou estudar » (nunca « vou a estudar »)."],
+  [/\b(estou|estava|estive) (embaraçada|embaraçado|embarazada)\b/i,
+    "Falso amigo! « Embaraçada » é envergonhada. Grávida = embarazada.", "¡Falso amigo! « Embaraçada » = avergonzada. « Embarazada » se dice « grávida »."],
+  [/\b(para|pra) mi\b/i,
+    "Depois de preposição: « para mim » (com m).", "Tras preposición: « para mim » (con m)."],
+  [/\b(houveram|haviam) (muitos|muitas|problemas|pessoas|dois|duas|três|tres|vários|várias)\b/i,
+    "« Haver » (= existir) fica no singular: « Houve problemas », « Havia muitas pessoas ».", "« Haver » (= existir) va en singular: « Houve problemas »."],
+  [/\b(quando|se|enquanto|assim que) (você|voce|ele|ela|eu|a gente) (chegue|chega|possa|pode|tenha|tem|queira|quer|seja|é|vá|vai|saiba|sabe)\b/i,
+    "Para o futuro, use o futuro do subjuntivo: « quando você chegar », « se você puder », « se ele tiver ».", "Para el futuro usa el futuro de subjuntivo: « quando você chegar », « se você puder »."],
+  [/\b(o|um) (viagem|mensagem|garagem|paisagem|linguagem|coragem)\b/i,
+    "Palavras em -agem são femininas em português: « a viagem », « a mensagem ».", "Las palabras en -agem son femeninas en portugués: « a viagem », « a mensagem »."],
+  [/\b(a|uma) (leite|sangue|nariz|mel|sal)\b/i,
+    "Gênero diferente do espanhol: « o leite », « o sangue », « o nariz », « o mel », « o sal ».", "Género distinto del español: « o leite », « o sangue », « o nariz », « o mel », « o sal »."],
+  [/\b(o|um) (árvore|arvore|dor|cor|ponte|origem)\b/i,
+    "Gênero diferente do espanhol: « a árvore », « a dor », « a cor », « a ponte ».", "Género distinto del español: « a árvore », « a dor », « a cor », « a ponte »."]
+];
+const LISTA_ERROS = CURSO === "en" ? ERROS_EN : CURSO === "es" ? ERROS_ES : CURSO === "de" ? ERROS_DE : CURSO === "pt" ? ERROS_PT : ERROS;
 LISTA_ERROS.forEach(e => { e[0] = new RegExp(e[0].source.replace(/\\b/g, B), "iu"); });
 const conferir = (frase, lang) => LISTA_ERROS.filter(
-e => e[0].test(frase)).map(e => lang === "es" ? e[2] : e[1]).slice(0, 2);
+e => e[0].test(frase)).map(e => lang === "es" ? e[2] : lang === "pt" ? e[1] : "").filter(Boolean).slice(0, 2);
 
 const limpar = h => String(h || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\n{2,}/g, "\n").trim();
 
@@ -210,40 +260,83 @@ const MODOS_ES = {
       "« Gracias » quer dizer « obrigado ». Para agradecer muito, diga « ¡Muchas gracias! » (Muito obrigado!)."]
   }
 };
-const MODOS_CURSO = CURSO === "en" ? MODOS_EN : CURSO === "es" ? MODOS_ES : MODOS;
-const NOME_IDIOMA = CURSO === "en" ? { pt: "inglês", es: "inglés" } : CURSO === "es" ? { pt: "espanhol", es: "español" } : { pt: "francês", es: "francés" };
+const MODOS_DE = {
+  explicar: {
+    pt: ["Explique a regra desta lição de outro jeito, com palavras simples, e dê 2 exemplos novos em alemão.",
+      "Em alemão, o verbo fica sempre em 2º lugar na frase. Exemplos: « Heute lerne ich Deutsch » (Hoje eu estudo alemão) e « Morgen fahre ich nach Berlin » (Amanhã vou para Berlim)."]
+  },
+  corrigir: {
+    pt: ["Corrija a frase em alemão do aluno. Se estiver certa, elogie. Se estiver errada, escreva « Correto: » com a frase certa e explique o erro em 1 frase.",
+      "Quase! Correto: « Ich bin 20 Jahre alt » (Tenho 20 anos). Em alemão, a idade se diz com o verbo sein, não com haben."]
+  },
+  conversar: {
+    pt: ["Converse com o aluno em alemão bem simples sobre o tema da lição. Faça só UMA pergunta curta, com a tradução em português entre parênteses. Se ele errar, corrija com gentileza.",
+      "Sehr gut! (Muito bem!) Und du, hast du Geschwister? (E você, tem irmãos?)"]
+  },
+  livre: {
+    pt: ["Responda à pergunta do aluno sobre alemão.",
+      "« Danke » quer dizer « obrigado ». Para agradecer muito, diga « Vielen Dank! » (Muito obrigado!)."]
+  }
+};
+const MODOS_PT = {
+  explicar: {
+    es: ["Explica la regla de esta lección de otra manera, con palabras sencillas, y da 2 ejemplos nuevos en portugués de Brasil.",
+      "En portugués, « gostar » siempre lleva « de » y el sujeto es la persona. Ejemplos: « Eu gosto de música » (Me gusta la música) y « Ela gosta do Brasil » (A ella le gusta Brasil)."]
+  },
+  corrigir: {
+    es: ["Corrige la frase en portugués del alumno. Si está bien, felicítalo. Si está mal, escribe « Correcto: » con la frase correcta y explica el error en 1 frase.",
+      "¡Casi! Correcto: « Vou estudar amanhã » (Voy a estudiar mañana). En portugués, el futuro con « ir » no lleva « a »."]
+  },
+  conversar: {
+    es: ["Conversa con el alumno en portugués de Brasil muy sencillo sobre el tema de la lección. Haz solo UNA pregunta corta, con la traducción al español entre paréntesis. Si se equivoca, corrígelo con amabilidad.",
+      "Muito bem! (¡Muy bien!) E você, tem irmãos? (Y tú, ¿tienes hermanos?)"]
+  },
+  livre: {
+    es: ["Responde a la pregunta del alumno sobre el portugués de Brasil.",
+      "« Obrigado » quiere decir « gracias » (si lo dice una mujer: « obrigada »). Para agradecer mucho: « Muito obrigado! »."]
+  }
+};
+const MODOS_CURSO = CURSO === "en" ? MODOS_EN : CURSO === "es" ? MODOS_ES : CURSO === "de" ? MODOS_DE : CURSO === "pt" ? MODOS_PT : MODOS;
+const EV = window.EVANS || {};
+const LGS = window.EVANS_LINGUAS || {};
+const NOME_IDIOMA = EV.min || { pt: "francês", es: "francés" };
 
 
-function montarPrompt({ licao: l, nivel, modo, historico, pergunta, lang, insistir }) {
-  const es = lang === "es";
-  const idioma = es ? "español" : "português do Brasil";
-  const [tarefa, exemplo] = (MODOS_CURSO[modo] || MODOS_CURSO.livre)[es ? "es" : "pt"];
-  const lingua = NOME_IDIOMA[es ? "es" : "pt"];
-  const voc = l.voc.slice(0, 12).map(v => `${v[0]} = ${es ? v[2] : v[1]}`).join("; ");
-  const gram = limpar(es ? l.gram.es : l.gram.pt).split("\n").filter(x => x && !/^(cultura|cultura:)/i.test(x)).slice(0, 4).join(" ").slice(0, 350);
+function montarPrompt({ licao: l, nivel, modo, historico, pergunta, lang, ling, insistir }) {
+  // lang = língua do aluno (resposta); ling = língua em que a lição tem explicação (palavras e regra)
+  const P_ = (LGS.PROMPT || {})[lang] || LGS.PROMPT.pt;
+  const pre = (s, d) => { const r = LGS.preencher ? LGS.preencher(s, d) : s; return EV.elidir ? EV.elidir(r) : r; };
+  const lingua = NOME_IDIOMA[lang] || NOME_IDIOMA.pt;
+  const m = MODOS_CURSO[modo] || MODOS_CURSO.livre;
+  const gen = ((LGS.MODOS || {})[lang] || {})[modo] || ((LGS.MODOS || {})[lang] || {}).livre;
+  const [tarefa, exemplo] = m[lang] || (gen ? gen.map(x => pre(x, { lingua })) : (m.pt || m.es));
+  const L_ = ling || lang;
+  const vt = (i) => EV.vocTr ? EV.vocTr(l, i, L_) : (l.voc[i][1] || "");
+  const voc = l.voc.slice(0, 12).map((v, i) => `${v[0]} = ${vt(i)}`).join("; ");
+  const gram = limpar(EV.gram ? EV.gram(l, L_) : (l.gram.pt || "")).split("\n").filter(x => x && !/^(cultura|cultura:)/i.test(x)).slice(0, 4).join(" ").slice(0, 350);
+  const temaL = EV.tema ? EV.tema(l, L_) : (l.pt || "");
   const avisos = conferir(pergunta, lang);
-  const conversa = historico.slice(-4).map(m => `${m.eu ? (es ? "Alumno" : "Aluno") : "RAQUEL"}: ${m.t.slice(0, 200)}`).join("\n");
+  const conversa = historico.slice(-4).map(x => `${x.eu ? P_.aluno : "RAQUEL"}: ${x.t.slice(0, 200)}`).join("\n");
   const L = [];
-  if (insistir) L.push(es ? "ATENCIÓN: tu respuesta anterior salió en inglés y está mal. Escribe en ESPAÑOL." : "ATENÇÃO: sua resposta anterior saiu em inglês e está errada. Escreva em PORTUGUÊS.");
-  L.push(es ? "Responde SOLO en español. Nunca respondas en inglés." : "Responda SOMENTE em português do Brasil. Nunca responda em inglês.",
-    es ? `Eres RAQUEL, profesora de ${lingua} para principiantes (nivel ${nivel}).` : `Você é a RAQUEL, professora de ${lingua} para brasileiros iniciantes (nível ${nivel}).`,
-    `${es ? "Lección" : "Lição"} ${l.id}: ${l.fr} (${es ? l.es : l.pt}).`,
-    `${es ? "Palabras de la lección" : "Palavras da lição"}: ${voc}.`,
-    `${es ? "Regla de la lección" : "Regra da lição"}: ${gram}`);
-  if (avisos.length) L.push((es ? "Corrección verificada (úsala): " : "Correção conferida (use esta): ") + avisos.join(" "));
-  L.push(`${es ? "Tarea" : "Tarefa"}: ${tarefa}`,
-    `${es ? "Ejemplo del formato de respuesta" : "Exemplo do formato de resposta"}: ${exemplo}`);
-  if (conversa) L.push(`${es ? "Conversación anterior" : "Conversa anterior"}:\n${conversa}`);
-  L.push(`${es ? "Mensaje del alumno" : "Mensagem do aluno"}: "${pergunta}"`,
-    es ? `Ahora responde en ${idioma}, en 4 frases cortas como máximo. El ${lingua} va entre « » con la traducción entre paréntesis.`
-       : `Agora responda em ${idioma}, em no máximo 4 frases curtas. O ${lingua} vai entre « » com a tradução entre parênteses.`);
+  if (insistir && P_.insistir) L.push(P_.insistir);
+  L.push(P_.so, pre(P_.voce, { lingua, nivel }),
+    `${P_.licao} ${l.id}: ${l.fr} (${temaL}).`,
+    `${P_.palavras}: ${voc}.`,
+    `${P_.regra}: ${gram}`);
+  if (avisos.length) L.push(P_.correcao + avisos.join(" "));
+  L.push(`${P_.tarefa}: ${tarefa}`);
+  if (exemplo) L.push(`${P_.exemplo}: ${exemplo}`);
+  if (conversa) L.push(`${P_.conversa}:\n${conversa}`);
+  L.push(`${P_.mensagem}: "${pergunta}"`, pre(P_.fim, { lingua }));
   return L.join("\n");
 }
 
 // a resposta saiu em inglês? (palavras em francês entre « » e parênteses não contam)
 const EN = new Set("the and you is are it's let's lets can which means mean like very now start here also this that with for your okay ok what when how will would should there they their it of to in on".split(" "));
 const PT = new Set("que você voce é não nao uma um para com em os as do da dos das isso muito quer dizer usa se mas ou também tambem está esta são sao frase verbo palavra exemplo aqui ela ele eu ou el la los las es por y en tu usted".split(" "));
-function pareceIngles(txt) {
+function pareceIngles(txt, lang) {
+  // só confere quando o aluno fala português ou espanhol (em francês e alemão palavras como « on » e « in » enganariam)
+  if (lang && lang !== "pt" && lang !== "es") return false;
   const p = String(txt).replace(/«[^»]*»|\([^)]*\)|"[^"]*"/g, " ").toLowerCase().match(/[a-zà-ÿ']+/g) || [];
   let en = 0, pt = 0; p.forEach(w => { if (EN.has(w)) en++; else if (PT.has(w)) pt++; });
   // no curso de inglês os exemplos são em inglês: só barra quando a explicação inteira saiu em inglês
@@ -292,7 +385,7 @@ const Raquel = {
       let texto = "", bloqueado = false;
       atual = { id, cb: p => {
         texto += p;
-        if (!bloqueado && texto.length > 50 && pareceIngles(texto)) bloqueado = true; // não mostra resposta em inglês
+        if (!bloqueado && texto.length > 50 && pareceIngles(texto, dados.lang)) bloqueado = true; // não mostra resposta em inglês
         if (!bloqueado && onPedaco) onPedaco(arrumar(texto));
       } };
       try {
@@ -301,8 +394,8 @@ const Raquel = {
       } finally { atual = null; }
     };
     let r = await uma(false);
-    if (pareceIngles(r)) { if (onPedaco) onPedaco("…"); r = await uma(true); }
-    if (pareceIngles(r)) throw new Error("ingles");
+    if (pareceIngles(r, dados.lang)) { if (onPedaco) onPedaco("…"); r = await uma(true); }
+    if (pareceIngles(r, dados.lang)) throw new Error("ingles");
     return r;
   },
   pareceIngles,

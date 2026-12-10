@@ -1,6 +1,8 @@
-# Evans Languages 🇫🇷 🇬🇧
+# Evans Languages 🇧🇷 🇫🇷 🇪🇸 🇩🇪 🇬🇧
 
-**Comunicação sem fronteiras.** Cursos **completos** de **francês, inglês e espanhol**, do **A1 ao C2** (os 6 níveis do Quadro Europeu), com explicações em **português e espanhol** (o curso de espanhol tem explicações só em português) e a tutora de IA **RAQUEL**.
+**Comunicação sem fronteiras.** Cursos **completos** de **português do Brasil, francês, espanhol, alemão e inglês**, do **A1 ao C2** (os 6 níveis do Quadro Europeu), e a tutora de IA **RAQUEL**.
+
+**O app fala 5 línguas:** português, espanhol, francês, alemão e inglês (botão da língua, ao lado da bandeira). Qualquer curso pode ser feito por quem fala qualquer uma delas. Menus e textos ficam em `www/linguas.js`. As explicações das lições aparecem na língua do aluno quando existem; senão, na língua de reserva (inglês → espanhol → português), com um aviso. Traduções novas de explicações entram com `window.EVANS_TRAD.push({ curso, lingua, licoes: { id: { t, d, v, g } } })`.
 Site: <https://evanslanguages.com> (funciona offline) + app Android na Google Play. Made by Evangelista PS.
 
 ## Começar (no terminal)

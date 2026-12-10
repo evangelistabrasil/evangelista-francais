@@ -1,8 +1,8 @@
 {
   "name": "evans-languages",
-  "version": "1.0.20",
+  "version": "1.0.21",
   "private": true,
-  "description": "Evans Languages — cursos de francês e inglês do A1 ao C2. Comunicação sem fronteiras. Made by Evangelista PS",
+  "description": "Evans Languages — cursos de português, francês, espanhol, alemão e inglês do A1 ao C2. Comunicação sem fronteiras. Made by Evangelista PS",
   "scripts": {
     "site": "npx --yes serve www -l 8080",
     "sync": "npx cap sync android",

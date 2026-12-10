@@ -9,7 +9,8 @@ window.criarConta = function (ctx) {
   const temFirebase = !!(CFG.firebase && CFG.firebase.apiKey);
   const PRIMEIRA = CFG.primeiraLicaoPaga || 41;
   const S = () => ctx.getS();
-  const L = () => (S().lang === "es" ? "es" : "pt");
+  const LGS = window.EVANS_LINGUAS || { TX: {}, LOCALE: {} };
+  const L = () => (TX[S().lang] ? S().lang : "pt");
 
   // ---------- textos ----------
   const TX = {
@@ -96,7 +97,8 @@ window.criarConta = function (ctx) {
       tag: "Premium"
     }
   };
-  const x = k => TX[L()][k] || TX.pt[k] || k;
+  Object.assign(TX, LGS.TX);
+  const x = k => TX[L()][k] || (TX.en || {})[k] || TX.pt[k] || k;
 
   // ---------- estado ----------
   let usuario = null;            // { uid, nome, email, local }
@@ -396,7 +398,7 @@ window.criarConta = function (ctx) {
     await verificarCompras();
     return premiumAtivo();
   }
-  const dataCurta = iso => { try { return new Date(iso).toLocaleDateString(L() === "es" ? "es-ES" : "pt-BR"); } catch (e) { return ""; } };
+  const dataCurta = iso => { try { return new Date(iso).toLocaleDateString(LGS.LOCALE[L()] || "pt-BR"); } catch (e) { return ""; } };
 
   // ---------- anúncios premiados (AdMob) ----------
   let admobPronto = null;
@@ -523,7 +525,7 @@ window.criarConta = function (ctx) {
           <div class="entrar-links">${c ? "" : `<button class="link" id="eReset" type="button">${x("esqueci")}</button>`}<button class="link" id="eTroca" type="button">${x(c ? "jaTenho" : "naoTenho")}</button></div>
         </div>
         ${temFirebase ? "" : `<p class="aviso teste entrar-demo">${x("demo")}</p>`}
-        <p class="rodape"><span class="ass">Evans Languages</span><br>Made by Evangelista PS<br><a href="privacidade.html" style="color:inherit">${L() === "es" ? "Privacidad" : "Privacidade"}</a></p>
+        <p class="rodape"><span class="ass">Evans Languages</span><br>Made by Evangelista PS<br><a href="privacidade.html" style="color:inherit">${({ pt: "Privacidade", es: "Privacidad", fr: "Confidentialité", de: "Datenschutz", en: "Privacy" })[L()] || "Privacy"}</a></p>
       </div>`;
       const q = s => alvo.querySelector(s);
       const erro = m => { const e = q("#eErro"); e.textContent = m; e.hidden = !m; };
