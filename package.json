@@ -1,6 +1,6 @@
 {
   "name": "evans-languages",
-  "version": "1.0.50",
+  "version": "1.0.51",
   "private": true,
   "description": "Evans Languages — cursos de português, francês, espanhol, alemão e inglês do A1 ao C2. Comunicação sem fronteiras. Made by Evangelista PS",
   "scripts": {
@@ -15,6 +15,7 @@
     "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.1.0",
+    "@capgo/capacitor-speech-recognition": "^9.0.0",
     "@capgo/native-purchases": "^9.0.0",
     "firebase": "^12.19.0"
   },

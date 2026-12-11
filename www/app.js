@@ -56,6 +56,7 @@ const ICONES = {
   dialogo: '<path d="M3.5 6A2.5 2.5 0 0 1 6 3.5h7A2.5 2.5 0 0 1 15.5 6v4a2.5 2.5 0 0 1-2.5 2.5H8l-3 2.6v-2.7A2.5 2.5 0 0 1 3.5 10z" class="p"/><path class="b2" d="M18 8.5h.4a2 2 0 0 1 2 2v4.2a2 2 0 0 1-2 2v2.6l-3.1-2.6H12a2 2 0 0 1-2-1.7"/>',
   vocab: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.2" class="p"/><path d="M6.8 15.6l2.6-7.2 2.6 7.2M7.7 13.2h3.4"/><circle cx="15.6" cy="14" r="1.7"/><path d="M17.3 12.1v3.5"/>',
   gramatica: '<path d="M5 8h3.1a2 2 0 1 1 3.8 0H15v3.1a2 2 0 1 1 0 3.8V18H5z" class="p"/>',
+  fala: '<rect x="9" y="3.5" width="6" height="10.5" rx="3" class="p"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5v3M9 20.5h6"/>',
   exercicios: '<circle cx="12" cy="12" r="8.3" class="p"/><circle cx="12" cy="12" r="4.4"/><circle class="mira" cx="12" cy="12" r=".9"/><path class="dardo" d="M12 12l6.6-6.6M16.1 5.4h2.5v2.5"/>'
 };
 const ico = (n, cls = "") => `<svg class="ic ic-${n} ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
@@ -411,15 +412,20 @@ function licao(id, aba) {
   corLinha(nivelDe(l).cor);
   if (!S.visto[l.id]) { S.visto[l.id] = 1; salvar(); }
   cabecalho(`<small class="selo-mini">${nivelDe(l).cod}</small> ${l.id}. ${esc(l.fr)}`, true);
-  const abas = ["dialogo", "vocab", "gramatica", "exercicios", ...(RQ_OK() && window.Raquel.serve(l) ? ["raquel"] : [])];
-  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${ico(a)}${a === "raquel" ? "RAQUEL" : t(a)}</button>`).join("")}</div>${IDI.linguaDe(l, S.lang) !== S.lang && aba !== "raquel" ? `<p class="dica aviso-lingua" style="margin:0 0 10px">${esc(t("expOutra").replace("{lingua}", LGS.NOMES[S.lang][IDI.linguaDe(l, S.lang)]))}</p>` : ""}<div id="conteudo"></div>`;
-  tela.querySelectorAll(".sub button").forEach(b => b.onclick = () => { pararVoz(); location.replace("#licao/" + l.id + "/" + b.dataset.a); });
+  const abas = ["dialogo", "vocab", "gramatica", "exercicios", ...(window.EvansFala && window.EvansFala.suportado() ? ["fala"] : []), ...(RQ_OK() && window.Raquel.serve(l) ? ["raquel"] : [])];
+  tela.innerHTML = `<div class="sub">${abas.map(a => `<button data-a="${a}" class="${a === aba ? "ativa" : ""}">${ico(a)}${a === "raquel" ? "RAQUEL" : a === "fala" ? esc(window.EvansFala.aba(S.lang)) : t(a)}</button>`).join("")}</div>${IDI.linguaDe(l, S.lang) !== S.lang && aba !== "raquel" ? `<p class="dica aviso-lingua" style="margin:0 0 10px">${esc(t("expOutra").replace("{lingua}", LGS.NOMES[S.lang][IDI.linguaDe(l, S.lang)]))}</p>` : ""}<div id="conteudo"></div>`;
+  tela.querySelectorAll(".sub button").forEach(b => b.onclick = () => { pararVoz(); if (window.EvansFala) window.EvansFala.parar(); location.replace("#licao/" + l.id + "/" + b.dataset.a); });
   const c = $("#conteudo");
   if (aba === "vocab") return vocab(l, c);
   if (aba === "gramatica") { c.innerHTML = `<div class="cartao gram">${gramDe(l)}</div>
       <div class="botoes"><button class="bt" onclick="location.replace('#licao/${l.id}/exercicios')">${t("comecar")}</button></div>`; return; }
   if (aba === "raquel") return raquelPainel(l, c);
   if (aba === "exercicios") return exercicios(l, c);
+  if (aba === "fala" && window.EvansFala) return window.EvansFala.painel(l, c, {
+    lang: S.lang, IDI, S, salvar, esc, ico, falar, pararVoz, som,
+    frases: x => x.dlg.map((d, i) => [limparFala(d[1]), dlgTr(x, i)]),
+    voltar: x => location.replace("#licao/" + x.id + "/dialogo"), irExercicios: x => location.replace("#licao/" + x.id + "/exercicios")
+  });
   dialogo(l, c);
 }
 

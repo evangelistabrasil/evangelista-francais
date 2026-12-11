@@ -43,4 +43,14 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Prática de fala: o microfone só é usado quando o aluno toca em "Falar"; o áudio vai para o
+         reconhecimento de voz do aparelho e não é gravado nem guardado pelo app -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 11+: deixa o app encontrar o serviço de reconhecimento de voz do aparelho (Google) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 </manifest>
