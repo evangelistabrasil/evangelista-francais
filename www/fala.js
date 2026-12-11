@@ -9,6 +9,20 @@
   // ---------- textos (língua da interface) ----------
   const TX = {
     pt: {
+      nav: { firefox: "Firefox", brave: "Brave", opera: "Opera", chromium: "Chromium", safari: "Safari", samsung: "Samsung Internet", outro: "este navegador" },
+      semFirefox: "O Firefox ainda não tem reconhecimento de voz. A Mozilla está criando essa função; quando ela chegar, esta aba vai funcionar sozinha, sem você fazer nada.",
+      semGeral: "{nav} não tem reconhecimento de voz.",
+      bloqueado: "{nav} não usa o serviço de reconhecimento de voz do Google, por isso a nota da pronúncia não funciona nele.",
+      comoTit: "Como praticar a fala com nota:",
+      como1: "Abra evanslanguages.com no Google Chrome ou no Microsoft Edge (computador ou Android);",
+      como2: "no iPhone, iPad ou Mac, use o Safari (com o Ditado ativado);",
+      como3: "ou instale o app Android Evans Languages.",
+      soOuvir: "Enquanto isso, ouça cada frase e repita em voz alta — só não haverá nota.",
+      negadoWeb: "O navegador bloqueou o microfone. Clique no cadeado (ou no ícone de ajustes) ao lado do endereço do site → Microfone → Permitir, e recarregue a página.",
+      negadoSafari: "O Safari bloqueou o microfone. No Mac: Safari → Ajustes → Sites → Microfone → Permitir para evanslanguages.com. No iPhone/iPad: Ajustes → Apps → Safari → Microfone → Permitir.",
+      ditado: "No Safari, o reconhecimento de voz precisa do Ditado ativado. iPhone/iPad: Ajustes → Geral → Teclado → Ativar Ditado. Mac: Ajustes do Sistema → Teclado → Ditado. Depois, tente de novo.",
+      redeWeb: "O reconhecimento de voz não respondeu. Verifique a internet. Se você usa Chromium, Brave ou Opera, o serviço do Google não funciona neles: use o Google Chrome, o Edge ou o Safari.",
+      baixando: "Baixando o idioma para o reconhecimento de voz…",
       aba: "Fala", intro: "Ouça a frase, toque em Falar e repita em {lingua}. O app compara o que você disse com a frase certa.",
       frase: "Frase {n} de {t}", ouvir: "Ouvir", falar: "Falar", ouvindo: "Ouvindo… fale agora", parar: "Parar",
       voceDisse: "Você disse:", proxima: "Próxima", anterior: "Anterior", pular: "Pular", denovo: "Tentar de novo",
@@ -25,6 +39,20 @@
       refazer: "Praticar de novo", exercicios: "Ir para os exercícios"
     },
     es: {
+      nav: { firefox: "Firefox", brave: "Brave", opera: "Opera", chromium: "Chromium", safari: "Safari", samsung: "Samsung Internet", outro: "este navegador" },
+      semFirefox: "Firefox todavía no tiene reconocimiento de voz. Mozilla está creando esta función; cuando llegue, esta pestaña funcionará sola, sin que hagas nada.",
+      semGeral: "{nav} no tiene reconocimiento de voz.",
+      bloqueado: "{nav} no usa el servicio de reconocimiento de voz de Google, por eso la nota de pronunciación no funciona en él.",
+      comoTit: "Cómo practicar la pronunciación con nota:",
+      como1: "abre evanslanguages.com en Google Chrome o Microsoft Edge (ordenador o Android);",
+      como2: "en iPhone, iPad o Mac, usa Safari (con el Dictado activado);",
+      como3: "o instala la app de Android Evans Languages.",
+      soOuvir: "Mientras tanto, escucha cada frase y repítela en voz alta — solo que no habrá nota.",
+      negadoWeb: "El navegador bloqueó el micrófono. Haz clic en el candado (o en el icono de ajustes) junto a la dirección del sitio → Micrófono → Permitir, y recarga la página.",
+      negadoSafari: "Safari bloqueó el micrófono. En Mac: Safari → Ajustes → Sitios web → Micrófono → Permitir para evanslanguages.com. En iPhone/iPad: Ajustes → Apps → Safari → Micrófono → Permitir.",
+      ditado: "En Safari, el reconocimiento de voz necesita el Dictado activado. iPhone/iPad: Ajustes → General → Teclado → Activar Dictado. Mac: Ajustes del Sistema → Teclado → Dictado. Después, inténtalo de nuevo.",
+      redeWeb: "El reconocimiento de voz no respondió. Revisa internet. Si usas Chromium, Brave u Opera, el servicio de Google no funciona en ellos: usa Google Chrome, Edge o Safari.",
+      baixando: "Descargando el idioma para el reconocimiento de voz…",
       aba: "Hablar", intro: "Escucha la frase, toca Hablar y repítela en {lingua}. La app compara lo que dijiste con la frase correcta.",
       frase: "Frase {n} de {t}", ouvir: "Escuchar", falar: "Hablar", ouvindo: "Escuchando… habla ahora", parar: "Parar",
       voceDisse: "Has dicho:", proxima: "Siguiente", anterior: "Anterior", pular: "Saltar", denovo: "Intentar de nuevo",
@@ -41,6 +69,20 @@
       refazer: "Practicar otra vez", exercicios: "Ir a los ejercicios"
     },
     fr: {
+      nav: { firefox: "Firefox", brave: "Brave", opera: "Opera", chromium: "Chromium", safari: "Safari", samsung: "Samsung Internet", outro: "ce navigateur" },
+      semFirefox: "Firefox n'a pas encore de reconnaissance vocale. Mozilla prépare cette fonction ; dès qu'elle arrivera, cet onglet fonctionnera tout seul, sans rien faire.",
+      semGeral: "{nav} n'a pas de reconnaissance vocale.",
+      bloqueado: "{nav} n'utilise pas le service de reconnaissance vocale de Google ; la note de prononciation n'y fonctionne donc pas.",
+      comoTit: "Pour pratiquer l'oral avec une note :",
+      como1: "ouvrez evanslanguages.com dans Google Chrome ou Microsoft Edge (ordinateur ou Android) ;",
+      como2: "sur iPhone, iPad ou Mac, utilisez Safari (avec la Dictée activée) ;",
+      como3: "ou installez l'app Android Evans Languages.",
+      soOuvir: "En attendant, écoutez chaque phrase et répétez-la à voix haute — simplement, il n'y aura pas de note.",
+      negadoWeb: "Le navigateur a bloqué le micro. Cliquez sur le cadenas (ou l'icône de réglages) à côté de l'adresse du site → Micro → Autoriser, puis rechargez la page.",
+      negadoSafari: "Safari a bloqué le micro. Sur Mac : Safari → Réglages → Sites web → Micro → Autoriser pour evanslanguages.com. Sur iPhone/iPad : Réglages → Apps → Safari → Micro → Autoriser.",
+      ditado: "Dans Safari, la reconnaissance vocale a besoin de la Dictée. iPhone/iPad : Réglages → Général → Clavier → Activer la dictée. Mac : Réglages Système → Clavier → Dictée. Puis réessayez.",
+      redeWeb: "La reconnaissance vocale n'a pas répondu. Vérifiez internet. Si vous utilisez Chromium, Brave ou Opera, le service de Google n'y fonctionne pas : utilisez Google Chrome, Edge ou Safari.",
+      baixando: "Téléchargement de la langue pour la reconnaissance vocale…",
       aba: "Parler", intro: "Écoutez la phrase, touchez Parler et répétez-la en {lingua}. L'app compare ce que vous avez dit avec la bonne phrase.",
       frase: "Phrase {n} sur {t}", ouvir: "Écouter", falar: "Parler", ouvindo: "J'écoute… parlez maintenant", parar: "Arrêter",
       voceDisse: "Vous avez dit :", proxima: "Suivante", anterior: "Précédente", pular: "Passer", denovo: "Réessayer",
@@ -57,6 +99,20 @@
       refazer: "Recommencer", exercicios: "Aller aux exercices"
     },
     de: {
+      nav: { firefox: "Firefox", brave: "Brave", opera: "Opera", chromium: "Chromium", safari: "Safari", samsung: "Samsung Internet", outro: "Dieser Browser" },
+      semFirefox: "Firefox hat noch keine Spracherkennung. Mozilla entwickelt diese Funktion gerade; sobald sie da ist, funktioniert dieser Tab von selbst.",
+      semGeral: "{nav} hat keine Spracherkennung.",
+      bloqueado: "{nav} nutzt den Spracherkennungsdienst von Google nicht, deshalb funktioniert die Aussprache-Bewertung dort nicht.",
+      comoTit: "So übst du das Sprechen mit Bewertung:",
+      como1: "Öffne evanslanguages.com in Google Chrome oder Microsoft Edge (Computer oder Android);",
+      como2: "auf iPhone, iPad oder Mac nutze Safari (mit aktivierter Diktierfunktion);",
+      como3: "oder installiere die Android-App Evans Languages.",
+      soOuvir: "Bis dahin: Hör dir jeden Satz an und sprich ihn laut nach — nur ohne Bewertung.",
+      negadoWeb: "Der Browser hat das Mikrofon blockiert. Klicke auf das Schloss (oder das Einstellungssymbol) neben der Adresse → Mikrofon → Erlauben, und lade die Seite neu.",
+      negadoSafari: "Safari hat das Mikrofon blockiert. Mac: Safari → Einstellungen → Websites → Mikrofon → Erlauben für evanslanguages.com. iPhone/iPad: Einstellungen → Apps → Safari → Mikrofon → Erlauben.",
+      ditado: "In Safari braucht die Spracherkennung die Diktierfunktion. iPhone/iPad: Einstellungen → Allgemein → Tastatur → Diktierfunktion aktivieren. Mac: Systemeinstellungen → Tastatur → Diktat. Danach noch einmal versuchen.",
+      redeWeb: "Die Spracherkennung hat nicht geantwortet. Prüfe die Internetverbindung. In Chromium, Brave oder Opera funktioniert der Google-Dienst nicht: Nutze Google Chrome, Edge oder Safari.",
+      baixando: "Die Sprache für die Spracherkennung wird heruntergeladen…",
       aba: "Sprechen", intro: "Hör dir den Satz an, tippe auf Sprechen und wiederhole ihn auf {lingua}. Die App vergleicht, was du gesagt hast, mit dem richtigen Satz.",
       frase: "Satz {n} von {t}", ouvir: "Anhören", falar: "Sprechen", ouvindo: "Ich höre zu… sprich jetzt", parar: "Stopp",
       voceDisse: "Du hast gesagt:", proxima: "Weiter", anterior: "Zurück", pular: "Überspringen", denovo: "Noch einmal",
@@ -73,6 +129,20 @@
       refazer: "Noch einmal üben", exercicios: "Zu den Übungen"
     },
     en: {
+      nav: { firefox: "Firefox", brave: "Brave", opera: "Opera", chromium: "Chromium", safari: "Safari", samsung: "Samsung Internet", outro: "This browser" },
+      semFirefox: "Firefox doesn't have speech recognition yet. Mozilla is building it; once it arrives, this tab will work on its own, with nothing for you to do.",
+      semGeral: "{nav} doesn't have speech recognition.",
+      bloqueado: "{nav} doesn't use Google's speech recognition service, so pronunciation scoring doesn't work there.",
+      comoTit: "How to practise speaking with a score:",
+      como1: "open evanslanguages.com in Google Chrome or Microsoft Edge (computer or Android);",
+      como2: "on iPhone, iPad or Mac, use Safari (with Dictation turned on);",
+      como3: "or install the Evans Languages Android app.",
+      soOuvir: "Meanwhile, listen to each sentence and repeat it out loud — there just won't be a score.",
+      negadoWeb: "The browser blocked the microphone. Click the padlock (or settings icon) next to the site address → Microphone → Allow, then reload the page.",
+      negadoSafari: "Safari blocked the microphone. On Mac: Safari → Settings → Websites → Microphone → Allow for evanslanguages.com. On iPhone/iPad: Settings → Apps → Safari → Microphone → Allow.",
+      ditado: "In Safari, speech recognition needs Dictation. iPhone/iPad: Settings → General → Keyboard → Enable Dictation. Mac: System Settings → Keyboard → Dictation. Then try again.",
+      redeWeb: "Speech recognition didn't respond. Check your internet. If you use Chromium, Brave or Opera, Google's service doesn't work there: use Google Chrome, Edge or Safari.",
+      baixando: "Downloading the language for speech recognition…",
       aba: "Speak", intro: "Listen to the sentence, tap Speak and repeat it in {lingua}. The app compares what you said with the correct sentence.",
       frase: "Sentence {n} of {t}", ouvir: "Listen", falar: "Speak", ouvindo: "Listening… speak now", parar: "Stop",
       voceDisse: "You said:", proxima: "Next", anterior: "Previous", pular: "Skip", denovo: "Try again",
@@ -94,7 +164,23 @@
   // ---------- reconhecimento de voz ----------
   const nativo = () => { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.SpeechRecognition; };
   const SRWeb = () => window.SpeechRecognition || window.webkitSpeechRecognition;
-  const suportado = () => !!(nativo() || (!window.Capacitor && SRWeb()));
+  // navegador (para mostrar o passo a passo certo quando não há reconhecimento de voz)
+  const navegador = () => {
+    const ua = navigator.userAgent || "";
+    if (/Firefox|FxiOS/i.test(ua)) return "firefox";
+    if (navigator.brave) return "brave";
+    if (/OPR\/|Opera/i.test(ua)) return "opera";
+    if (/SamsungBrowser/i.test(ua)) return "samsung";
+    if (/Edg\//.test(ua)) return "edge";
+    if (/Chromium\//.test(ua)) return "chromium";
+    if (/Chrome\//.test(ua)) return "chrome";
+    if (/Safari\//.test(ua)) return "safari";
+    return "outro";
+  };
+  // a aba aparece no app Android (com o plugin) e em qualquer navegador; sem reconhecimento, vira "ouvir e repetir"
+  const suportado = () => !!(nativo() || !window.Capacitor);
+  // Brave e Opera têm a interface, mas não o serviço do Google por trás (dão erro de rede)
+  const reconhece = () => !!(nativo() || (SRWeb() && !["brave", "opera"].includes(navegador())));
   let pararAtual = null;
   const erroDe = codigo => { const e = new Error(codigo); e.codigo = codigo; return e; };
 
@@ -126,15 +212,26 @@
     } finally { clearTimeout(tempo); pararAtual = null; }
   }
 
-  function ouvirWeb(lang) {
-    const SR = SRWeb(); if (!SR) return Promise.reject(erroDe("semNav"));
+  async function idiomaLocal(SR, lang, status) {
+    // navegadores com reconhecimento no próprio aparelho (Firefox) podem precisar baixar o idioma uma vez
+    if (navegador() !== "firefox" || typeof SR.available !== "function") return;
+    try {
+      const st = await SR.available({ langs: [lang], processLocally: true });
+      if ((st === "downloadable" || st === "downloading") && typeof SR.install === "function") { if (status) status("baixando"); await SR.install({ langs: [lang], processLocally: true }); }
+    } catch (e) {}
+  }
+  async function ouvirWeb(lang, status) {
+    const SR = SRWeb(); if (!SR) throw erroDe("semNav");
+    await idiomaLocal(SR, lang, status);
+    if (status) status("ouvindo");
     return new Promise((res, rej) => {
       const r = new SR(); let ok = false, falhou = null;
       r.lang = lang; r.interimResults = false; r.continuous = false; r.maxAlternatives = 5;
+      if (navegador() === "firefox" && "processLocally" in r) r.processLocally = true;
       r.onresult = e => { ok = true; res([...e.results[0]].map(a => a.transcript).filter(Boolean)); };
       r.onerror = e => {
         const c = e.error;
-        falhou = c === "not-allowed" || c === "service-not-allowed" ? "negado" : c === "no-speech" || c === "aborted" ? "nada"
+        falhou = c === "service-not-allowed" && navegador() === "safari" ? "ditado" : c === "not-allowed" || c === "service-not-allowed" ? "negado" : c === "no-speech" || c === "aborted" ? "nada"
           : c === "network" ? "rede" : c === "language-not-supported" ? "semRec" : "erro";
       };
       r.onend = () => { pararAtual = null; if (!ok) rej(erroDe(falhou || "nada")); };
@@ -142,7 +239,7 @@
       try { r.start(); } catch (e) { pararAtual = null; rej(erroDe("erro")); }
     });
   }
-  const ouvir = lang => nativo() ? ouvirNativo(lang) : ouvirWeb(lang);
+  const ouvir = (lang, status) => nativo() ? ouvirNativo(lang) : ouvirWeb(lang, status);
   const parar = () => { if (pararAtual) pararAtual(); };
 
   // ---------- comparação da frase ----------
@@ -223,11 +320,25 @@
     const lg = TX[X.lang] ? X.lang : "en", tx = k => TX[lg][k] || TX.en[k];
     const fr = X.frases(l), total = fr.length, notas = new Array(total).fill(null);
     let i = 0, ouvindo = false;
+    const soOuvir = !reconhece();   // sem reconhecimento de voz: ouvir e repetir, sem nota
+    // mensagem de erro com o passo a passo do navegador
+    const msgDe = codigo => {
+      if (!nativo() && codigo === "negado") return tx(navegador() === "safari" ? "negadoSafari" : "negadoWeb");
+      if (!nativo() && codigo === "rede") return tx("redeWeb");
+      return tx(codigo || "erro");
+    };
+    function procedimento() {
+      const nv = navegador(), nomes = tx("nav"), nome = nomes[nv] || nomes.outro;
+      const motivo = nv === "firefox" ? tx("semFirefox") : ["brave", "opera"].includes(nv) ? tx("bloqueado").replace("{nav}", nome) : tx("semGeral").replace("{nav}", nome);
+      return `<div class="cartao fala-proc"><p><b>${X.esc(motivo)}</b></p><p style="margin-top:8px">${X.esc(tx("comoTit"))}</p>
+        <ol><li>${X.esc(tx("como1"))}</li><li>${X.esc(tx("como2"))}</li><li>${X.esc(tx("como3"))}</li></ol>
+        <p class="dica">${X.esc(tx("soOuvir"))}</p></div>`;
+    }
     const lingua = X.IDI.min ? (X.IDI.min[X.lang] || X.IDI.min.en) : X.IDI.cod;
 
     function avisoPrimeiro(seguir) {
       let visto = false; try { visto = localStorage.getItem("evans-fala-ok") === "1"; } catch (e) {}
-      if (visto) return seguir();
+      if (visto || soOuvir) return seguir();
       c.innerHTML = `<div class="cartao fala-aviso"><h3>${X.ico("fala")} ${X.esc(tx("avisoTit"))}</h3><p>${X.esc(tx("aviso"))}</p>
         <p class="dica"><a href="${URL_PRIV}" target="_blank" rel="noopener">${X.esc(tx("privacidade"))}</a></p>
         <div class="botoes" style="margin:14px 0 0"><button class="bt" id="fPermitir">${X.esc(tx("permitir"))}</button><button class="bt sec" id="fAgoraNao">${X.esc(tx("agoraNao"))}</button></div></div>`;
@@ -246,23 +357,23 @@
       const r = res || null;
       const palavras = (r ? r.exib : tokens(alvo, X.IDI.cod).exib).map((w, k) => `<span class="w ${r ? (r.cor[k] === true ? "ok" : r.cor[k] ? "quase" : "erro") : ""}">${X.esc(w)}</span>`).join(" ");
       const msg = r ? tx(r.nota >= 90 ? "n90" : r.nota >= 70 ? "n70" : r.nota >= 40 ? "n40" : "n0") : "";
-      c.innerHTML = `<p class="dica" style="margin:0 0 10px">${X.esc(tx("intro").replace("{lingua}", lingua))}</p>
+      c.innerHTML = `${soOuvir ? procedimento() : `<p class="dica" style="margin:0 0 10px">${X.esc(tx("intro").replace("{lingua}", lingua))}</p>`}
         <div class="cartao fala-card">
           <div class="fala-topo"><span class="dica" style="margin:0">${X.esc(tx("frase").replace("{n}", i + 1).replace("{t}", total))}</span>
             <div class="fala-pontos">${notas.map((n, k) => `<i class="${n == null ? "" : n >= 70 ? "ok" : "erro"} ${k === i ? "atual" : ""}"></i>`).join("")}</div></div>
           <div class="fala-alvo" lang="${X.IDI.voz}">${palavras}</div>
           ${trad ? `<div class="tr">${X.esc(trad)}</div>` : ""}
           <div class="botoes fala-bts"><button class="bt sec" id="fOuvir">${X.ico("som")}${X.esc(tx("ouvir"))}</button>
-            <button class="bt fala-mic ${ouvindo ? "ouvindo" : ""}" id="fFalar" aria-live="polite">${X.ico("fala")}${X.esc(tx(ouvindo ? "ouvindo" : "falar"))}</button></div>
+            ${soOuvir ? "" : `<button class="bt fala-mic ${ouvindo ? "ouvindo" : ""}" id="fFalar" aria-live="polite">${X.ico("fala")}${X.esc(tx(ouvindo ? "ouvindo" : "falar"))}</button>`}</div>
           <div class="fala-res" aria-live="polite">${msgErro ? `<p class="fala-erro">${X.esc(msgErro)}</p>` : ""}
             ${r ? `<div class="fala-nota ${r.nota >= 70 ? "ok" : r.nota >= 40 ? "meio" : "erro"}">${r.nota}%</div><p><b>${X.esc(msg)}</b></p>
               <p class="dica">${X.esc(tx("voceDisse"))} “${X.esc(r.ouvido)}”</p>` : ""}</div>
           <div class="botoes fala-nav">${i > 0 ? `<button class="bt sec" id="fAnt">${X.esc(tx("anterior"))}</button>` : ""}
             ${r && r.nota < 70 ? `<button class="bt sec" id="fDeNovo">${X.ico("refazer")}${X.esc(tx("denovo"))}</button>` : ""}
-            <button class="bt ${r ? "" : "sec"}" id="fProx">${X.esc(tx(r ? "proxima" : "pular"))}${X.ico("seta", "dir")}</button></div>
+            <button class="bt ${r || soOuvir ? "" : "sec"}" id="fProx">${X.esc(tx(r || soOuvir ? "proxima" : "pular"))}${X.ico("seta", "dir")}</button></div>
         </div>`;
       c.querySelector("#fOuvir").onclick = () => { parar(); X.pararVoz(); X.falar(alvo); };
-      c.querySelector("#fFalar").onclick = () => falarAgora(alvo);
+      const fb = c.querySelector("#fFalar"); if (fb) fb.onclick = () => falarAgora(alvo);
       c.querySelector("#fProx").onclick = () => { parar(); X.pararVoz(); i++; ouvindo = false; desenhar(); };
       const ant = c.querySelector("#fAnt"); if (ant) ant.onclick = () => { parar(); X.pararVoz(); i--; ouvindo = false; desenhar(); };
       const dn = c.querySelector("#fDeNovo"); if (dn) dn.onclick = () => falarAgora(alvo);
@@ -274,7 +385,7 @@
       const bt = c.querySelector("#fFalar"); if (bt) bt.innerHTML = `${X.ico("fala")}${X.esc(tx("ouvindo"))}`;
       const idx = i;
       try {
-        const m = await ouvir(X.IDI.voz);
+        const m = await ouvir(X.IDI.voz, st => { const b = c.querySelector("#fFalar"); if (b && idx === i) b.innerHTML = `${X.ico("fala")}${X.esc(tx(st))}`; });
         if (idx !== i || !c.isConnected) return;
         const r = melhorDe(alvo, m, X.IDI.cod);
         notas[i] = Math.max(notas[i] || 0, r.nota);
@@ -282,7 +393,7 @@
         ouvindo = false; desenhar(r);
       } catch (e) {
         if (idx !== i || !c.isConnected) return;
-        ouvindo = false; desenhar(null, tx((e && e.codigo) || "erro"));
+        ouvindo = false; desenhar(null, msgDe(e && e.codigo));
       }
     }
 
@@ -293,7 +404,7 @@
       if (feitas.length) X.som("fim");
       c.innerHTML = `<div class="cartao fala-card fala-fim"><h3>${X.ico("fala")} ${X.esc(tx("fimTit"))}</h3>
         ${feitas.length ? `<div class="fala-nota ${media >= 70 ? "ok" : media >= 40 ? "meio" : "erro"}">${media}%</div>` : ""}
-        <p>${X.esc(tx("fimTxt").replace("{n}", feitas.length).replace("{p}", media))}</p>
+        ${feitas.length ? `<p>${X.esc(tx("fimTxt").replace("{n}", feitas.length).replace("{p}", media))}</p>` : ""}
         ${X.S.fala[l.id] ? `<p class="dica">${X.esc(tx("melhor").replace("{p}", X.S.fala[l.id]))}</p>` : ""}
         <div class="botoes" style="margin:14px 0 0"><button class="bt sec" id="fRefazer">${X.ico("refazer")}${X.esc(tx("refazer"))}</button>
           <button class="bt" id="fExerc">${X.esc(tx("exercicios"))}${X.ico("seta", "dir")}</button></div></div>`;
@@ -301,9 +412,9 @@
       c.querySelector("#fExerc").onclick = () => X.irExercicios(l);
     }
 
-    if (!suportado()) { c.innerHTML = `<div class="cartao"><p>${X.esc(tx(window.Capacitor ? "semRec" : "semNav"))}</p></div>`; return; }
+    if (!suportado()) { c.innerHTML = `<div class="cartao"><p>${X.esc(tx("semRec"))}</p></div>`; return; }
     avisoPrimeiro(() => desenhar());
   }
 
-  window.EvansFala = { suportado, ouvir, parar, comparar, aba: lang => (TX[lang] || TX.en).aba, painel };
+  window.EvansFala = { suportado, reconhece, navegador, ouvir, parar, comparar, aba: lang => (TX[lang] || TX.en).aba, painel };
 })();

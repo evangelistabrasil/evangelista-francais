@@ -1333,3 +1333,5 @@ a.bt3d{text-decoration:none}
 @media (prefers-reduced-motion:reduce){.fala-mic.ouvindo{animation:none}}
 .fala-alvo .w.quase{color:var(--alerta)}
 .sub button[data-a="fala"]{--t:#2FD08A}
+.fala-proc ol{margin:6px 0 6px 20px;line-height:1.55}
+.fala-proc li{margin:2px 0}
