@@ -48,11 +48,11 @@ jobs:
           mkdir -p ../saida
           cp app/build/outputs/apk/release/*.apk ../saida/Evans-Languages.apk
           cp app/build/outputs/bundle/release/*.aab ../saida/Evans-Languages-playstore.aab
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: evans-languages, path: saida/ }
       - name: Release no GitHub
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: saida/*
           body: "Evans Languages ${{ env.VERSAO_NOME }} — Made by Evangelista PS"
