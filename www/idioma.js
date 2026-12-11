@@ -17,9 +17,17 @@ const TODOS = {
     teste: "Hello! My name is Raquel. I love the English language.",
     niveis: ["Beginner", "Elementary", "Intermediate", "Upper-Intermediate", "Advanced", "Proficiency"],
     ranks: ["Beginner", "Bronze", "Silver", "Gold", "Diamond", "Master"],
+    // trilha extra de preparação para o TOEFL e o IELTS (lições 121 em diante), liberada depois do B1
+    extras: [{ cod: "EX", cor: "#14C3B8", nome: "TOEFL & IELTS", rotulo: "TOEFL & IELTS", de: 121, ate: 140, libera: "B1" }],
+    extraTextos: {
+      pt: { nivel_EX: "Preparação para o TOEFL e o IELTS — formato, estratégias e prática", parabensEX: "🎯 Você concluiu a trilha TOEFL & IELTS! Agora é escolher a prova e marcar a data. Good luck!" },
+      es: { nivel_EX: "Preparación para el TOEFL y el IELTS — formato, estrategias y práctica", parabensEX: "🎯 ¡Has terminado la ruta TOEFL & IELTS! Ahora elige el examen y reserva la fecha. Good luck!" },
+      fr: { nivel_EX: "Préparation au TOEFL et à l'IELTS — format, stratégies et entraînement", parabensEX: "🎯 Vous avez terminé le parcours TOEFL & IELTS ! Il ne reste plus qu'à choisir l'examen et à vous inscrire. Good luck!" },
+      de: { nivel_EX: "Vorbereitung auf TOEFL und IELTS — Format, Strategien und Übung", parabensEX: "🎯 Du hast den Kurs TOEFL & IELTS abgeschlossen! Jetzt nur noch die Prüfung wählen und anmelden. Good luck!" }
+    },
     textos: {
       pt: {
-        ola: "Hello!", sub: "Curso completo de inglês, do A1 ao C2 — 120 lições com áudio.",
+        ola: "Hello!", sub: "Curso completo de inglês, do A1 ao C2 — 120 lições com áudio, mais a preparação para o TOEFL e o IELTS.",
         nivel_B1: "Intermediário — present perfect, condicionais e opinião",
         nivel_B2: "Avançado — voz passiva, phrasal verbs e inglês autêntico",
         nivel_C1: "Autônomo — estilo, nuance, o C1 Advanced, o IELTS e o TOEFL",
@@ -34,7 +42,7 @@ const TODOS = {
         sobre: "Conteúdo original. Áudio gerado pela voz em inglês do seu aparelho."
       },
       es: {
-        ola: "Hello!", sub: "Curso completo de inglés, del A1 al C2 — 120 lecciones con audio.",
+        ola: "Hello!", sub: "Curso completo de inglés, del A1 al C2 — 120 lecciones con audio, más la preparación para el TOEFL y el IELTS.",
         nivel_B1: "Intermedio — present perfect, condicionales y opinión",
         nivel_B2: "Avanzado — voz pasiva, phrasal verbs e inglés auténtico",
         nivel_C1: "Autónomo — estilo, matiz, el C1 Advanced, el IELTS y el TOEFL",

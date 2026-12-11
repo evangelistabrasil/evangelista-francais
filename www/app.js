@@ -12,9 +12,11 @@ const feita = l => !!(S.prog[l.id] && S.prog[l.id].feita);
 const corLinha = c => document.documentElement.style.setProperty("--c", c);
 // MODO_TESTE = true libera todas as lições para testar. Para bloquear de novo, troque para false.
 const MODO_TESTE = false;
-const nivelLiberado = n => { if (MODO_TESTE) return true; const i = NIVEIS.indexOf(n); return i <= 0 || doNivel(NIVEIS[i - 1]).every(feita); };
+// o nível anterior libera o seguinte; um nível extra pode dizer qual nível o libera (ex.: a trilha TOEFL & IELTS abre depois do B1)
+const anteriorDe = n => n.libera ? NIVEIS.find(x => x.cod === n.libera) : NIVEIS[NIVEIS.indexOf(n) - 1];
+const nivelLiberado = n => { if (MODO_TESTE) return true; const a = anteriorDe(n); return !a || doNivel(a).every(feita); };
 const liberada = l => nivelLiberado(nivelDe(l));
-const txtNivel = (k, n) => { const i = NIVEIS.indexOf(n), ant = NIVEIS[Math.max(0, i - 1)]; return t(k).replace("{ant}", ant.cod).replace("{niv}", n.cod); };
+const txtNivel = (k, n) => { const ant = anteriorDe(n) || NIVEIS[0]; return t(k).replace("{ant}", ant.cod).replace("{niv}", n.rotulo || n.cod); };
 const avisoBloq = l => avisar(txtNivel("bloqueada", nivelDe(l)));
 const temAcesso = l => !Conta || Conta.acesso(l);
 const irLicao = l => {
@@ -64,6 +66,8 @@ const rankIcoN = (i, cls = "") => `<span class="rk rk${i} ${cls}">${ico(RANK_ICO
 // ---------- pontos ----------
 const RANKS = [[0, "🌱", "Débutant"], [500, "🥉", "Bronze"], [3500, "🥈", "Argent"], [9000, "🥇", "Or"], [16000, "💎", "Diamant"], [23000, "👑", "Maître"]];
 if (IDI.niveis) NIVEIS.forEach((n, i) => { n.nome = IDI.niveis[i]; });
+// níveis extras do curso (ex.: a trilha TOEFL & IELTS do inglês), só se o curso tiver lições neles
+(IDI.extras || []).forEach(n => { if (L.some(l => l.id >= n.de && l.id <= n.ate)) NIVEIS.push(Object.assign({}, n)); });
 if (IDI.ranks) RANKS.forEach((r, i) => { r[2] = IDI.ranks[i]; });
 function pontos() {
   let t = 0;
@@ -216,6 +220,7 @@ Object.keys(LGS.LINGUAS).forEach(lg => {
   Object.assign(T[lg], LGS.T_NOVOS[lg]);   // estes não falam do curso: entram depois da troca do nome
   if (IDI.textos && IDI.textos[lg]) Object.assign(T[lg], IDI.textos[lg]);
   else if (USA_MODELO(lg)) { const d = DADOS_CURSO(lg); Object.entries(LGS.GEN[lg]).forEach(([k, v]) => { if (!/^rq/.test(k)) T[lg][k] = IDI.elidir(LGS.preencher(v, d)); }); T[lg].ola = IDI.ola; }
+  if (IDI.extraTextos && IDI.extraTextos[lg]) Object.assign(T[lg], IDI.extraTextos[lg]);   // textos dos níveis extras
 });
 const t = k => (T[S.lang] && T[S.lang][k]) || T.en[k] || T.pt[k] || k;
 const LOCALE = () => LGS.LOCALE[S.lang] || "pt-BR";
@@ -373,7 +378,7 @@ function inicio() {
   };
   const secao = n => {
     const ls = doNivel(n), f = ls.filter(feita).length, completo = ls.length && f === ls.length;
-    const anterior = NIVEIS[NIVEIS.indexOf(n) - 1];
+    const anterior = anteriorDe(n);
     const aviso = !nivelLiberado(n) ? `<div class="aviso">${esc(txtNivel("avisoNivel", n))} (${t("faltam")} ${doNivel(anterior).filter(l => !feita(l)).length})</div>` : "";
     const fim = completo ? `<div class="aviso ok">${esc(t("parabens" + n.cod))}</div>` : "";
     return `<section class="nivel ${nivelLiberado(n) ? "" : "trancado"}" id="nivel-${n.cod}" style="--cor:${n.cor}"><div class="nivel-topo"><span class="selo">${nivelLiberado(n) ? n.cod : ico("cadeado")}</span>
@@ -857,7 +862,7 @@ function exercicios(l, c) {
       <div class="r-topo">${MASCOTE(passou ? "feliz pula" : "triste")}
         <h2 class="r-tit">${t(passou ? "licaoOk" : "quaseLa")}</h2>
         <div class="estrelas grandes">${estrelas(nota)}</div>
-        ${desbloq ? `<p class="ganho">${ico("aberto")} ${desbloq.cod} — ${desbloq.nome}!</p>` : ""}</div>
+        ${desbloq ? `<p class="ganho">${ico("aberto")} ${desbloq.rotulo || (desbloq.cod + " — " + desbloq.nome)}!</p>` : ""}</div>
       <div class="r-cards">
         <div class="r-card xp"><span>XP</span><b>${ico("estrela", "on")}<em id="rXp">0</em></b></div>
         <div class="r-card pr"><span>${t("precisao")}</span><b>${ico("ok")}<em>${nota}%</em></b></div>

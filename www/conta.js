@@ -578,7 +578,7 @@ window.criarConta = function (ctx) {
     d.style.setProperty("--cor", nivel.cor);
     const noApp = nativo || ctx.modoTeste;
     d.innerHTML = `<div class="paywall-fundo" data-x></div><div class="paywall-caixa">
-      <div class="paywall-topo">${ctx.MASCOTE("feliz")}<div><span class="tag-premium">${x("tag")}</span><h3>${x("premiumTit").replace("{niv}", nivel.cod)}</h3></div></div>
+      <div class="paywall-topo">${ctx.MASCOTE("feliz")}<div><span class="tag-premium">${x("tag")}</span><h3>${x("premiumTit").replace("{niv}", nivel.rotulo || nivel.cod)}</h3></div></div>
       ${S().premium && S().premiumTipo === "anual" && !premiumAtivo() ? `<p><b>${x("venceu")}</b></p>` : ""}<p>${x(noApp ? "premiumTxt" : "soApp")}</p>
       <div class="paywall-acoes">${noApp ? `
         <button class="bt3d" id="pwAnuncio">${nativo ? "" : "🧪 "}${x(nativo ? "verAnuncio" : "simAnuncio")}</button>
